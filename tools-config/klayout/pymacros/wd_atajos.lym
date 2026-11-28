@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<klayout-macro>
+ <description>Atajos de teclado del proyecto Watchdog (estilo Virtuoso)</description>
+ <version/>
+ <category>pymacros</category>
+ <prolog/>
+ <epilog/>
+ <doc/>
+ <autorun>true</autorun>
+ <autorun-early>false</autorun-early>
+ <shortcut/>
+ <show-in-menu>false</show-in-menu>
+ <group-name/>
+ <menu-path/>
+ <interpreter>python</interpreter>
+ <dsl-interpreter-name/>
+ <text># Atajos de teclado del proyecto (se cargan solos al abrir KLayout).
+# Para cambiar uno: editar ATAJOS y reabrir KLayout. Los caminos de menu que no
+# existan en esta version de KLayout se ignoran y se informan en la terminal.
+import pya
+
+ATAJOS = [
+    # (descripcion, atajo, caminos candidatos del menu)
+    ("Alinear bordes (Align Tool de IIC-JKU)", "A", ["edit_menu.mode_menu.Align"]),
+    ("Seleccionar",            "Shift+S", ["edit_menu.mode_menu.select"]),
+    ("Mover rapido (Move Quickly de IIC-JKU)", "M", ["edit_menu.mode_menu.Move_quickly", "edit_menu.mode_menu.Move_Quickly"]),
+    ("Mover (KLayout)",        "Shift+M", ["edit_menu.mode_menu.move"]),
+    ("Estirar borde (partial)","S",       ["edit_menu.mode_menu.partial"]),
+    ("Rectangulo",             "B",       ["edit_menu.mode_menu.box"]),
+    ("Path",                   "P",       ["edit_menu.mode_menu.path"]),
+    ("Poligono",               "G",       ["edit_menu.mode_menu.polygon"]),
+    ("Pin (Pin Tool de IIC-JKU)", "Shift+P", ["edit_menu.mode_menu.Pin", "edit_menu.mode_menu.Pin_tool", "edit_menu.mode_menu.Pin_Tool"]),
+    ("Instancia",              "I",       ["edit_menu.mode_menu.instance"]),
+    ("Texto / etiqueta",       "L",       ["edit_menu.mode_menu.text"]),
+    ("Regla",                  "K",       ["edit_menu.mode_menu.ruler"]),
+    ("Borrar reglas",          "Shift+K", ["edit_menu.clear_all_rulers", "edit_menu.clear_rulers"]),
+    ("Propiedades",            "Q",       ["edit_menu.show_properties"]),
+    ("Opciones del editor",    "E",       ["edit_menu.edit_options"]),
+    ("Duplicar",               "Ctrl+D",  ["edit_menu.duplicate"]),
+    ("Ver todo",               "F",       ["zoom_menu.zoom_fit"]),
+    ("Ver seleccion",          "Shift+F", ["zoom_menu.zoom_fit_sel"]),
+]
+
+mw = pya.Application.instance().main_window()
+menu = mw.menu()
+ok, faltan = [], []
+elegidos = {}
+for desc, key, caminos in ATAJOS:
+    camino = next((c for c in caminos if menu.is_valid(c)), None)
+    if camino is None:
+        faltan.append(desc)
+    else:
+        elegidos[camino] = key
+        ok.append(f"{key}={desc}")
+
+try:
+    kb = mw.get_key_bindings()           # KLayout 0.28+: queda visible en Customize Menu
+    kb.update(elegidos)
+    mw.set_key_bindings(kb)
+except AttributeError:
+    for camino, key in elegidos.items():  # versiones viejas: solo para esta sesion
+        menu.action(camino).shortcut = key
+
+print("[wd_atajos] " + ", ".join(ok))
+if faltan:
+    print("[wd_atajos] no encontrados en esta version: " + ", ".join(faltan))
+</text>
+</klayout-macro>

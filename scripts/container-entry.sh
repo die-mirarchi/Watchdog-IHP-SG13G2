@@ -8,7 +8,8 @@ export PDKPATH="$PDK_ROOT/$PDK"
 export STD_CELL_LIBRARY=sg13g2_stdcell
 export SPICE_USERINIT_DIR="$PDKPATH/libs.tech/ngspice"
 export KLAYOUT_HOME="$HOME/.klayout"
-export KLAYOUT_PATH="$KLAYOUT_HOME:$PDKPATH/libs.tech/klayout:$PDKPATH/libs.tech/klayout/tech"
+# tools-config/klayout: macros del proyecto (atajos de teclado), versionados en git.
+export KLAYOUT_PATH="$KLAYOUT_HOME:/workspace/tools-config/klayout:$PDKPATH/libs.tech/klayout:$PDKPATH/libs.tech/klayout/tech"
 export PYTHONPATH="$PDKPATH/libs.tech/klayout/python:$PDKPATH/libs.tech/klayout/python/pycell4klayout-api/source/python:${PYTHONPATH:-}"
 export KLAYOUT_PYTHONPATH="$PYTHONPATH"
 export PYTHONPYCACHEPREFIX="$HOME/.cache/python"
