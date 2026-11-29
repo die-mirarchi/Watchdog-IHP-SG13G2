@@ -1,0 +1,13 @@
+** sch_path: /workspace/design/blocks/schmitt/schematic/schmitt.sch
+** Netlist LVS: .subckt sin comentar y prefijo M (equivale a xschem con lvs_netlist=1 y top_subckt=1)
+.subckt schmitt IN OUT VDD VSS
+*.opin OUT
+*.ipin IN
+M4 net1 IN VDD VDD sg13_lv_pmos w=1.04u l=0.13u ng=1 m=1
+M6 OUT IN net2 VSS sg13_lv_nmos w=0.76u l=0.13u ng=1 m=1
+M5 OUT IN net1 VDD sg13_lv_pmos w=1.04u l=0.13u ng=1 m=1
+M7 net2 IN VSS VSS sg13_lv_nmos w=0.76u l=0.13u ng=1 m=1
+M8 VSS OUT net1 VDD sg13_lv_pmos w=0.42u l=0.13u ng=1 m=1
+M9 VDD OUT net2 VSS sg13_lv_nmos w=0.42u l=0.13u ng=1 m=1
+.ends
+.end
