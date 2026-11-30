@@ -6,7 +6,7 @@ Simulador: ngspice 42 + OSDI (PSP103, r3_cmc), `.option method=gear maxord=2 rel
 
 Estructura: `graphs/<celda>/<tt|ss>/*.png`. Scripts: `verification/testbenches/pvt_tt_ss/` (validación) y `verification/testbenches/pvt_tt_ss/funcionamiento/` (corrientes, tiempo, flancos).
 
-Tablas de valores clave: `verification/Resumen_validacion_tt_ss.pdf`.
+Tablas de valores clave: `docs/reports/Resumen_validacion_tt_ss.pdf`.
 
 ## 1 · Validación funcional (PASS/FAIL)
 
@@ -19,14 +19,13 @@ Tablas de valores clave: `verification/Resumen_validacion_tt_ss.pdf`.
 | wd_oscillater | Rampa 10 µs + 0,7 ms, CLK con 200 fF | T 100 µs ±20 %; duty 45–55 %; T(CLK)=T(VC) ±1 % | 9/9 | 9/9 | T 99,40–101,50 µs, I_DD 6,3–11,8 µA | osc_<c>_formas_de_onda.png, osc_<c>_resumen.png |
 | wd_por | tb_wd_por_v2 (14 ms) | liberación 0,45–1,03 V; caída reactiva; RC; corte; I_DD ≤ 2 µA | 9/9 | 9/9 | umbral 0,728–0,897 V, I_DD 0,83–1,36 µA | por_<c>_umbral_rampa_lenta.png, por_<c>_rampa_rapida_y_corte.png, por_<c>_resumen.png |
 | wd_reset_sync | 8 fases de liberación, reloj buf_4 + VBK | POR_B en el 2.º flanco; P1 en el 1.º; aserción ≤ 100 ns | 9/9 | 9/9 | latencia 1,0–2,0 T; aserción 1,1–1,5 ns | rsync_<c>_liberacion.png, rsync_<c>_retardos.png |
-| EN_INPUT | 3 pulsos (fases distintas) + 1 pulso corto | 3 EDGE de 1 T alineados con CLK; latencia 1–2 T | 9/9 | 9/9 | latencia 1,70 / 1,00 / 2,00 T | EN_INPUT_<c>_deteccion.png |
-| WDI_INPUT | ídem | ídem | 9/9 | 9/9 | latencia 1,70 / 1,00 / 2,00 T | WDI_INPUT_<c>_deteccion.png |
+| WDI_INPUT | 3 pulsos (fases distintas) + 1 pulso corto | 3 EDGE de 1 T alineados con CLK; latencia 1–2 T | 9/9 | 9/9 | latencia 1,70 / 1,00 / 2,00 T | WDI_INPUT_<c>_deteccion.png |
 | integracion | osc + POR + sync (FF XSPICE), 2,1 ms | POR_B en el 2.º flanco tras POR_RAW_N en las 3 ventanas; la caída baja POR_B | 9/9 | 9/9 | VDD al liberar POR_B (rampa lenta) 0,84–1,15 V | integracion_<c>.png |
 
 Notas numéricas:
 
 - Oscilador: 4 de 18 corridas necesitaron tmax 0,07 µs (artefacto del latch: un pulso espurio que cambia de lugar con el paso).
-- wd_reset_sync, EN_INPUT, WDI_INPUT: fuente auxiliar `VBK` (sin efecto eléctrico) con puntos de quiebre cada 25 ps alrededor de los flancos; sin ella los FF capturan en el flanco de bajada.
+- wd_reset_sync, WDI_INPUT: fuente auxiliar `VBK` (sin efecto eléctrico) con puntos de quiebre cada 25 ps alrededor de los flancos; sin ella los FF capturan en el flanco de bajada.
 - Integración: FF del sincronizador en XSPICE (`d_dff`), `gmin=1e-11`, reintentos de tmax 100 → 70 → 130 ns (6 de 18 corridas).
 
 ## 2 · Funcionamiento general: corrientes, tiempo y flancos
@@ -49,5 +48,5 @@ Mismas 9 condiciones superpuestas por corner. Consumos medidos con la celda en u
 | wd_por | por_<c>_nodos_internos.png | VDD, VD, X, VOK, DELAY y POR_RAW_N con rampas de 10 µs (subida y bajada) |
 | wd_por | por_<c>_corrientes.png | I_DD vs VDD (DC), I_DD en el tiempo y consumo por rama |
 | wd_reset_sync | rsync_<c>_consumo_y_flancos.png | I_DD de la celda (log), CLK→POR_B, aserción asíncrona, pico de corriente |
-| EN_INPUT / WDI_INPUT | <celda>_<c>_consumo_y_flancos.png | I_DD de la celda (log), CLK→EDGE↑/↓, pico de corriente |
+| WDI_INPUT | <celda>_<c>_consumo_y_flancos.png | I_DD de la celda (log), CLK→EDGE↑/↓, pico de corriente |
 | integracion | integracion_<c>_consumo.png | VDD, POR_B, I_DD total en el tiempo y consumo osc/POR en régimen |

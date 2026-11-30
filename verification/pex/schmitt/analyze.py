@@ -123,7 +123,7 @@ for j, (key, tit, unit) in enumerate((('tphl_ps', 'd) t_pHL en las 18 condicione
         ax.text(0.02, 0.97, f'PEX − esq.: |Δ| < {max(1e-3, max(abs(x) for x in d)):.3f} mV', transform=ax.transAxes, va='top', fontsize=8.3, color=INK2)
 h = [Line2D([], [], color=COL[n], ls=LS[n], lw=2, label=LAB[n]) for n in NETS]
 fig.legend(handles=h, loc='upper right', ncol=2, bbox_to_anchor=(0.99, 1.0), fontsize=9)
-fig.suptitle('schmitt_m1 · esquemático vs post-layout (PEX)', x=0.01, y=1.0, ha='left', fontsize=12, fontweight='bold', color=INK)
+fig.suptitle('schmitt · esquemático vs post-layout (PEX)', x=0.01, y=1.0, ha='left', fontsize=12, fontweight='bold', color=INK)
 fig.text(0.01, 0.955, 'Fila superior: mos_tt, 27 °C, VDD = 1,2 V. Fila inferior: mos_tt y mos_ss × (−40, 27, 85 °C); en cada grupo de 3 puntos VDD = 1,08 / 1,2 / 1,32 V. '
          'Escalón de entrada de 50 ps, carga 10 fF.', fontsize=8.5, color=INK2)
 fig.savefig(f'{DST}/schmitt_pex_vs_sch.png', dpi=160, bbox_inches='tight'); plt.close(fig)

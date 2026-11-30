@@ -1,4 +1,4 @@
-gds read schmitt_m1_flat.gds
+gds read schmitt_flat.gds
 load schmitt
 flatten schmitt_flat
 load schmitt_flat

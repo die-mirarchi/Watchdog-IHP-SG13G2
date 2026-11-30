@@ -10,7 +10,7 @@ Como se simula (celda digital, secuencial, en lazo con el contador):
  2) Logica (Icarus, wd_control_logic_tb.v): lazo con un contador ideal de 17 bits
     y las constantes reales: arranque 102 401 T, pulso 1025 T, timeouts
     10 241 / 1025 / 102 401 T, deshabilitado, WDI en el ultimo ciclo, SET en
-    marcha, WDI tras el pulso, POR en marcha.  sh run_logic.sh wd_control
+    marcha, WDI tras el pulso, POR en marcha.  sh ../../../../../scripts/digital/run_logic.sh wd_control
 
 Esquematico del repo (commit 9e7b63d), TAL CUAL:  FAIL
  - ACTIVE no esta conectado a nada que lo maneje: la salida de x14 (nor2,

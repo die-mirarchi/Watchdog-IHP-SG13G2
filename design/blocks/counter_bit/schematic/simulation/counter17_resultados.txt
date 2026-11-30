@@ -10,7 +10,7 @@ Como se simula (celda digital):
     netlist exportado de xschem -> spice2v.py -> Verilog estructural con las
     mismas instancias. Recorre las 131 072 cuentas y compara T00, T10, T01 y
     Q10_N con un contador de referencia en cada ciclo; CLR, POR_B y vuelta a 0.
-    Corre en segundos:  sh run_logic.sh counter17   (con PDK_ROOT definido)
+    Corre en segundos:  sh ../../../../../scripts/digital/run_logic.sh counter17   (con PDK_ROOT definido)
 
 Esquematico del repo (commit 9e7b63d), TAL CUAL:  FAIL
  - El pin T01 no esta conectado: el cable de la salida Q de x11 tiene las

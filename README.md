@@ -102,7 +102,7 @@ de simulación y extracción en `build/` o `results/`.
 
 | Carpeta | Contenido |
 |---|---|
-| `design/blocks/` | oscillator, bias, comparator, schmitt, por, wd_input, digital, counter_bit, clkmon (v1.0); enable_input y output: historia / pendiente |
+| `design/blocks/` | oscillator, bias, comparator, schmitt, por, wd_input, digital, counter_bit, clkmon (v1.0); output: pendiente (anillo de pads). enable_input (fuera de la v1.0) se borró el 30/11/2026 y queda en el historial de git |
 | `design/top/` | Top `wd_watchdog` (schematic) y bancos de simulación del top (`schematic/simulation/`) |
 | `verification/` | Bancos de las celdas (barrido tt/ss) |
 | `docs/thesis/` | Capítulos, figuras y referencias de la tesis |

@@ -11,7 +11,8 @@ Uso:
   python3 scripts/lvs/lvs_netlist_fix.py ENTRADA.spice SALIDA.spice INST:param=valor [INST:param=valor ...]
 Ejemplo (oscilador):
   python3 scripts/lvs/lvs_netlist_fix.py design/blocks/oscillator/schematic/simulation/wd_oscillater.spice \\
-      design/blocks/oscillator/schematic/wd_oscillater_lvs.spice RR4:l=106.875e-6 RR4:ps=0.18e-6
+      /tmp/wd_oscillater_lvs.spice RR4:l=106.875e-6 RR4:ps=0.18e-6
+(El oscilador ya no lo necesita: R4 lleva un lvs_format de instancia en wd_oscillater.sch.)
 """
 import re, sys
 

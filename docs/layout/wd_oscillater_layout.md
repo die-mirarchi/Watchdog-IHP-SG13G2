@@ -1,6 +1,6 @@
 # wd_oscillater: layout ruteado (30/11/2026)
 
-GDS: `design/blocks/oscillator/layout/wd_oscillater.gds` · netlist LVS: `design/blocks/oscillator/schematic/wd_oscillater_lvs.spice` ·
+GDS: `design/blocks/oscillator/layout/wd_oscillater.gds` · netlist LVS: xschem en modo LVS (`design/blocks/oscillator/schematic/simulation/wd_oscillater.spice`; R4 con `lvs_format` propio) ·
 generador: `verification/layout/wd_oscillater_build.py` (desde la raíz del repo) · 229,3 × 135,9 µm (31 169 µm²).
 
 ## Resultado (control en el contenedor, KLayout 0.28)

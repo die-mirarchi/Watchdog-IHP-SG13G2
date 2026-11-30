@@ -1,6 +1,6 @@
 # Layout: flujo y lecciones del piloto (schmitt, 29/11/2026)
 
-Lo que salió del primer bloque dibujado (`design/blocks/schmitt/layout/schmitt_m1.gds`), para repetirlo en el resto
+Lo que salió del primer bloque dibujado (`design/blocks/schmitt/layout/schmitt.gds`), para repetirlo en el resto
 de F1–F3 sin volver a tropezar. Resultado del piloto: DRC limpio, LVS «Netlists match», PEX con ΔVT = 0 y retardo
 +8–10 % (`verification/pex/schmitt/`).
 
@@ -71,7 +71,7 @@ de F1–F3 sin volver a tropezar. Resultado del piloto: DRC limpio, LVS «Netlis
 
 | Qué | Dónde |
 |---|---|
-| Layout | `design/blocks/schmitt/layout/schmitt_m1.gds` |
+| Layout | `design/blocks/schmitt/layout/schmitt.gds` |
 | Netlist LVS | `design/blocks/schmitt/schematic/schmitt_lvs.spice` |
 | Extracción y comparación | `verification/pex/schmitt/` (README, scripts, `resultados/` en CSV) |
 | Gráfico | `graphs/schmitt/pex/schmitt_pex_vs_sch.png` |

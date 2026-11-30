@@ -87,7 +87,7 @@ def plot(res,cell):
 if __name__=='__main__':
     import json
     re_eval=len(sys.argv)>1 and sys.argv[1]=='reeval'
-    cells=[a for a in sys.argv[1:] if a!='reeval'] or ['EN_INPUT','WDI_INPUT']
+    cells=[a for a in sys.argv[1:] if a!='reeval'] or ['WDI_INPUT']
     for cell in cells:
         if re_eval: res=[evaluate(c,load(f'{VAL}/out/{cell}_{c[0]}_{c[1]}_{c[2]}.txt')) for c in grid()]
         else: res=pmap(lambda c:job(c,cell),grid())

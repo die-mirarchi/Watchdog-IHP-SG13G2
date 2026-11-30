@@ -2,7 +2,7 @@
 
 Segunda tanda de simulaciones sobre los mismos netlists que `../` (mos_tt y mos_ss ×
 −40/27/85 °C × 1,08/1,2/1,32 V, R/C típicos). Generan los gráficos de la sección 2 de
-`graphs/README.md` y el PDF `verification/Resumen_validacion_tt_ss.pdf`.
+`graphs/README.md` y el PDF `docs/reports/Resumen_validacion_tt_ss.pdf`.
 
 Requiere haber corrido antes los scripts de `../` (usa `res_analog.json`, `res_por.json`,
 `res_integ.json` y los netlists de `net/`). Rutas: las de `../common.py` (`VAL`, `PDK`, `REPO`).
@@ -28,3 +28,5 @@ Notas numéricas:
   con puntos densos los flancos se corren 0,1–1,2 µs (el período cambia ~0,1–0,4 % con el paso), así que
   t_r/t_f de CLK y el retardo del latch se miden en un banco aparte.
 - La salida del POR sigue a VDD mientras la rampa sube: su t_r se mide sobre POR_RAW_N/VDD.
+
+EN_INPUT (fuera de la v1.0) se borró del repositorio el 30/11/2026 (queda en el historial de git). `n_dig.py`, `fig_consumo.py` y `build_pdf.py` todavía lo listan: el PDF ya generado incluye esos datos de la revisión anterior; para regenerarlo sin EN hay que quitarlo de esas listas.
