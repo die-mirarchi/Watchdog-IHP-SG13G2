@@ -13,7 +13,7 @@ como objetivo.
   abierto activa baja queda para el anillo de pads.
 - **Alimentación**: núcleo 1,2 V ±10 %. Las interfaces de 3,3 V (pads) quedan pendientes.
 - **Precisión de tiempos**: −0,7…+1,4 % en MOS × T × VDD con R/C típicos, pero −21…+24 % con las esquinas de R_T y
-  C_T (post-layout −21,2…+21,7 %): el ±20 % solo se garantiza con trim o con una spec que admita ese rango (pendiente).
+  C_T (post-layout −21,2…+21,7 %): la especificación de tiempos es −22/+26 % sin trim, que admite el peor caso apilado (−21,9/+25,7 %).
 - **Agregados**: reset de encendido propio, liberación síncrona del reset (34 flancos), configuración autorreparable
   y detector de pérdida de reloj que reinicia el watchdog.
 

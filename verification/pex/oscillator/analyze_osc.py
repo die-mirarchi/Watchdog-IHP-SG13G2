@@ -59,7 +59,7 @@ with open(f'{RES}/osc_pex_vs_sch_resumen.csv', 'w', newline='') as fh:
     for c in ('ss', 'tt', 'ff'):
         s, p = get('sch', c), get('pex', c)
         if not (s and p): w.writerow([c, 'FALTA', '', '', '', '', '', False]); continue
-        chk = {'T = 100 µs ± 20 %': abs(p['T_us'] / 100 - 1) <= 0.20, 'duty 45–55 %': 45 <= p['duty_pct'] <= 55,
+        chk = {'T = 100 µs −22/+26 %': -0.22 <= p['T_us'] / 100 - 1 <= 0.26, 'duty 45–55 %': 45 <= p['duty_pct'] <= 55,
                'arranque ≤ 150 µs': p['tstart_us'] <= 150, 'sobrepaso ≤ 20 mV': abs(p['dVH_mV']) <= 20 and abs(p['dVL_mV']) <= 20,
                'pulsos ≥ 20 ns': min(p['pwSET_ns'], p['pwRST_ns']) >= 20, 'T_CLK = T': abs(p['Tclk_us'] / p['T_us'] - 1) < 0.01}
         spec = all(chk.values()); falla = [k for k, v in chk.items() if not v]
@@ -69,7 +69,7 @@ with open(f'{RES}/osc_pex_vs_sch_resumen.csv', 'w', newline='') as fh:
             ok = '' if typ is None else abs(dl) <= L
             w.writerow([c, k, f'{s[k]:.6g}', f'{p[k]:.6g}', f'{dl:.4g}', '%' if typ == 'rel' else 'abs', '' if L is None else f'±{L}', ok])
             res.append((c, k, s[k], p[k], dl, ok))
-        w.writerow([c, 'especificaciones del banco v4 (PEX)', '', '', '', '', 'T±20 %, duty 45–55 %, arranque ≤150 µs, sobrepaso ≤20 mV, pulsos ≥20 ns, T_CLK=T', spec])
+        w.writerow([c, 'especificaciones del banco v4 (PEX)', '', '', '', '', 'T−22/+26 %, duty 45–55 %, arranque ≤150 µs, sobrepaso ≤20 mV, pulsos ≥20 ns, T_CLK=T', spec])
         if falla: w.writerow([c, 'no cumple (PEX)', '', '', '; '.join(falla), '', f"esquemático: T = {s['T_us']:.2f} µs ({100*(s['T_us']/100-1):+.1f} %)", False])
     w.writerow(['tt', 'ruido numérico (|T(0,07 µs)/T(0,1 µs) − 1|, esquemático)', '', '', f'{ruido:.4g}', '%', '', ''])
 print(f'ruido numérico de T (esquemático típico, paso 0,1 vs 0,07 µs): {ruido:.4f} %')

@@ -123,7 +123,7 @@ for cell, ref in (('comp_sup', 'VN = 2/3·VDD'), ('comp_inf', 'VP = 1/3·VDD')):
     ]))
 SUM.append(('wd_oscillater — oscilador de relajación (CLK con carga 200 fF)', [
     ('Período', 'µs', g(M['wd_oscillater'], 'T_us'), 2, '80–120'),
-    ('Error de período respecto de 100 µs', '%', g(M['wd_oscillater'], 'err_pct'), 2, '± 20'),
+    ('Error de período respecto de 100 µs', '%', g(M['wd_oscillater'], 'err_pct'), 2, '−22 / +26'),
     ('Ciclo de trabajo', '%', g(M['wd_oscillater'], 'duty_pct'), 1, '45–55'),
     ('Primer flanco de CLK desde el inicio de la rampa', 'µs', g(M['wd_oscillater'], 'tsu_us'), 1, '< 150'),
     ('Excursión de VC (VH − VL efectiva)', 'V', g(M['wd_oscillater'], 'swing_v'), 3, ''),

@@ -27,3 +27,18 @@ lvs_run_*/
 **/drc_run_*/
 **/lvs_run_*/
 verification/pex/*/out/
+
+# --- tools/app (wd_sim): todo lo que se instala o genera en cada PC (setup_entorno.ps1) ---
+.venv/
+.pytest_cache/
+tools/app/ngspice_y_openvaf/*
+!tools/app/ngspice_y_openvaf/README.md
+tools/app/klayout/
+tools/app/pdk/
+tools/app/osdi/
+tools/app/corridas/
+tools/app/tests/salida/
+tools/app/config/entorno.local.json
+tools/app/WatchdogLab/
+tools/app/Abrir_laboratorio.bat
+tools/app/Instalar_y_abrir_WatchdogLab.bat

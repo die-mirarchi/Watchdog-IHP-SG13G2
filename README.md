@@ -19,6 +19,7 @@ detector de pérdida de reloj. El microcontrolador debe dar un flanco ascendente
 | Temperatura | −40 a 85 °C |
 | Consumo | ≈ 8,9 µA (tt, 27 °C, 1,2 V); ≈ 6–14 µA en PVT |
 | Reloj interno | 10,24 kHz (T = 97,66 µs); 96,95–99,0 µs en PVT con R/C típicos; −21…+24 % con esquinas de R/C |
+| Tolerancia de tiempos | −22 / +26 % sin trim (especificación); cubre el peor caso apilado de R y C (−21,9 / +25,7 %) |
 | Timeout normal | `SET1 SET0` = 00 → 1 s, 01 → 0,1 s, 10 → 10 s, 11 → deshabilitado |
 | Timeout de arranque | 10 s (tras encendido, tras cada pulso y tras una pérdida de reloj) |
 | Pulso de reset | 100 ms (1025·T), `RESET_OUT` activo en alto |

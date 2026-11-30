@@ -1,0 +1,33 @@
+{
+  "_nota": "Rutas relativas a tools/app (la carpeta se puede copiar a otra PC). Para valores propios de cada PC, usar config/entorno.local.json (no va a git). Variables de entorno WD_NGSPICE, WD_KLAYOUT, WD_XSCHEM, WD_OPENVAF, WD_OSDI y WD_PDK tienen prioridad.",
+  "pdk_raiz": "pdk/ihp-sg13g2",
+  "pdk_verilog_a": "pdk/ihp-sg13g2/libs.tech/verilog-a",
+  "osdi_dir": "osdi",
+  "osdi": {
+    "psp103.osdi": "psp103/psp103.va",
+    "psp103_nqs.osdi": "psp103/psp103_nqs.va",
+    "r3_cmc.osdi": "r3_cmc/r3_cmc.va",
+    "mosvar.osdi": "mosvar/mosvar.va",
+    "cap_cmomi.osdi": "cap_cmomi/cap_cmomi.va",
+    "cap_cmomf.osdi": "cap_cmomf/cap_cmomf.va"
+  },
+  "ngspice": {
+    "windows": "ngspice_y_openvaf/Spice64/bin/ngspice_con.exe",
+    "linux": "ngspice"
+  },
+  "openvaf": {
+    "windows": "ngspice_y_openvaf/openvaf-r.exe",
+    "linux": "openvaf-r"
+  },
+  "_nota_klayout": "Vacío = búsqueda automática: tools/app/klayout (el .zip oficial descomprimido, portable), PATH y %APPDATA%/KLayout o Program Files/KLayout. Para otra ruta usar config/entorno.local.json o WD_KLAYOUT. Debe ser el KLayout oficial (con Ruby), ≥ 0.30.3; recomendado ≥ 0.30.13.",
+  "klayout": {
+    "windows": "",
+    "linux": ""
+  },
+  "xschem": {
+    "windows": "",
+    "linux": "xschem"
+  },
+  "carpeta_corridas": "corridas",
+  "_nota_celdas": "La configuración de cada celda (rutas, condición, estímulos, análisis, sondeos) se guarda sola en tools/app/celdas/<celda>.json."
+}

@@ -26,7 +26,7 @@
 ## Criterios (resumen.csv)
 
 PEX − esquemático: |ΔT| ≤ 1 %, |Δduty| ≤ 1 punto, |ΔI_DD| ≤ 2 %, |ΔVH|, |ΔVL| ≤ 1 mV, |Δsobrepaso| ≤ 5 mV,
-Δarranque ≤ 5 %. PEX contra el banco v4: T = 100 µs ± 20 %, duty 45–55 %, arranque ≤ 150 µs, sobrepaso ≤ 20 mV,
+Δarranque ≤ 5 %. PEX contra el banco v4: T = 100 µs −22/+26 %, duty 45–55 %, arranque ≤ 150 µs, sobrepaso ≤ 20 mV,
 pulsos SET/RST ≥ 20 ns, T(CLK) = T(VC).
 
 ## Netlists

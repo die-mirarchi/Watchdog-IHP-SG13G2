@@ -1,0 +1,6 @@
+# Paquetes de la app (tools/app). setup_entorno.ps1 los instala en .venv.
+klayout==0.30.14   # módulo de Python para aplanar el GDS (el ejecutable de KLayout se instala aparte)
+kpex==0.12.0       # extracción PEX 2.5D
+PySide6            # interfaz (LGPL)
+numpy
+matplotlib

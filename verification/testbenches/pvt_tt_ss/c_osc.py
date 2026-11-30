@@ -63,7 +63,7 @@ def osc_plot(res):
         ax[0].axhspan(80,120,color='#1baf7a',alpha=0.06,lw=0); ax[0].axhline(100,color=P.GRID,lw=1)
         ax[0].set(title='Período vs temperatura',xlabel='T (°C)',ylabel='T_osc (µs)',xticks=TEMPS,ylim=(97,104))
         ax[1].set(title='Consumo vs temperatura',xlabel='T (°C)',ylabel='I_DD (µA)',xticks=TEMPS)
-        ax[0].legend(fontsize=8.5); fig.suptitle(f'wd_oscillater · mos_{m} · resumen (objetivo 100 µs ± 20 %)',x=0.01,ha='left',fontsize=11,fontweight='bold'); fig.tight_layout()
+        ax[0].legend(fontsize=8.5); fig.suptitle(f'wd_oscillater · mos_{m} · resumen (objetivo 100 µs −22/+26 %)',x=0.01,ha='left',fontsize=11,fontweight='bold'); fig.tight_layout()
         P.save(fig,f'{G}/wd_oscillater/{m}/osc_{m}_resumen.png')
 if __name__=='__main__':
     import json

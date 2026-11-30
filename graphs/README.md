@@ -19,7 +19,7 @@ Tablas de valores clave: `docs/reports/Resumen_validacion_tt_ss.pdf`.
 | schmitt | DC subida/bajada | histéresis > 100 mV, rail a rail | 9/9 | 9/9 | histéresis 208–310 mV | schmitt_<c>_histeresis.png |
 | comp_sup | DC de VP alrededor de 2/3·VDD (con bias real) | offset < 10 mV en módulo | 9/9 | 9/9 | offset −2,5…−0,2 mV | comp_sup_<c>_umbral.png |
 | comp_inf | DC de VN alrededor de VDD/3 (con bias real) | offset < 10 mV en módulo | 9/9 | 9/9 | offset −0,10…−0,05 mV | comp_inf_<c>_umbral.png |
-| wd_oscillater | Rampa 10 µs + 0,7 ms, CLK con 200 fF | T 100 µs ±20 %; duty 45–55 %; T(CLK)=T(VC) ±1 % | 9/9 | 9/9 | T 99,40–101,50 µs, I_DD 6,3–11,8 µA | osc_<c>_formas_de_onda.png, osc_<c>_resumen.png |
+| wd_oscillater | Rampa 10 µs + 0,7 ms, CLK con 200 fF | T 100 µs −22/+26 %; duty 45–55 %; T(CLK)=T(VC) ±1 % | 9/9 | 9/9 | T 99,40–101,50 µs, I_DD 6,3–11,8 µA | osc_<c>_formas_de_onda.png, osc_<c>_resumen.png |
 | wd_por | tb_wd_por_v2 (14 ms) | liberación 0,45–1,03 V; caída reactiva; RC; corte; I_DD ≤ 2 µA | 9/9 | 9/9 | umbral 0,728–0,897 V, I_DD 0,83–1,36 µA | por_<c>_umbral_rampa_lenta.png, por_<c>_rampa_rapida_y_corte.png, por_<c>_resumen.png |
 | wd_reset_sync | 8 fases de liberación, reloj buf_4 + VBK | POR_B en el 2.º flanco; P1 en el 1.º; aserción ≤ 100 ns | 9/9 | 9/9 | latencia 1,0–2,0 T; aserción 1,1–1,5 ns | rsync_<c>_liberacion.png, rsync_<c>_retardos.png |
 | WDI_INPUT | 3 pulsos (fases distintas) + 1 pulso corto | 3 EDGE de 1 T alineados con CLK; latencia 1–2 T | 9/9 | 9/9 | latencia 1,70 / 1,00 / 2,00 T | WDI_INPUT_<c>_deteccion.png |
