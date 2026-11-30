@@ -1,0 +1,133 @@
+* wd_oscillater: netlist de simulación generado por make_sch.py desde wd_oscillater_xschem_lvs.spice
+* reemplazos: RR4:l=104.70e-6
+** sch_path: /workspace/design/blocks/oscillator/schematic/wd_oscillater.sch
+.subckt wd_oscillater CLK VDD VSS
+*.PININFO CLK:O
+x1 VBP VBN VDD VSS bias
+x2 VBP VL VC SET VDD VSS comp_inf
+x3 VBN VC VH RST VDD VSS comp_sup
+XRR1 VDD VH VSS rhigh w=1e-6 l=450.0e-6 b=0 m=1
+XRR2 VH VL VSS rhigh w=1e-6 l=450.0e-6 b=0 m=1
+XRR3 VL VSS VSS rhigh w=1e-6 l=450.0e-6 b=0 m=1
+x4 NCHG SET CHG VDD VSS sg13g2_nor2_1
+x5 CHG RST NCHG VDD VSS sg13g2_nor2_1
+x6 DRIVE CHG VDD VSS sg13g2_buf_1
+x7 CLK CHG VDD VSS sg13g2_buf_4
+XRR4 VC DRIVE VSS rppd w=1e-6 l=104.70e-6 ps=0.18e-6 b=99 m=1
+XCC1 VH VSS cap_cmim w=20.0e-6 l=20.0e-6 m=1
+XCC3 VL VSS cap_cmim w=20.0e-6 l=20.0e-6 m=1
+XCC4 VC VSS cap_cmim w=64.0e-6 l=64.0e-6 m=4
+x8 VC VDD VSS sg13g2_antennanp
+XCC5 VDD VSS cap_cmim w=93.6e-6 l=30.6e-6 m=1
+.ends
+
+* expanding   symbol:  bias.sym # of pins=2
+** sym_path: /workspace/design/blocks/bias/schematic/bias.sym
+** sch_path: /workspace/design/blocks/bias/schematic/bias.sch
+.subckt bias VBP VBN VDD VSS
+*.PININFO VBP:O VBN:O
+XMM1 VBN VBN VSS VSS sg13_lv_nmos w=2u l=4u ng=1 m=1
+XMM2 VBP VBP VDD VDD sg13_lv_pmos w=4u l=4u ng=1 m=1
+XRR1 VDD VBN VSS rhigh w=0.5e-6 l=237.0e-6 b=0 m=1
+XCC1 VBN VSS cap_cmim w=26.0e-6 l=26.0e-6 m=1
+XCC2 VDD VBP cap_cmim w=26.0e-6 l=26.0e-6 m=1
+XMM3 VBP VBN VSS VSS sg13_lv_nmos w=2u l=4u ng=1 m=1
+.ends
+
+
+* expanding   symbol:  comp_inf.sym # of pins=4
+** sym_path: /workspace/design/blocks/comparator/schematic/comp_inf.sym
+** sch_path: /workspace/design/blocks/comparator/schematic/comp_inf.sch
+.subckt comp_inf VBP VP VN OUT VDD VSS
+*.PININFO OUT:O VN:I VP:I VBP:I
+XMM1 TAIL VBP VDD VDD sg13_lv_pmos w=4u l=4u ng=1 m=1
+XMM7 DIO VP TAIL VDD sg13_lv_pmos w=20u l=1u ng=4 m=1
+XMM8 OUT1 VN TAIL VDD sg13_lv_pmos w=20u l=1u ng=4 m=1
+XMM9 DIO DIO VSS VSS sg13_lv_nmos w=1u l=8u ng=1 m=1
+XMM10 OUT1 DIO VSS VSS sg13_lv_nmos w=1u l=8u ng=1 m=1
+XMM2 OUT2 VBP VDD VDD sg13_lv_pmos w=4u l=4u ng=1 m=1
+XMM3 OUT2 OUT1 VSS VSS sg13_lv_nmos w=2u l=8u ng=1 m=1
+x1 OUT2 OUT VDD VSS schmitt
+.ends
+
+
+* expanding   symbol:  comp_sup.sym # of pins=4
+** sym_path: /workspace/design/blocks/comparator/schematic/comp_sup.sym
+** sch_path: /workspace/design/blocks/comparator/schematic/comp_sup.sch
+.subckt comp_sup VBN VP VN OUT VDD VSS
+*.PININFO OUT:O VN:I VP:I VBN:I
+XMM2 DIO DIO VDD VDD sg13_lv_pmos w=2u l=4u ng=1 m=1
+XMM3 OUT1 DIO VDD VDD sg13_lv_pmos w=2u l=4u ng=1 m=1
+XMM4 DIO VP TAIL VSS sg13_lv_nmos w=20u l=2u ng=4 m=1
+XMM5 OUT1 VN TAIL VSS sg13_lv_nmos w=20u l=2u ng=4 m=1
+XMM6 TAIL VBN VSS VSS sg13_lv_nmos w=2u l=4u ng=1 m=1
+XMM1 OUT2 OUT1 VDD VDD sg13_lv_pmos w=4u l=4u ng=1 m=1
+XMM7 OUT2 VBN VSS VSS sg13_lv_nmos w=2u l=4u ng=1 m=1
+x1 OUT2 OUT VDD VSS schmitt
+.ends
+
+
+* expanding   symbol:  sg13g2_nor2_1.sym # of pins=3
+** sym_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sym/xschem/sg13g2_nor2_1.sym
+** sch_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_nor2_1.sch
+.subckt sg13g2_nor2_1 Y A B VDD VSS
+
+*.PININFO Y:O B:I A:I
+XMM1 Y A VSS VSS sg13_lv_nmos w=740.00n l=130.00n ng=1 m=1
+XMM2 Y B VSS VSS sg13_lv_nmos w=740.00n l=130.00n ng=1 m=1
+XMM3 net1 A VDD VDD sg13_lv_pmos w=1.12u l=130.00n ng=1 m=1
+XMM4 Y B net1 VDD sg13_lv_pmos w=1.12u l=130.00n ng=1 m=1
+.ends
+
+
+* expanding   symbol:  sg13g2_buf_1.sym # of pins=2
+** sym_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sym/xschem/sg13g2_buf_1.sym
+** sch_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_buf_1.sch
+.subckt sg13g2_buf_1 X A VDD VSS
+
+*.PININFO A:I X:O
+XMM1 net1 A VSS VSS sg13_lv_nmos w=550.00n l=130.00n ng=1 m=1
+XMM2 X net1 VSS VSS sg13_lv_nmos w=740.00n l=130.00n ng=1 m=1
+XMM3 net1 A VDD VDD sg13_lv_pmos w=840.00n l=130.00n ng=1 m=1
+XMM4 X net1 VDD VDD sg13_lv_pmos w=1.12u l=130.00n ng=1 m=1
+.ends
+
+
+* expanding   symbol:  sg13g2_buf_4.sym # of pins=2
+** sym_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sym/xschem/sg13g2_buf_4.sym
+** sch_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_buf_4.sch
+.subckt sg13g2_buf_4 X A VDD VSS
+
+*.PININFO A:I X:O
+XMM1 net1 A VSS VSS sg13_lv_nmos w=740.00n l=130.00n ng=1 m=1
+XMM2 X net1 VSS VSS sg13_lv_nmos w=2.96u l=130.00n ng=4 m=1
+XMM3 net1 A VDD VDD sg13_lv_pmos w=1.68u l=130.00n ng=2 m=1
+XMM4 X net1 VDD VDD sg13_lv_pmos w=4.48u l=130.00n ng=4 m=1
+.ends
+
+
+* expanding   symbol:  sg13g2_antennanp.sym # of pins=1
+** sym_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sym/xschem/sg13g2_antennanp.sym
+** sch_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_antennanp.sch
+.subckt sg13g2_antennanp A VDD VSS
+
+*.PININFO A:I
+XDD1 VSS A dantenna l=0.78u w=0.78u
+XDD2 A VDD dpantenna l=1.34u w=1.05u
+.ends
+
+
+* expanding   symbol:  schmitt.sym # of pins=2
+** sym_path: /workspace/design/blocks/schmitt/schematic/schmitt.sym
+** sch_path: /workspace/design/blocks/schmitt/schematic/schmitt.sch
+.subckt schmitt IN OUT VDD VSS
+*.PININFO OUT:O IN:I
+XMM4 P_MID IN VDD VDD sg13_lv_pmos w=1.04u l=0.13u ng=1 m=1
+XMM6 OUT IN N_MID VSS sg13_lv_nmos w=0.76u l=0.13u ng=1 m=1
+XMM5 OUT IN P_MID VDD sg13_lv_pmos w=1.04u l=0.13u ng=1 m=1
+XMM7 N_MID IN VSS VSS sg13_lv_nmos w=0.76u l=0.13u ng=1 m=1
+XMM8 VSS OUT P_MID VDD sg13_lv_pmos w=0.42u l=0.13u ng=1 m=1
+XMM9 VDD OUT N_MID VSS sg13_lv_nmos w=0.42u l=0.13u ng=1 m=1
+.ends
+
+

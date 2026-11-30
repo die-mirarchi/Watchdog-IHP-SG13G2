@@ -1,0 +1,13 @@
+* Extracted by KLayout with SG13G2 LVS runset on : 29/11/2026 21:45
+
+.SUBCKT bias VBN VBP VDD VSS
+M$1 VBN VBN VSS VSS sg13_lv_nmos L=4u W=2u AS=0.68p AD=0.38p PS=4.68u PD=2.38u
++ rfmode=0
+M$2 VSS VBN VBP VSS sg13_lv_nmos L=4u W=2u AS=0.38p AD=0.68p PS=2.38u PD=4.68u
++ rfmode=0
+M$3 VDD VBP VBP VDD sg13_lv_pmos L=4u W=4u AS=1.36p AD=1.36p PS=8.68u PD=8.68u
++ rfmode=0
+R$12 VBN VDD VSS rhigh w=0.5u l=237u ps=0u b=0 m=1
+C$14 VBN VSS cap_cmim w=26u l=26u A=676p P=104u m=1
+C$15 VDD VBP cap_cmim w=26u l=26u A=676p P=104u m=1
+.ENDS bias

@@ -1,0 +1,111 @@
+* comp_sup: netlist post-layout (magic 8.3.709, R+C, comp_sup.gds aplanado con el schmitt). Envoltura con los pines del esquemático.
+* NGSPICE file created from comp_sup.ext - technology: ihp-sg13g2
+
+.subckt comp_sup_pex VSS VDD IN OUT VP VN VBN
+X0 VDD a_880_3092# IN VDD sg13_lv_pmos ad=0.38p pd=2.38u as=0.68p ps=4.68u w=2u l=4u
+X1 a_770_1432# VP a_1238_1432# VSS.t13 sg13_lv_nmos ad=1.7p pd=10.68u as=0.95p ps=5.38u w=5u l=2u
+X2 a_4254_506# OUT VDD VSS.t14 sg13_lv_nmos ad=0.1428p pd=1.52u as=0.1428p ps=1.52u w=0.42u l=0.13u
+X3 a_1238_1432# a_1238_1432# VDD VDD sg13_lv_pmos ad=0.68p pd=4.68u as=0.38p ps=2.38u w=2u l=4u
+X4 a_880_3092# VN a_770_1432# VSS.t10 sg13_lv_nmos ad=0.95p pd=5.38u as=0.95p ps=5.38u w=5u l=2u
+X5 a_4254_506# IN VSS.t1 VSS.t0 sg13_lv_nmos ad=0.1444p pd=1.14u as=0.2584p ps=2.2u w=0.76u l=0.13u
+X6 a_1238_1432# VP a_770_1432# VSS.t6 sg13_lv_nmos ad=0.95p pd=5.38u as=1.7p ps=10.68u w=5u l=2u
+X7 a_880_3092# VN a_770_1432# VSS.t8 sg13_lv_nmos ad=0.95p pd=5.38u as=0.95p ps=5.38u w=5u l=2u
+X8 OUT IN a_4254_506# VSS.t15 sg13_lv_nmos ad=0.2584p pd=2.2u as=0.1444p ps=1.14u w=0.76u l=0.13u
+X9 a_1238_1432# VP a_770_1432# VSS.t12 sg13_lv_nmos ad=0.95p pd=5.38u as=0.95p ps=5.38u w=5u l=2u
+X10 IN a_880_3092# VDD VDD sg13_lv_pmos ad=0.68p pd=4.68u as=0.38p ps=2.38u w=2u l=4u
+X11 IN VBN VSS.t4 VSS.t3 sg13_lv_nmos ad=0.68p pd=4.68u as=0.38p ps=2.38u w=2u l=4u
+X12 a_770_1432# VP a_1238_1432# VSS.t7 sg13_lv_nmos ad=0.95p pd=5.38u as=0.95p ps=5.38u w=5u l=2u
+X13 VSS.t4 VBN a_770_1432# VSS.t5 sg13_lv_nmos ad=0.38p pd=2.38u as=0.68p ps=4.68u w=2u l=4u
+X14 a_770_1432# VN a_880_3092# VSS.t11 sg13_lv_nmos ad=0.95p pd=5.38u as=0.95p ps=5.38u w=5u l=2u
+X15 a_770_1432# VN a_880_3092# VSS.t9 sg13_lv_nmos ad=0.95p pd=5.38u as=0.95p ps=5.38u w=5u l=2u
+X16 a_4662_736# IN OUT VDD sg13_lv_pmos ad=0.1976p pd=1.42u as=0.3536p ps=2.76u w=1.04u l=0.13u
+X17 VDD IN a_4662_736# VDD sg13_lv_pmos ad=0.3536p pd=2.76u as=0.1976p ps=1.42u w=1.04u l=0.13u
+X18 VDD a_1238_1432# a_880_3092# VDD sg13_lv_pmos ad=0.38p pd=2.38u as=0.68p ps=4.68u w=2u l=4u
+X19 VSS.t2 OUT a_4662_736# VDD sg13_lv_pmos ad=0.1428p pd=1.52u as=0.1428p ps=1.52u w=0.42u l=0.13u
+R0 VSS.n1 VSS.t2 3.837
+R1 VSS.n0 VSS 0.745796
+R2 VSS.t15 VSS.n0 48.4969
+R3 VSS.n0 VSS.t4 0.786223
+R4 VSS.t12 VSS.n0 26.3927
+R5 VSS.t11 VSS.n0 26.3828
+R6 VSS.t10 VSS.n0 26.3833
+R7 VSS.t3 VSS.n0 26.0578
+R8 VSS.t8 VSS.n0 26.385
+R9 VSS.n0 VSS.t9 34.14
+R10 VSS.t5 VSS.n0 25.4031
+R11 VSS.t6 VSS.n0 26.386
+R12 VSS.t7 VSS.n0 27.2616
+R13 VSS.t0 VSS.n0 156.607
+R14 VSS.t14 VSS.n0 149.739
+R15 VSS.t1 VSS.n1 3.75256
+R16 VSS.t1 VSS 0.150818
+R17 VSS VSS.n1 28.3938
+R18 VSS.t3 VSS.t9 90.0348
+R19 VSS.t5 VSS.t7 792.9
+R20 VSS.t4 VSS 66.0428
+R21 VSS.n0 VSS.n1 8.05477
+R22 VSS.t15 VSS.n1 43.0761
+R23 VSS.t0 VSS.n1 79.942
+R24 VSS.t4 VSS.t1 16.6592
+R25 VSS.n0 VSS.t1 1.38489
+R26 VSS.t1 VSS.t2 0.856567
+R27 VSS.t14 VSS.n1 173.688
+R28 VSS.n0 VSS.t13 442.534
+R29 VSS.t2 VSS.t4 132.796
+R30 VSS.t2 VSS.n0 1.62637
+C0 a_880_3092# a_1238_1432# 1.48023f
+C1 a_880_3092# a_770_1432# 0.30541f
+C2 a_880_3092# VDD 3.60666f
+C3 a_880_3092# IN 0.71963f
+C4 a_880_3092# VN 0.85779f
+C5 a_880_3092# VP 0.06406f
+C6 a_880_3092# VBN 0
+C7 a_1238_1432# a_770_1432# 0.29036f
+C8 a_1238_1432# VDD 6.33815f
+C9 a_1238_1432# IN 0.42426f
+C10 a_1238_1432# VN 0.10449f
+C11 a_1238_1432# VP 0.8018f
+C12 a_770_1432# VDD 0.46784f
+C13 a_770_1432# IN 0.07411f
+C14 a_770_1432# VN 0.95349f
+C15 a_770_1432# VP 1.33259f
+C16 a_770_1432# OUT 0
+C17 a_770_1432# VBN 0.22547f
+C18 a_4662_736# VDD 0.26172f
+C19 a_4662_736# IN 0.0959f
+C20 a_4662_736# OUT 0.177f
+C21 a_4254_506# VDD 0.08995f
+C22 a_4254_506# IN 0.06358f
+C23 a_4254_506# VP 0
+C24 a_4254_506# OUT 0.18299f
+C25 VDD IN 6.56956f
+C26 VDD VN 0.52902f
+C27 VDD VP 0.15994f
+C28 VDD OUT 0.35775f
+C29 VDD VBN 0
+C30 IN VN 0.0105f
+C31 IN VP 0.19084f
+C32 IN OUT 0.40621f
+C33 IN VBN 0.08508f
+C34 VN VP 0.39164f
+C35 VN VBN 0.02176f
+C36 VP OUT 0.0031f
+C37 VP VBN 0.27579f
+C38 OUT VBN 0
+C39 VBN VSS 3.56504f
+C40 OUT VSS 0.97816f
+C41 VP VSS 5.56028f
+C42 VN VSS 5.28928f
+C43 IN VSS 1.35303f
+C44 VDD VSS 2.42231f
+C45 a_4254_506# VSS 0.23335f
+C46 a_4662_736# VSS 0.09527f
+C47 a_770_1432# VSS 1.9201f
+C48 a_1238_1432# VSS 0.28495f
+C49 a_880_3092# VSS 0.73123f
+.ends
+
+
+.subckt comp_sup VBN VP VN OUT VDD VSS
+XP VSS VDD N_INT OUT VP VN VBN comp_sup_pex
+.ends

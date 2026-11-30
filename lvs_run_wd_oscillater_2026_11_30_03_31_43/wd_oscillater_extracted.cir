@@ -1,0 +1,108 @@
+* Extracted by KLayout with SG13G2 LVS runset on : 30/11/2026 03:31
+
+.SUBCKT wd_oscillater A|B|Y A|OUT A|OUT$1 A|VN|VP B|Y CLK|X IN IN$1 VBN VBP VDD
++ VN VP VSS X
+M$1 VSS A|B|Y \$8 VSS sg13_lv_nmos L=0.13u W=0.55u AS=0.14875p AD=0.187p
++ PS=1.16u PD=1.78u rfmode=0
+M$2 VSS \$8 X VSS sg13_lv_nmos L=0.13u W=0.74u AS=0.14875p AD=0.2886p PS=1.16u
++ PD=2.26u rfmode=0
+M$3 VSS A|OUT B|Y VSS sg13_lv_nmos L=0.13u W=0.74u AS=0.2516p AD=0.1406p
++ PS=2.16u PD=1.12u rfmode=0
+M$4 B|Y A|B|Y VSS VSS sg13_lv_nmos L=0.13u W=0.74u AS=0.1406p AD=0.2516p
++ PS=1.12u PD=2.16u rfmode=0
+M$5 VSS A|OUT$1 A|B|Y VSS sg13_lv_nmos L=0.13u W=0.74u AS=0.2516p AD=0.1406p
++ PS=2.16u PD=1.12u rfmode=0
+M$6 A|B|Y B|Y VSS VSS sg13_lv_nmos L=0.13u W=0.74u AS=0.1406p AD=0.2516p
++ PS=1.12u PD=2.16u rfmode=0
+M$7 VSS \$11 CLK|X VSS sg13_lv_nmos L=0.13u W=2.96u AS=0.6734p AD=0.7511p
++ PS=5.52u PD=4.99u rfmode=0
+M$11 VSS A|B|Y \$11 VSS sg13_lv_nmos L=0.13u W=0.74u AS=0.3293p AD=0.2516p
++ PS=1.63u PD=2.16u rfmode=0
+M$12 VBN VBN VSS VSS sg13_lv_nmos L=4u W=2u AS=0.68p AD=0.38p PS=4.68u PD=2.38u
++ rfmode=0
+M$13 VSS VBN VBP VSS sg13_lv_nmos L=4u W=2u AS=0.38p AD=0.68p PS=2.38u PD=4.68u
++ rfmode=0
+M$14 VDD A|OUT \$45 VSS sg13_lv_nmos L=0.13u W=0.42u AS=0.1428p AD=0.1428p
++ PS=1.52u PD=1.52u rfmode=0
+M$15 VSS IN \$45 VSS sg13_lv_nmos L=0.13u W=0.76u AS=0.2584p AD=0.1444p PS=2.2u
++ PD=1.14u rfmode=0
+M$16 \$45 IN A|OUT VSS sg13_lv_nmos L=0.13u W=0.76u AS=0.1444p AD=0.2584p
++ PS=1.14u PD=2.2u rfmode=0
+M$17 \$43 \$43 VSS VSS sg13_lv_nmos L=8u W=1u AS=0.34p AD=0.19p PS=2.68u
++ PD=1.38u rfmode=0
+M$18 VSS \$43 \$44 VSS sg13_lv_nmos L=8u W=1u AS=0.19p AD=0.34p PS=1.38u
++ PD=2.68u rfmode=0
+M$19 IN \$44 VSS VSS sg13_lv_nmos L=8u W=2u AS=0.53p AD=0.53p PS=4.06u PD=4.06u
++ rfmode=0
+M$21 VDD A|OUT$1 \$71 VSS sg13_lv_nmos L=0.13u W=0.42u AS=0.1428p AD=0.1428p
++ PS=1.52u PD=1.52u rfmode=0
+M$22 VSS IN$1 \$71 VSS sg13_lv_nmos L=0.13u W=0.76u AS=0.2584p AD=0.1444p
++ PS=2.2u PD=1.14u rfmode=0
+M$23 \$71 IN$1 A|OUT$1 VSS sg13_lv_nmos L=0.13u W=0.76u AS=0.1444p AD=0.2584p
++ PS=1.14u PD=2.2u rfmode=0
+M$24 \$69 VBN VSS VSS sg13_lv_nmos L=4u W=2u AS=0.68p AD=0.38p PS=4.68u
++ PD=2.38u rfmode=0
+M$25 VSS VBN IN$1 VSS sg13_lv_nmos L=4u W=2u AS=0.38p AD=0.68p PS=2.38u
++ PD=4.68u rfmode=0
+M$26 \$69 A|VN|VP \$82 VSS sg13_lv_nmos L=2u W=20u AS=4.55p AD=4.55p PS=26.82u
++ PD=26.82u rfmode=0
+M$28 \$69 VN \$83 VSS sg13_lv_nmos L=2u W=20u AS=3.8p AD=3.8p PS=21.52u
++ PD=21.52u rfmode=0
+M$34 VDD A|OUT \$18 VDD sg13_lv_pmos L=0.13u W=1.12u AS=0.4032p AD=0.1176p
++ PS=2.96u PD=1.33u rfmode=0
+M$35 \$18 A|B|Y B|Y VDD sg13_lv_pmos L=0.13u W=1.12u AS=0.1176p AD=0.3808p
++ PS=1.33u PD=2.92u rfmode=0
+M$36 VDD A|OUT$1 \$20 VDD sg13_lv_pmos L=0.13u W=1.12u AS=0.4032p AD=0.1176p
++ PS=2.96u PD=1.33u rfmode=0
+M$37 \$20 B|Y A|B|Y VDD sg13_lv_pmos L=0.13u W=1.12u AS=0.1176p AD=0.3808p
++ PS=1.33u PD=2.92u rfmode=0
+M$38 VDD A|B|Y \$8 VDD sg13_lv_pmos L=0.13u W=0.84u AS=0.2114p AD=0.2856p
++ PS=1.54u PD=2.36u rfmode=0
+M$39 VDD \$8 X VDD sg13_lv_pmos L=0.13u W=1.12u AS=0.2114p AD=0.42p PS=1.54u
++ PD=2.99u rfmode=0
+M$40 VDD A|B|Y \$11 VDD sg13_lv_pmos L=0.13u W=1.68u AS=0.3626p AD=0.4452p
++ PS=2.72u PD=3.58u rfmode=0
+M$42 VDD \$11 CLK|X VDD sg13_lv_pmos L=0.13u W=4.48u AS=1.0192p AD=0.8414p
++ PS=7.42u PD=6u rfmode=0
+M$46 VDD VBP VBP VDD sg13_lv_pmos L=4u W=4u AS=1.36p AD=1.36p PS=8.68u PD=8.68u
++ rfmode=0
+M$47 \$37 VBP VDD VDD sg13_lv_pmos L=4u W=4u AS=1.36p AD=0.76p PS=8.68u
++ PD=4.38u rfmode=0
+M$48 VDD VBP IN VDD sg13_lv_pmos L=4u W=4u AS=0.76p AD=1.36p PS=4.38u PD=8.68u
++ rfmode=0
+M$49 \$50 A|OUT VSS VDD sg13_lv_pmos L=0.13u W=0.42u AS=0.1428p AD=0.1428p
++ PS=1.52u PD=1.52u rfmode=0
+M$50 A|OUT IN \$50 VDD sg13_lv_pmos L=0.13u W=1.04u AS=0.3536p AD=0.1976p
++ PS=2.76u PD=1.42u rfmode=0
+M$51 \$50 IN VDD VDD sg13_lv_pmos L=0.13u W=1.04u AS=0.1976p AD=0.3536p
++ PS=1.42u PD=2.76u rfmode=0
+M$52 \$37 VP \$43 VDD sg13_lv_pmos L=1u W=20u AS=4.55p AD=4.55p PS=26.82u
++ PD=26.82u rfmode=0
+M$54 \$37 A|VN|VP \$44 VDD sg13_lv_pmos L=1u W=20u AS=3.8p AD=3.8p PS=21.52u
++ PD=21.52u rfmode=0
+M$60 \$73 A|OUT$1 VSS VDD sg13_lv_pmos L=0.13u W=0.42u AS=0.1428p AD=0.1428p
++ PS=1.52u PD=1.52u rfmode=0
+M$61 A|OUT$1 IN$1 \$73 VDD sg13_lv_pmos L=0.13u W=1.04u AS=0.3536p AD=0.1976p
++ PS=2.76u PD=1.42u rfmode=0
+M$62 \$73 IN$1 VDD VDD sg13_lv_pmos L=0.13u W=1.04u AS=0.1976p AD=0.3536p
++ PS=1.42u PD=2.76u rfmode=0
+M$63 IN$1 \$83 VDD VDD sg13_lv_pmos L=4u W=4u AS=1.06p AD=1.06p PS=7.06u
++ PD=7.06u rfmode=0
+M$64 VDD \$82 \$82 VDD sg13_lv_pmos L=4u W=2u AS=0.38p AD=0.68p PS=2.38u
++ PD=4.68u rfmode=0
+M$65 \$83 \$82 VDD VDD sg13_lv_pmos L=4u W=2u AS=0.68p AD=0.38p PS=4.68u
++ PD=2.38u rfmode=0
+D$67 VSS A|VN|VP dantenna A=0.6084p P=3.12u m=1
+D$68 A|VN|VP VDD dpantenna A=1.407p P=4.78u m=1
+R$69 X A|VN|VP VSS rppd w=1u l=106.875u ps=0.18u b=99 m=1
+R$78 VBN VDD VSS rhigh w=0.5u l=237u ps=0u b=0 m=1
+R$108 VSS VP VSS rhigh w=1u l=450u ps=0u b=0 m=1
+R$109 VN VP VSS rhigh w=1u l=450u ps=0u b=0 m=1
+R$110 VN VDD VSS rhigh w=1u l=450u ps=0u b=0 m=1
+C$112 VBN VSS cap_cmim w=26u l=26u A=676p P=104u m=1
+C$113 A|VN|VP VSS cap_cmim w=64u l=64u A=4096p P=256u m=4
+C$115 VP VSS cap_cmim w=20u l=20u A=400p P=80u m=1
+C$116 VN VSS cap_cmim w=20u l=20u A=400p P=80u m=1
+C$119 VDD VBP cap_cmim w=26u l=26u A=676p P=104u m=1
+C$120 VDD VSS cap_cmim w=93.6u l=30.6u A=2864.16p P=248.4u m=1
+.ENDS wd_oscillater

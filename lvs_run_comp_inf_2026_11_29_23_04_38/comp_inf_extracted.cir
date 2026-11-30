@@ -1,0 +1,30 @@
+* Extracted by KLayout with SG13G2 LVS runset on : 29/11/2026 23:04
+
+.SUBCKT comp_inf IN OUT VBP VDD VN VP VSS
+M$1 VDD OUT \$11 VSS sg13_lv_nmos L=0.13u W=0.42u AS=0.1428p AD=0.1428p
++ PS=1.52u PD=1.52u rfmode=0
+M$2 VSS IN \$11 VSS sg13_lv_nmos L=0.13u W=0.76u AS=0.2584p AD=0.1444p PS=2.2u
++ PD=1.14u rfmode=0
+M$3 \$11 IN OUT VSS sg13_lv_nmos L=0.13u W=0.76u AS=0.1444p AD=0.2584p PS=1.14u
++ PD=2.2u rfmode=0
+M$4 \$9 \$9 VSS VSS sg13_lv_nmos L=8u W=1u AS=0.34p AD=0.19p PS=2.68u PD=1.38u
++ rfmode=0
+M$5 VSS \$9 \$10 VSS sg13_lv_nmos L=8u W=1u AS=0.19p AD=0.34p PS=1.38u PD=2.68u
++ rfmode=0
+M$6 IN \$10 VSS VSS sg13_lv_nmos L=8u W=2u AS=0.53p AD=0.53p PS=4.06u PD=4.06u
++ rfmode=0
+M$8 \$4 VBP VDD VDD sg13_lv_pmos L=4u W=4u AS=1.36p AD=0.76p PS=8.68u PD=4.38u
++ rfmode=0
+M$9 VDD VBP IN VDD sg13_lv_pmos L=4u W=4u AS=0.76p AD=1.36p PS=4.38u PD=8.68u
++ rfmode=0
+M$10 \$16 OUT VSS VDD sg13_lv_pmos L=0.13u W=0.42u AS=0.1428p AD=0.1428p
++ PS=1.52u PD=1.52u rfmode=0
+M$11 OUT IN \$16 VDD sg13_lv_pmos L=0.13u W=1.04u AS=0.3536p AD=0.1976p
++ PS=2.76u PD=1.42u rfmode=0
+M$12 \$16 IN VDD VDD sg13_lv_pmos L=0.13u W=1.04u AS=0.1976p AD=0.3536p
++ PS=1.42u PD=2.76u rfmode=0
+M$13 \$4 VP \$9 VDD sg13_lv_pmos L=1u W=20u AS=4.55p AD=4.55p PS=26.82u
++ PD=26.82u rfmode=0
+M$15 \$4 VN \$10 VDD sg13_lv_pmos L=1u W=20u AS=3.8p AD=3.8p PS=21.52u
++ PD=21.52u rfmode=0
+.ENDS comp_inf

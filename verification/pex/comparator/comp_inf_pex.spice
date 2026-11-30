@@ -1,0 +1,93 @@
+* comp_inf: netlist post-layout (magic 8.3.709, R+C, comp_inf.gds aplanado con el schmitt). Envoltura con los pines del esquemático.
+* NGSPICE file created from comp_inf.ext - technology: ihp-sg13g2
+
+.subckt comp_inf_pex VSS VDD IN OUT VBP VP VN
+X0 VSS.t3 a_280_3500# a_280_3500# VSS.t2 sg13_lv_nmos ad=0.19p pd=1.38u as=0.34p ps=2.68u w=1u l=8u
+X1 VDD IN a_4402_2292# VDD sg13_lv_pmos ad=0.3536p pd=2.76u as=0.1976p ps=1.42u w=1.04u l=0.13u
+X2 OUT IN a_3994_2062# VSS.t8 sg13_lv_nmos ad=0.2584p pd=2.2u as=0.1444p ps=1.14u w=0.76u l=0.13u
+X3 a_852_1880# VP a_280_3500# VDD sg13_lv_pmos ad=1.7p pd=10.68u as=0.95p ps=5.38u w=5u l=1u
+X4 a_852_1880# VN a_348_3960# VDD sg13_lv_pmos ad=0.95p pd=5.38u as=0.95p ps=5.38u w=5u l=1u
+X5 a_280_3500# VP a_852_1880# VDD sg13_lv_pmos ad=0.95p pd=5.38u as=0.95p ps=5.38u w=5u l=1u
+X6 a_852_1880# VN a_348_3960# VDD sg13_lv_pmos ad=0.95p pd=5.38u as=0.95p ps=5.38u w=5u l=1u
+X7 IN a_348_3960# VSS.t3 VSS.t4 sg13_lv_nmos ad=0.34p pd=2.68u as=0.19p ps=1.38u w=1u l=8u
+X8 a_348_3960# VN a_852_1880# VDD sg13_lv_pmos ad=0.95p pd=5.38u as=0.95p ps=5.38u w=5u l=1u
+X9 a_348_3960# VN a_852_1880# VDD sg13_lv_pmos ad=0.95p pd=5.38u as=0.95p ps=5.38u w=5u l=1u
+X10 IN VBP VDD VDD sg13_lv_pmos ad=1.36p pd=8.68u as=0.76p ps=4.38u w=4u l=4u
+X11 VSS.t3 a_348_3960# IN VSS.t2 sg13_lv_nmos ad=0.19p pd=1.38u as=0.34p ps=2.68u w=1u l=8u
+X12 a_3994_2062# OUT VDD VSS.t7 sg13_lv_nmos ad=0.1428p pd=1.52u as=0.1428p ps=1.52u w=0.42u l=0.13u
+X13 a_852_1880# VP a_280_3500# VDD sg13_lv_pmos ad=0.95p pd=5.38u as=0.95p ps=5.38u w=5u l=1u
+X14 a_348_3960# a_280_3500# VSS.t3 VSS.t4 sg13_lv_nmos ad=0.34p pd=2.68u as=0.19p ps=1.38u w=1u l=8u
+X15 a_4402_2292# IN OUT VDD sg13_lv_pmos ad=0.1976p pd=1.42u as=0.3536p ps=2.76u w=1.04u l=0.13u
+X16 VSS.t1 OUT a_4402_2292# VDD sg13_lv_pmos ad=0.1428p pd=1.52u as=0.1428p ps=1.52u w=0.42u l=0.13u
+X17 VDD VBP a_852_1880# VDD sg13_lv_pmos ad=0.76p pd=4.38u as=1.36p ps=8.68u w=4u l=4u
+X18 a_3994_2062# IN VSS VSS.t0 sg13_lv_nmos ad=0.1444p pd=1.14u as=0.2584p ps=2.2u w=0.76u l=0.13u
+X19 a_280_3500# VP a_852_1880# VDD sg13_lv_pmos ad=0.95p pd=5.38u as=1.7p ps=10.68u w=5u l=1u
+R0 VSS.n0 VSS.t4 45.1319
+R1 VSS.t1 VSS.n0 0.698513
+R2 VSS.t3 VSS.n0 0.738878
+R3 VSS.n0 VSS 0.74438
+R4 VSS VSS.t3 111.956
+R5 VSS.t2 VSS.n0 18.3691
+R6 VSS.t1 VSS 1.697
+R7 VSS.n0 VSS.n1 5.35491
+R8 VSS.n0 VSS.t8 28.0521
+R9 VSS.n1 VSS.t8 24.1688
+R10 VSS.t0 VSS.n0 41.6238
+R11 VSS.t7 VSS.n0 39.9849
+R12 VSS.t1 VSS.n1 4.50594
+R13 VSS VSS.n1 3.15179
+R14 VSS.t0 VSS.n1 38.2119
+R15 VSS.t7 VSS.n1 70.3317
+R16 VSS.t8 VSS.t0 1015.57
+C0 a_348_3960# a_280_3500# 1.58338f
+C1 a_348_3960# a_852_1880# 0.5668f
+C2 a_348_3960# VDD 0.51387f
+C3 a_348_3960# IN 0.49849f
+C4 a_348_3960# VN 0.67339f
+C5 a_348_3960# VP 0.02984f
+C6 a_348_3960# VBP 0.00118f
+C7 a_280_3500# a_852_1880# 0.554f
+C8 a_280_3500# VDD 2.97434f
+C9 a_280_3500# IN 0.17257f
+C10 a_280_3500# VN 0.10186f
+C11 a_280_3500# VP 0.65689f
+C12 a_852_1880# VDD 1.85874f
+C13 a_852_1880# IN 0.03044f
+C14 a_852_1880# VN 0.71936f
+C15 a_852_1880# VP 1.02512f
+C16 a_852_1880# VBP 0.39118f
+C17 a_4402_2292# VDD 0.2598f
+C18 a_4402_2292# IN 0.06376f
+C19 a_4402_2292# OUT 0.177f
+C20 a_3994_2062# VDD 0.08995f
+C21 a_3994_2062# IN 0.0645f
+C22 a_3994_2062# OUT 0.18299f
+C23 VDD IN 0.9923f
+C24 VDD VN 3.16818f
+C25 VDD VP 2.96311f
+C26 VDD OUT 0.3647f
+C27 VDD VBP 4.79863f
+C28 IN VN 0.02487f
+C29 IN VP 0.04284f
+C30 IN OUT 0.40097f
+C31 IN VBP 0.16565f
+C32 VN VP 0.22284f
+C33 VN VBP 0.03029f
+C34 VP VBP 0.20647f
+C35 VBP VSS 0.385f
+C36 OUT VSS 0.97842f
+C37 VP VSS 0.26332f
+C38 VN VSS 0.1737f
+C39 IN VSS 2.57949f
+C40 VDD VSS 1.69441f
+C41 a_3994_2062# VSS 0.23335f
+C42 a_4402_2292# VSS 0.09509f
+C43 a_852_1880# VSS 0.00312f
+C44 a_280_3500# VSS 4.18192f
+C45 a_348_3960# VSS 4.77039f
+.ends
+
+
+.subckt comp_inf VBP VP VN OUT VDD VSS
+XP VSS VDD N_INT OUT VBP VP VN comp_inf_pex
+.ends

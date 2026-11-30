@@ -1,0 +1,33 @@
+* schmitt: netlist post-layout (magic 8.3.709, extracción R+C de schmitt_m1.gds aplanado)
+* NGSPICE file created from schmitt_flat.ext - technology: ihp-sg13g2
+
+.subckt schmitt_pex VSS VDD IN OUT
+X0 a_542_412# IN OUT VDD sg13_lv_pmos ad=0.1976p pd=1.42u as=0.3536p ps=2.76u w=1.04u l=0.13u
+X1 VDD IN a_542_412# VDD sg13_lv_pmos ad=0.3536p pd=2.76u as=0.1976p ps=1.42u w=1.04u l=0.13u
+X2 VSS OUT a_542_412# VDD sg13_lv_pmos ad=0.1428p pd=1.52u as=0.1428p ps=1.52u w=0.42u l=0.13u
+X3 a_134_182# IN VSS VSS.t0 sg13_lv_nmos ad=0.1444p pd=1.14u as=0.2584p ps=2.2u w=0.76u l=0.13u
+X4 OUT IN a_134_182# VSS.t2 sg13_lv_nmos ad=0.2584p pd=2.2u as=0.1444p ps=1.14u w=0.76u l=0.13u
+X5 a_134_182# OUT VDD VSS.t1 sg13_lv_nmos ad=0.1428p pd=1.52u as=0.1428p ps=1.52u w=0.42u l=0.13u
+R0 VSS.t0 VSS.t2 83.8865
+R1 VSS VSS.t1 1.52075
+R2 VSS.t1 VSS.t2 1.318
+C0 a_542_412# VDD 0.25977f
+C1 a_542_412# IN 0.05548f
+C2 a_542_412# OUT 0.17323f
+C3 a_134_182# VDD 0.08995f
+C4 a_134_182# IN 0.02988f
+C5 a_134_182# OUT 0.17776f
+C6 VDD IN 0.16627f
+C7 VDD OUT 0.33694f
+C8 IN OUT 0.16801f
+C9 OUT VSS 0.65485f
+C10 IN VSS 0.30124f
+C11 VDD VSS 0.34844f
+C12 a_134_182# VSS 0.23335f
+C13 a_542_412# VSS 0.09509f
+.ends
+
+
+.subckt schmitt IN OUT VDD VSS
+XP VSS VDD IN OUT schmitt_pex
+.ends

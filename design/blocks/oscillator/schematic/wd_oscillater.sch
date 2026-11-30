@@ -53,6 +53,8 @@ N 210 20 210 40 {lab=RST}
 N 150 20 210 20 {lab=RST}
 N 460 -60 670 -60 {lab=CHG}
 N 460 -160 460 -60 {lab=CHG}
+N 310 180 310 200 {lab=VDD}
+N 310 260 310 280 {lab=VSS}
 C {bias.sym} -370 -40 0 0 {name=x1 VDD=VDD VSS=VSS}
 C {comp_inf.sym} 0 -30 0 0 {name=x2 VDD=VDD VSS=VSS}
 C {comp_sup.sym} 0 40 0 0 {name=x3 VDD=VDD VSS=VSS}
@@ -115,6 +117,9 @@ b=99
  m=1
   mm_ok=1
 value="expr_eng(  ( 70.0e-6 / @w + 260.0 * ( (@b + 1)* @l + ( 1.081*( @w + 6.0e-9 ) + 0.18e-6 )*@b ) / ( @w + 6.0e-9 ) ) / @m  )"
+l_lvs=106.875e-6
+ps_lvs=0.18e-6
+lvs_format="R@name @pinlist @value \\$SUB=@body \\$[@model\\\\] w=@w l=@l_lvs ps=@ps_lvs b=@b m=@m"
 }
 C {sg13g2_pr/cap_cmim.sym} -120 140 0 0 {name=C1
 model=cap_cmim
@@ -157,3 +162,14 @@ C {lab_pin.sym} 210 40 0 0 {name=p18 sig_type=std_logic lab=RST
 }
 C {lab_pin.sym} -220 20 0 0 {name=lbl_vbn sig_type=std_logic lab=VBN}
 C {lab_pin.sym} -220 -50 0 0 {name=lbl_vbp sig_type=std_logic lab=VBP}
+C {sg13g2_antennanp.sym} 170 230 0 0 {name=x8 VDD=VDD VSS=VSS prefix=sg13g2_ }
+C {lab_pin.sym} 80 230 0 0 {name=p19 sig_type=std_logic lab=VC}
+C {sg13g2_pr/cap_cmim.sym} 310 230 0 0 {name=C5
+model=cap_cmim
+ w=93.6e-6
+ l=30.6e-6
+ m=1
+  mm_ok=1
+ spiceprefix=X}
+C {lab_pin.sym} 310 180 0 0 {name=p20 sig_type=std_logic lab=VDD}
+C {lab_pin.sym} 310 280 0 0 {name=p21 sig_type=std_logic lab=VSS}

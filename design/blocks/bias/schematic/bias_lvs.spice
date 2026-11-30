@@ -1,0 +1,10 @@
+* bias: netlist LVS (formato lvs_format de los símbolos IHP, equivalente a xschem en modo LVS)
+.subckt bias VBN VBP VDD VSS
+M1 VBN VBN VSS VSS sg13_lv_nmos w=2u l=4u ng=1 m=1
+M2 VBP VBP VDD VDD sg13_lv_pmos w=4u l=4u ng=1 m=1
+M3 VBP VBN VSS VSS sg13_lv_nmos w=2u l=4u ng=1 m=1
+R1 VDD VBN 701.016k $SUB=VSS $[rhigh] w=0.5e-6 l=237.0e-6 b=0 m=1
+C1 VBN VSS cap_cmim w=26.0e-6 l=26.0e-6 m=1
+C2 VDD VBP cap_cmim w=26.0e-6 l=26.0e-6 m=1
+.ends
+.end

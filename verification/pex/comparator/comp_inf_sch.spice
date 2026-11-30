@@ -1,0 +1,20 @@
+* comp_inf: netlist de esquemático (v1.0, igual a schematic/simulation/comp_inf.spice con prefijo X para ngspice)
+.subckt comp_inf VBP VP VN OUT VDD VSS
+XM1 TAIL VBP VDD VDD sg13_lv_pmos w=4u l=4u ng=1 m=1
+XM7 DIO VP TAIL VDD sg13_lv_pmos w=20u l=1u ng=4 m=1
+XM8 OUT1 VN TAIL VDD sg13_lv_pmos w=20u l=1u ng=4 m=1
+XM9 DIO DIO VSS VSS sg13_lv_nmos w=1u l=8u ng=1 m=1
+XM10 OUT1 DIO VSS VSS sg13_lv_nmos w=1u l=8u ng=1 m=1
+XM2 OUT2 VBP VDD VDD sg13_lv_pmos w=4u l=4u ng=1 m=1
+XM3 OUT2 OUT1 VSS VSS sg13_lv_nmos w=2u l=8u ng=1 m=1
+x1 OUT2 OUT VDD VSS schmitt
+.ends
+
+.subckt schmitt IN OUT VDD VSS
+XM4 P_MID IN VDD VDD sg13_lv_pmos w=1.04u l=0.13u ng=1 m=1
+XM6 OUT IN N_MID VSS sg13_lv_nmos w=0.76u l=0.13u ng=1 m=1
+XM5 OUT IN P_MID VDD sg13_lv_pmos w=1.04u l=0.13u ng=1 m=1
+XM7 N_MID IN VSS VSS sg13_lv_nmos w=0.76u l=0.13u ng=1 m=1
+XM8 VSS OUT P_MID VDD sg13_lv_pmos w=0.42u l=0.13u ng=1 m=1
+XM9 VDD OUT N_MID VSS sg13_lv_nmos w=0.42u l=0.13u ng=1 m=1
+.ends
