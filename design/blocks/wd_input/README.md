@@ -7,8 +7,4 @@ flanco ascendente. Reset por `POR_B`. Latencia 1–2·T; un nivel debe durar
 
 Verificación: 18/18 (tt, ss); lógica del top 38/38.
 
-## Carpetas
-
-- `schematic/`: esquemáticos y símbolos Xschem (versión 1.0).
-- `layout/`: layout (siguiente etapa).
-- `char/`: caracterización.
+Layout: dentro de la macro digital, pendiente.

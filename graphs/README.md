@@ -1,4 +1,7 @@
-# Gráficos de validación — mos_tt y mos_ss
+# Gráficos de validación
+
+Dos grupos: barrido de esquemático mos_tt/mos_ss (secciones 1–2, 6/11/2026) y esquemático vs PEX del layout
+(sección 3).
 
 Generados el 6/11/2026 a partir del netlist de Xschem del repositorio (commit 96250e1).
 Cada gráfico superpone las 9 condiciones: **color = temperatura** (azul −40 °C, verde 27 °C, naranja 85 °C) y **trazo = VDD** (rayado 1,08 V, continuo 1,2 V, punteado 1,32 V). R/C típicos.
@@ -50,3 +53,14 @@ Mismas 9 condiciones superpuestas por corner. Consumos medidos con la celda en u
 | wd_reset_sync | rsync_<c>_consumo_y_flancos.png | I_DD de la celda (log), CLK→POR_B, aserción asíncrona, pico de corriente |
 | WDI_INPUT | <celda>_<c>_consumo_y_flancos.png | I_DD de la celda (log), CLK→EDGE↑/↓, pico de corriente |
 | integracion | integracion_<c>_consumo.png | VDD, POR_B, I_DD total en el tiempo y consumo osc/POR en régimen |
+
+## 3 · Esquemático vs PEX (layout)
+
+| Celda | Archivo | Scripts |
+|---|---|---|
+| schmitt | `schmitt/pex/schmitt_pex_vs_sch.png` | `verification/pex/schmitt/` |
+| bias | `bias/pex/bias_pex_vs_sch.png` | `verification/pex/bias/` |
+| comp_sup / comp_inf | `comparator/pex/` | `verification/pex/comparator/` |
+| wd_oscillater | `wd_oscillater/pex/osc_pex_vs_sch.png` | `verification/pex/oscillator/` |
+
+Resultados resumidos en `docs/layout/flujo_y_lecciones.md` §7.

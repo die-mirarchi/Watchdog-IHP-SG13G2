@@ -15,7 +15,7 @@ Salidas: `VAL/out_func/` (netlists, logs, datos), `VAL/met/` (métricas JSON), `
 | `n_comp.py` | comp_sup, comp_inf | bias en fuente aparte; escalones de ±20 mV centrados en el disparo medido; 2.ª pasada con `VBK` (20 ps) en los flancos de OUT |
 | `n_osc.py` | wd_oscillater | amperímetros por bloque (`nf.amm`); reintentos de tmax; flancos de CLK en banco aparte (latch NOR + buffers con las mismas cargas) |
 | `n_por.py` | wd_por | amperímetros por rama; rampas de 10 µs; `dc VDD`; 2.ª pasada con `VBK` en la liberación |
-| `n_dig.py` | wd_reset_sync, EN_INPUT, WDI_INPUT | DUT en fuente propia, reloj con buf_4 en otra fuente; `VBK` cada 25 ps en los flancos |
+| `n_dig.py` | wd_reset_sync, WDI_INPUT | DUT en fuente propia, reloj con buf_4 en otra fuente; `VBK` cada 25 ps en los flancos |
 | `n_integ.py` | integración | amperímetros en osc y POR; FF del sincronizador en XSPICE (`../dig.sp`) |
 | `fig_consumo.py`, `build_pdf.py` | — | figura de presupuesto de consumo y PDF de tablas (reportlab, fuentes DejaVu) |
 
@@ -29,4 +29,5 @@ Notas numéricas:
   t_r/t_f de CLK y el retardo del latch se miden en un banco aparte.
 - La salida del POR sigue a VDD mientras la rampa sube: su t_r se mide sobre POR_RAW_N/VDD.
 
-EN_INPUT (fuera de la v1.0) se borró del repositorio el 30/11/2026 (queda en el historial de git). `n_dig.py`, `fig_consumo.py` y `build_pdf.py` todavía lo listan: el PDF ya generado incluye esos datos de la revisión anterior; para regenerarlo sin EN hay que quitarlo de esas listas.
+EN_INPUT (fuera de la v1.0) se borró el 30/11/2026, pero `n_dig.py`, `fig_consumo.py` y `build_pdf.py` todavía lo listan
+(el PDF actual incluye sus datos): quitarlo de esas listas antes de regenerar.

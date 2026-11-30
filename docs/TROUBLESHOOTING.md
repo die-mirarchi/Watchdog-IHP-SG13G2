@@ -17,6 +17,5 @@
 - **Espacios en rutas:** están soportados por el lanzador, pero es preferible
   clonar dentro del sistema Linux (por ejemplo `~/tesis`) por rendimiento.
 
-Las herramientas adicionales Magic, Netgen y CACE se detectan, pero sus flujos
-de proyecto no están configurados ni validados. DRC/LVS se prepararán cuando
-exista un layout y se definan las condiciones de extracción y comparación.
+Problemas de DRC, LVS y PEX (opciones del deck, área mínima, antena, resistores doblados, magic): ver
+[docs/layout/flujo_y_lecciones.md](layout/flujo_y_lecciones.md).

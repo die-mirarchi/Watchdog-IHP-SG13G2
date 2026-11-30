@@ -9,8 +9,4 @@
 Verificación: Icarus, 131 077 cuentas contra un contador de referencia;
 ngspice tt 9/9 y ss 9/9.
 
-## Carpetas
-
-- `schematic/`: esquemáticos y símbolos Xschem (versión 1.0).
-- `layout/`: layout (siguiente etapa).
-- `char/`: caracterización.
+Layout: dentro de la macro digital (LibreLane/OpenROAD), pendiente.

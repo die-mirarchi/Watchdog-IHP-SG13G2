@@ -8,8 +8,4 @@ cap_cmim 26×26 µm.
 Verificación: arranque sin punto degenerado 18/18 (tt, ss × 3 T × 3 VDD);
 VBN = 0,302–0,382 V; I<sub>DD</sub> 1,81–3,44 µA.
 
-## Carpetas
-
-- `schematic/`: esquemáticos y símbolos Xschem (versión 1.0).
-- `layout/`: layout (siguiente etapa).
-- `char/`: caracterización.
+Layout: **cerrado** (29/11), 56,9 × 46,1 µm — [docs/layout/bias_layout.md](../../../docs/layout/bias_layout.md).

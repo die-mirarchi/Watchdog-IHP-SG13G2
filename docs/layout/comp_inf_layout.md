@@ -1,16 +1,15 @@
-# comp_inf: layout ruteado (29/11/2026) — CERRADO
+# comp_inf: layout (30/11/2026) — CERRADO
 
 GDS: `design/blocks/comparator/layout/comp_inf.gds` · netlist LVS: `design/blocks/comparator/schematic/comp_inf_lvs.spice` ·
 generador: `verification/layout/comp_inf_build.py` · bloque 25,7 × 22,9 µm (589 µm²). schmitt como celda de librería `WD_schmitt`.
 
 ## Resultado
 
-**DRC y LVS oficiales OK (29/11).** Control previo en el contenedor (KLayout 0.28):
-
 | Paso | Resultado |
 |---|---|
-| DRC (deck IHP, tabla main) | 0 violaciones |
-| LVS (`--combine_devices --disable_tap_extraction`) | «Netlists match»: M7/M8 20/1 (dedos sumados), M3 2/8 (2 × 1/8), M1, M2, M9, M10 y el schmitt |
+| DRC oficial | 0 violaciones (incluye los pads M1 de área mínima agregados al integrar el oscilador) |
+| LVS oficial (`--combine_devices --disable_tap_extraction`) | «Netlists match»: M7/M8 20/1 (dedos sumados), M3 2/8 (2 × 1/8), M1, M2, M9, M10 y el schmitt |
+| PEX vs esquemático (peor/típico/mejor, 12/12) | umbral 0…+0,10 mV; t_pLH +11,9…+19,7 %, t_pHL +6,6…+8,5 %; error de subida +0,20…+0,45 mV; consumo < 0,03 % |
 
 ## Floorplan (espejo de comp_sup)
 
@@ -35,17 +34,7 @@ generador: `verification/layout/comp_inf_build.py` · bloque 25,7 × 22,9 µm (5
 
 Pines: VBP, VDD, VP, VN en M2 a la izquierda; OUT en M2 a la derecha; VSS en el anillo (M1).
 
-## PEX frente al esquemático (30/11)
+## PEX
 
-`verification/pex/comparator/` (`--tres`): peor (mos_ss, res_wcs, −40 °C, 1,08 V), típico (tt, 27 °C, 1,2 V), mejor
-(mos_ff, res_bcs, 85 °C, 1,32 V); bias de esquemático, 10 fF en OUT. 12/12, funciona en los 3 casos.
-
-| PEX − esquemático | comp_sup | comp_inf |
-|---|---|---|
-| Umbral DC | +0,10 / +0,25 / +0,55 mV | 0…+0,10 mV |
-| Error de subida (rampa 5,5 mV/µs) | +0,38…+0,77 mV | +0,20…+0,45 mV |
-| t_pLH / t_pHL | +15,8…+19,2 % / +12,9…+19,0 % | +11,9…+19,7 % / +6,6…+8,5 % |
-| Consumo | < 0,06 % | < 0,03 % |
-
-Retardo por los ≈ 8–10 fF parásitos de los nodos internos. El corrimiento de umbral de comp_sup no viene de capacidades;
-hipótesis: XM1 partido en 2 × 2/4 (V_T de canal angosto). Efecto en el período ≈ 0,1–0,15 %. **Cerrado.**
+Casos: peor (mos_ss, res_wcs, −40 °C, 1,08 V), típico (tt, 27 °C, 1,2 V), mejor (mos_ff, res_bcs, 85 °C, 1,32 V); bias de
+esquemático y 10 fF en OUT (`verification/pex/comparator/`). El retardo sube por los ≈ 8–10 fF parásitos internos.

@@ -15,8 +15,4 @@ Verificación (`design/top/schematic/simulation/wd_clkmon_pvt.py`): 34/34 en
 detección 230–2023 µs, V<sub>A</sub>/V<sub>B</sub> con reloj 21–217 mV, 47–189 nA.
 Integración en el top (Icarus, `wd_watchdog_clkmon_tb.v`): PASS.
 
-## Carpetas
-
-- `schematic/`: esquemáticos y símbolos Xschem (versión 1.0).
-- `layout/`: layout (siguiente etapa).
-- `char/`: caracterización.
+Layout: **siguiente**. Antes, re-exportar `simulation/wd_clkmon.spice` (está viejo: MN0 15 × 0,15/200 en paralelo).

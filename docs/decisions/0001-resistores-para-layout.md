@@ -1,6 +1,6 @@
 # 0001 · Resistores para layout (F0)
 
-Fecha: 25/11/2026 · Estado: propuesta, simulada a nivel de esquemático · Base: v1.0 (commit 6188259), PDK 5e6d592.
+Fecha: 25/11/2026 · Estado: **aplicada** y confirmada en DRC/LVS (bias, wd_oscillater, 29–30/11) · Base: v1.0 (commit 6188259), PDK 5e6d592.
 
 ## Problema
 
@@ -22,14 +22,14 @@ cuidado cambia R.
   - MOS: compara W·m y L; los dedos en paralelo se suman (centroide común sin cambiar el esquemático). MIM iguales en
     paralelo se suman en `m` (CT 4 × 64×64 OK).
 
-Verificación de lo anterior: lectura del deck + réplica de la comparación con la API de KLayout 0.30.5
-(`ps` 0,18 vs 0 → falla; 10 × 45 µm en serie → 1 × 450 µm → pasa). **Falta correrlo con el deck real** (PROBAR).
+Confirmado con el deck real: suma en serie (bias R1 8 × 29,625 µm; divisor del oscilador 10 × 45 µm) y `ps` = 0,18 µm en RT.
+Además el deck extrae en RT `l` = 106,875 µm (arista mínima + w) en lugar de 104,70 µm (ver abajo).
 
 ## Decisión
 
 | Resistor | v1.0 | Layout | ¿Cambia el esquemático? |
 |---|---|---|---|
-| RT (rppd, osc.) | w 1, l 661, b 15 | PCell w 1, **l 104,70, b 99** (≈ 118 × 105 µm, debajo de CT) | Sí: `l`, `b`; `ps=0.18u` en el netlist LVS |
+| RT (rppd, osc.) | w 1, l 661, b 15 | PCell w 1, **l 104,70, b 99** (≈ 118 × 105 µm, debajo de CT) | Sí: `l`, `b`; `l_lvs`/`ps_lvs` solo para LVS |
 | R1–R3 (rhigh, divisor osc.) | 3 × w 1, l 450 | 3 × 10 unidades de 45 µm, intercaladas, con dummies | No |
 | R1 POR | w 0,5, l 320 | 10 × 32 µm | No |
 | R2 POR | w 0,5, l 385 | 11 × 35 µm | No |
@@ -57,8 +57,10 @@ propuesta están dentro de ese ruido; la del control no.
 
 Reproducir: `verification/layout_prep/f0_resistores.py` (desde `design/top/schematic/simulation/`).
 
-## Pendiente
+## Resultado en layout
 
-- Correr DRC/LVS real con un RT de prueba (PCell b=99) y una cadena de unidades: confirmar `ps` y la suma en serie.
-- Confirmar en DRC que RT puede ir debajo de CT (placa inferior de CT en Metal5 a VSS).
-- Después del layout: extracción de parásitos (acople RT–placa de CT, cables de las unidades) y re-simular T.
+- RT bajo CT: DRC oficial del oscilador limpio (placa inferior de CT en Metal5 a VSS).
+- LVS de RT: la instancia R4 lleva `l_lvs = 106,875 µm` y `ps_lvs = 0,18 µm` en su `lvs_format`; la simulación sigue con
+  104,70 µm (`docs/layout/wd_oscillater_layout.md`).
+- PEX: R1 del bias +0,3 % (previsto +0,32 %); período del oscilador +0,73…+0,98 % con parásitos.
+- Pendiente: arreglos del POR (R1, R2, R4) al hacer el layout de wd_por.

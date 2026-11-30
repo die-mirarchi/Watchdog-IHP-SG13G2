@@ -1,16 +1,15 @@
-# comp_sup: layout ruteado (29/11/2026) — CERRADO
+# comp_sup: layout (30/11/2026) — CERRADO
 
 GDS: `design/blocks/comparator/layout/comp_sup.gds` · netlist LVS: `design/blocks/comparator/schematic/comp_sup_lvs.spice` ·
 generador: `verification/layout/comp_sup_build.py` (schmitt como celda de librería `WD_schmitt`) · bloque 27,0 × 21,0 µm (569 µm²).
 
 ## Resultado
 
-**DRC y LVS oficiales OK (29/11).** Control previo en el contenedor (KLayout 0.28):
-
 | Paso | Resultado |
 |---|---|
-| DRC (deck IHP, tabla main) | 0 violaciones |
-| LVS (`--combine_devices --disable_tap_extraction`) | «Netlists match»: M4/M5 20/2 (dedos sumados), M1 4/4 (2 × 2/4 sumados), M2, M3, M6, M7 y el schmitt |
+| DRC oficial | 0 violaciones (incluye los pads M1 de área mínima agregados al integrar el oscilador) |
+| LVS oficial (`--combine_devices --disable_tap_extraction`) | «Netlists match»: M4/M5 20/2 (dedos sumados), M1 4/4 (2 × 2/4 sumados), M2, M3, M6, M7 y el schmitt |
+| PEX vs esquemático (peor/típico/mejor, 12/12) | umbral +0,10 / +0,25 / +0,55 mV; t_pLH +15,8…+19,2 %, t_pHL +12,9…+19,0 %; error de subida +0,38…+0,77 mV; consumo < 0,06 % |
 
 `--combine_devices` es obligatorio: XM4 está en dos PCells (dedos de las puntas) y XM1 en dos dedos. No hace falta
 `--purge_devices` (no hay resistores dummy).
@@ -40,22 +39,8 @@ generador: `verification/layout/comp_sup_build.py` (schmitt como celda de librer
 Pines: VP, VN, VBN en M2 a la izquierda; OUT y VDD en M2 a la derecha; VSS en el anillo (M1).
 Sobre el par solo pasan sus propias conexiones; los cruces son M2 sobre M1.
 
-## schmitt como librería (29/11)
+## PEX
 
-Regenerado con el schmitt como referencia a la librería `WD_schmitt` y sin textos explicativos; geometría idéntica a la
-versión verificada (XOR = 0 en todas las capas). Ver `docs/layout/flujo_y_lecciones.md` → «Celdas como librería».
-
-## PEX frente al esquemático (30/11)
-
-`verification/pex/comparator/` (`--tres`): peor (mos_ss, res_wcs, −40 °C, 1,08 V), típico (tt, 27 °C, 1,2 V), mejor
-(mos_ff, res_bcs, 85 °C, 1,32 V); bias de esquemático, 10 fF en OUT. 12/12, funciona en los 3 casos.
-
-| PEX − esquemático | comp_sup | comp_inf |
-|---|---|---|
-| Umbral DC | +0,10 / +0,25 / +0,55 mV | 0…+0,10 mV |
-| Error de subida (rampa 5,5 mV/µs) | +0,38…+0,77 mV | +0,20…+0,45 mV |
-| t_pLH / t_pHL | +15,8…+19,2 % / +12,9…+19,0 % | +11,9…+19,7 % / +6,6…+8,5 % |
-| Consumo | < 0,06 % | < 0,03 % |
-
-Retardo por los ≈ 8–10 fF parásitos de los nodos internos. El corrimiento de umbral de comp_sup no viene de capacidades;
-hipótesis: XM1 partido en 2 × 2/4 (V_T de canal angosto). Efecto en el período ≈ 0,1–0,15 %. **Cerrado.**
+Casos: peor (mos_ss, res_wcs, −40 °C, 1,08 V), típico (tt, 27 °C, 1,2 V), mejor (mos_ff, res_bcs, 85 °C, 1,32 V); bias de
+esquemático y 10 fF en OUT (`verification/pex/comparator/`). El retardo sube por los ≈ 8–10 fF parásitos internos.
+El corrimiento de umbral no viene de capacidades; hipótesis: XM1 partido en 2 × 2/4 (V_T de canal angosto). Efecto en el período ≈ 0,1–0,15 %.

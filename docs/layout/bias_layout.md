@@ -1,4 +1,4 @@
-# bias: layout ruteado (29/11/2026) — CERRADO
+# bias: layout (29/11/2026) — CERRADO
 
 GDS: `design/blocks/bias/layout/bias.gds` · netlist LVS: `design/blocks/bias/schematic/bias_lvs.spice` ·
 generador: `verification/layout/bias_build.py` · bloque 56,9 × 46,1 µm (2621 µm²).
@@ -7,16 +7,15 @@ generador: `verification/layout/bias_build.py` · bloque 56,9 × 46,1 µm (2621 
 
 | Paso | Resultado |
 |---|---|
-| DRC (deck IHP, control en KLayout 0.28 sin extra rules) | 0 violaciones |
-| LVS (`--purge_devices --disable_tap_extraction`) | «Netlists match»: M1, M2, M3, R1 (8 × 29,625 µm sumados en serie a `l` = 237 µm), C1, C2; dummies de R1 eliminados |
-| Prueba de F0 (suma en serie de resistores) | Confirmada en el control: 8 tramos rectos `b = 0` → 1 resistor de 237 µm |
+| DRC oficial (KLayout 0.30.11) | 0 violaciones, tras corregir Sal.b, EXTB.b (relleno de bloqueos entre tramos de R1) y M3.d/M4.d (pads de 0,4 × 0,4 µm en las pilas) |
+| LVS oficial (`--purge_devices --disable_tap_extraction`) | «Netlists match»: M1, M2, M3, R1 (8 × 29,625 µm sumados a 237 µm), C1, C2; dummies de R1 eliminados |
+| PEX vs esquemático (tt, 18 corridas) | ΔVBN −0,2 mV, ΔI_DD −0,28 %, establecimiento igual |
 
-**LVS oficial (KLayout 0.30.11, 29/11): «Netlists match»** con `--purge_devices --disable_tap_extraction`.
-DRC oficial (KLayout 0.30.11): **0 violaciones**, tras corregir Sal.b, EXTB.b (relleno de bloqueos entre tramos de R1) y
-M3.d/M4.d (pads de 0,4 × 0,4 µm en las pilas).
-
-La interfaz de LVS de IHP no trae «Purge Devices»: `scripts/klayout/patch_lvs_gui_purge_devices.py` genera copias de las
-macros en `~/.klayout/macros` con esa casilla (menú SG13G2 PDK → «… (+ Purge Devices)»). «Purge» común no elimina dummies.
+```bash
+python3 $PDK_ROOT/ihp-sg13g2/libs.tech/klayout/tech/lvs/run_lvs.py \
+  --layout=design/blocks/bias/layout/bias.gds --netlist=design/blocks/bias/schematic/bias_lvs.spice \
+  --topcell=bias --purge_devices --disable_tap_extraction
+```
 
 ## Ruteo
 
@@ -69,16 +68,4 @@ impedancia. Mejora menor; queda como opción.
 Lectura: el único efecto sistemático es I_DD −0,28 %, por R1 ≈ +0,3 % (resistencia de contactos de los 8 tramos; la
 decisión 0001 preveía +0,32 %). Las C parásitas (≈ 16 fF por nodo) son ≈ 1,5 % de los MIM y no cambian el arranque.
 
-## LVS
-
-```bash
-python3 $PDK_ROOT/ihp-sg13g2/libs.tech/klayout/tech/lvs/run_lvs.py \
-  --layout=design/blocks/bias/layout/bias.gds --netlist=design/blocks/bias/schematic/bias_lvs.spice \
-  --topcell=bias --purge_devices --disable_tap_extraction
-```
-
-`bias_lvs.spice` está escrito con el `lvs_format` de los símbolos de IHP (equivale a exportar en modo LVS desde xschem).
-
-## Limpieza (30/11)
-
-Se quitaron los 22 textos explicativos (TEXT.drawing 63/0) de la celda `bias`; quedan solo las etiquetas de pin (VBN, VBP, VDD, VSS) y los textos propios de las PCells del PDK. La geometría no cambia (XOR vacío). En `bias_build.py`, `txt()` ya no escribe en el GDS.
+El GDS solo tiene etiquetas de pin (VBN, VBP, VDD, VSS) y los textos de las PCells; `txt()` de `bias_build.py` ya no escribe en el GDS.

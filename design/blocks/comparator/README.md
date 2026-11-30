@@ -8,8 +8,4 @@
 
 Colas y fuentes copian VBN / VBP de `bias` (espejos 1:1, mismo W y L).
 
-## Carpetas
-
-- `schematic/`: esquemáticos y símbolos Xschem (versión 1.0).
-- `layout/`: layout (siguiente etapa).
-- `char/`: caracterización.
+Layout: **cerrados** (30/11), comp_sup 27,0 × 21,0 µm y comp_inf 25,7 × 22,9 µm — [comp_sup](../../../docs/layout/comp_sup_layout.md), [comp_inf](../../../docs/layout/comp_inf_layout.md).

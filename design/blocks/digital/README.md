@@ -32,3 +32,5 @@ wd_control: 17 celdas, 222 MOS. Núcleo completo: 105 celdas (19 FF + 2 latches)
   38/38 chequeos y 5 654 058 ciclos sin diferencias contra el modelo.
 - `upset_tb.v`: error forzado en los latches CFG, casos A y B: PASS.
 - ngspice tt/ss 9/9 con contador escalado (`wd_control_tb.sch`).
+
+Layout: macro digital (wd_digital + wd_reset_sync + WDI_INPUT) con LibreLane/OpenROAD, pendiente.

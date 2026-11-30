@@ -17,8 +17,4 @@ pone `POR_B` = 1 en el flanco 34 de CLK (≈ 3,3 ms), retenido por la OR x9.
 `POR_RAW_N` = 0 (VDD bajo o pérdida de reloj) reinicia todo.
 Verificación: 18/18 a nivel transistor junto con `wd_por`.
 
-## Carpetas
-
-- `schematic/`: esquemáticos y símbolos Xschem (versión 1.0).
-- `layout/`: layout (siguiente etapa).
-- `char/`: caracterización.
+Layout: pendiente de la spec de brown-out. Resistores en unidades con dummies según la [decisión 0001](../../../docs/decisions/0001-resistores-para-layout.md).
