@@ -4,7 +4,7 @@ Una ventana para simular una celda del chip (IHP SG13G2) en la **misma condició
 
 ## Flujo
 
-1. **Celda.** Elegí el `.sch`: la app busca sola el netlist de xschem, el `.gds` y el netlist del LVS con las convenciones del repo (lo que no encuentre, lo elegís a mano). El subcircuito y sus puertos salen del netlist.
+1. **Celda.** Elegí el netlist de simulación exportado de xschem (`.spice`); es lo único obligatorio. El subcircuito y sus puertos salen de ahí, y la app busca sola en el repo el `.gds` (solo para el PEX) y el netlist del LVS de KLayout (opcional, para simular el LVS sin parásitos).
 2. **Condición.** Esquinas (transistores, resistencias, capacitores, diodos), temperatura y VDD; botones Peor / Típico / Mejor.
 3. **Estímulos.** Una fila por puerto: VDD y VSS se completan solos; las entradas van a DC y las salidas quedan abiertas (según `*.PININFO` de xschem). Tipos como en LTspice: DC, PULSE, SIN, PWL, carga C o R, abierto. Se puede usar `{vdd}`.
 4. **Análisis.** «Editar análisis…» abre el equivalente a «Edit Simulation Command» de LTspice: Transient (stop time, start saving, max timestep, arranque en 0 V, uic) o DC sweep (fuente, inicio, fin, paso). Se ve la directiva SPICE.

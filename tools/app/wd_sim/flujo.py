@@ -26,20 +26,15 @@ def _primero(cands) -> str:
     return ""
 
 
-def detectar(sch: str | Path) -> dict:
-    """A partir del .sch (design/blocks/<bloque>/schematic/<celda>.sch) busca netlist de xschem, GDS y
-    netlist del LVS de KLayout con las convenciones del repo. Lo que no encuentra queda vacío."""
-    sch = Path(sch)
-    c = sch.stem
-    bloque = sch.parent.parent if sch.parent.name == "schematic" else sch.parent
-    ver = REPO / "verification"
-    netlist = _primero([sch.parent / "simulation" / f"{c}.spice", *sorted(ver.glob(f"pex/*/{c}_sch.spice")),
-                        sch.with_suffix(".spice"), *sorted(bloque.glob(f"**/{c}.spice"))])
-    gds = _primero([bloque / "layout" / f"{c}.gds", *sorted(bloque.glob(f"**/{c}.gds")),
-                    *sorted((REPO / "design").glob(f"**/{c}.gds"))])
-    lvs = _primero([*sorted(bloque.glob(f"layout/{c}*.cir")), *sorted(bloque.glob(f"**/{c}*extracted*.cir")),
-                    *sorted(ver.glob(f"**/{c}*extracted*.cir")), *sorted(bloque.glob(f"**/{c}*.cir"))])
-    return {"netlist": netlist, "gds": gds, "lvs": lvs}
+def detectar(celda: str) -> dict:
+    """Busca en el repo el GDS y el netlist del LVS de KLayout de la celda (por el nombre del subcircuito).
+    Lo que no encuentra queda vacío."""
+    c = celda
+    dis, ver = REPO / "design", REPO / "verification"
+    gds = _primero([*sorted(dis.glob(f"**/layout/{c}.gds")), *sorted(dis.glob(f"**/{c}.gds"))])
+    lvs = _primero([*sorted(dis.glob(f"**/layout/{c}*.cir")), *sorted(dis.glob(f"**/{c}*extracted*.cir")),
+                    *sorted(ver.glob(f"**/{c}*extracted*.cir"))])
+    return {"gds": gds, "lvs": lvs}
 
 
 def archivo_celda(subckt: str) -> Path:

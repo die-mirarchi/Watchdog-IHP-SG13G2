@@ -258,17 +258,16 @@ class VentanaPrincipal(QMainWindow):
             self.cmb_guardadas.addItem(n, n)
         self.cmb_guardadas.activated.connect(lambda i: self._abrir_guardada(self.cmb_guardadas.itemData(i)))
         f.addRow("Guardadas:", self.cmb_guardadas)
-        self.txt_sch, w = self._fila_archivo("Esquemático de xschem", "xschem (*.sch)",
-                                             "Esquemático .sch (completa los demás solos)", self._elegir_sch)
-        f.addRow("Esquemático (.sch):", w)
         self.txt_net, w = self._fila_archivo("Netlist de xschem", "Netlist (*.spice *.cir *.sp)",
-                                             "Netlist de simulación exportado de xschem", self._elegir_netlist)
-        f.addRow("Netlist (xschem):", w)
-        self.txt_gds, w = self._fila_archivo("Layout", "GDS (*.gds *.gds.gz)", "Layout para el PEX (kpex)")
+                                             "Netlist de simulación exportado de xschem (.spice)",
+                                             self._elegir_netlist)
+        f.addRow("Netlist (.spice):", w)
+        self.txt_gds, w = self._fila_archivo("Layout", "GDS (*.gds *.gds.gz)",
+                                             "Se busca solo en el repo; solo hace falta para el PEX")
         f.addRow("Layout (.gds):", w)
         self.txt_lvs, w = self._fila_archivo("Netlist del LVS", "Netlist (*.cir *.spice)",
-                                             "Netlist extraído por el LVS de KLayout (opcional)")
-        f.addRow("LVS (KLayout):", w)
+                                             "Opcional: solo para simular el LVS sin parásitos")
+        f.addRow("LVS (opcional):", w)
         self.lbl_subckt = QLabel("—")
         f.addRow("Subcircuito:", self.lbl_subckt)
         return g
@@ -353,31 +352,31 @@ class VentanaPrincipal(QMainWindow):
         return g
 
     # ------------------------------------------------------------ celda
-    def _elegir_sch(self, ruta: str):
-        if not ruta:
-            return
-        d = flujo.detectar(ruta)
-        for txt, k in ((self.txt_net, "netlist"), (self.txt_gds, "gds"), (self.txt_lvs, "lvs")):
-            if d[k] and not txt.text().strip():
-                txt.setText(d[k])
-        encontrados = [k for k, v in d.items() if v]
-        self.log(f"{Path(ruta).name}: encontré {', '.join(encontrados) or 'nada'} con las convenciones del repo.")
-        if d["netlist"]:
-            self._elegir_netlist(self.txt_net.text())
-
     def _elegir_netlist(self, ruta: str):
         if not ruta or not Path(ruta).is_file():
             return
         try:
-            nombre, puertos = subckt_principal(ruta, Path(self.txt_sch.text()).stem if self.txt_sch.text() else "")
+            nombre, puertos = subckt_principal(ruta, Path(ruta).stem.removesuffix("_sch"))
         except ValueError as e:
             QMessageBox.warning(self, "Netlist", str(e))
             return
         guardada = flujo.cargar(nombre)
         if guardada and guardada.subckt != self.conf.subckt:
             self._aplicar_conf(guardada, rutas=False)
+        if nombre != self.conf.subckt:
+            self.txt_gds.clear()
+            self.txt_lvs.clear()
         self.conf.subckt = nombre
         self.conf.netlist = str(ruta)
+        if guardada:
+            self.txt_gds.setText(self.txt_gds.text() or guardada.gds)
+            self.txt_lvs.setText(self.txt_lvs.text() or guardada.lvs)
+        d = flujo.detectar(nombre)
+        for txt, k in ((self.txt_gds, "gds"), (self.txt_lvs, "lvs")):
+            if d[k] and not txt.text().strip():
+                txt.setText(d[k])
+        self.log(f"Celda {nombre}: GDS {'encontrado' if self.txt_gds.text() else 'no encontrado (elegilo para el PEX)'}"
+                 + (", LVS encontrado" if self.txt_lvs.text() else "") + ".")
         self.puertos = puertos
         self.lbl_subckt.setText(f"{nombre} · puertos: {' '.join(puertos)}")
         previos = {e.puerto.upper(): e for e in (guardada.estimulos if guardada else self._leer_estimulos())}
@@ -394,7 +393,6 @@ class VentanaPrincipal(QMainWindow):
 
     def _aplicar_conf(self, c: Config, rutas: bool):
         if rutas:
-            self.txt_sch.setText(c.sch)
             self.txt_net.setText(c.netlist)
             self.txt_gds.setText(c.gds)
             self.txt_lvs.setText(c.lvs)
@@ -463,14 +461,14 @@ class VentanaPrincipal(QMainWindow):
     # ------------------------------------------------------------ simular
     def _simular(self):
         c = self.conf
-        c.sch, c.netlist = self.txt_sch.text().strip(), self.txt_net.text().strip()
+        c.netlist = self.txt_net.text().strip()
         c.gds, c.lvs = self.txt_gds.text().strip(), self.txt_lvs.text().strip()
         c.condicion = self._leer_condicion()
         c.estimulos = self._leer_estimulos()
         que = [n for n, chk in (("Esquemático", self.chk_sch), ("PEX", self.chk_pex), ("LVS", self.chk_lvs))
                if chk.isChecked()]
         if not c.subckt or not c.estimulos:
-            QMessageBox.warning(self, "Falta la celda", "Elegí el .sch o el netlist de xschem.")
+            QMessageBox.warning(self, "Falta la celda", "Elegí el netlist (.spice) de xschem.")
             return
         if not que:
             QMessageBox.warning(self, "Nada que simular", "Tildá al menos una: esquemático, PEX o LVS.")
