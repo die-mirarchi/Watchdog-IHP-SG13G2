@@ -38,3 +38,29 @@ def test_dialogo_analisis(qtbot):
     d.tabs.setCurrentIndex(1)
     d.fin.setText("1.2")
     assert d.analisis().tipo == "dc" and d.lbl.text() == ".dc V_in 0 1.2 1m"
+
+
+def test_logica_interactiva(qtbot, pdk_vacio, monkeypatch, tmp_path):
+    from test_flujo import SR
+    monkeypatch.setattr("wd_sim.gui.ventana.cargar_config", lambda: pdk_vacio)
+    monkeypatch.setattr("wd_sim.flujo.CARPETA_CELDAS", tmp_path / "celdas")
+    from wd_sim.gui.ventana import VentanaPrincipal
+    p = tmp_path / "sr.spice"
+    p.write_text(SR)
+    v = VentanaPrincipal()
+    qtbot.addWidget(v)
+    v.txt_net.setText(str(p))
+    v._elegir_netlist(str(p))
+    lg = v.logica
+    lg.iniciar()
+    assert set(lg.botones) == {"S", "R"} and set(lg.leds) == {"Q"}
+    qtbot.waitUntil(lambda: not lg.ocupado, timeout=20000)
+    lg.botones["S"].setChecked(True)
+    qtbot.waitUntil(lambda: not lg.ocupado and "Q = 1" in lg.leds["Q"].text(), timeout=20000)
+    lg.botones["S"].setChecked(False)       # S vuelve a 0: el latch mantiene Q = 1
+    qtbot.waitUntil(lambda: not lg.ocupado and len(lg.historia) == 3, timeout=20000)
+    qtbot.wait(300)
+    qtbot.waitUntil(lambda: not lg.ocupado, timeout=20000)
+    assert "Q = 1" in lg.leds["Q"].text()
+    lg.botones["R"].setChecked(True)
+    qtbot.waitUntil(lambda: not lg.ocupado and "Q = 0" in lg.leds["Q"].text(), timeout=20000)

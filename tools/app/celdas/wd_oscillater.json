@@ -1,0 +1,46 @@
+{
+  "sch": "",
+  "netlist": "../../design/blocks/oscillator/schematic/simulation/wd_oscillater.spice",
+  "lvs": "",
+  "gds": "../../design/blocks/oscillator/layout/wd_oscillater.gds",
+  "subckt": "wd_oscillater",
+  "condicion": {
+    "mos": "ss",
+    "res": "wcs",
+    "cap": "wcs",
+    "dio": "ss",
+    "temp": -40.0,
+    "vdd": 1.08
+  },
+  "analisis": {
+    "tipo": "tran",
+    "tstop": "1m",
+    "tstart": "0",
+    "tmax": "",
+    "arranque": true,
+    "t_rampa": "20u",
+    "uic": false,
+    "fuente": "CLK",
+    "inicio": "0",
+    "fin": "{vdd}",
+    "paso": "1m"
+  },
+  "estimulos": [
+    {
+      "puerto": "CLK",
+      "tipo": "Carga C",
+      "valor": "10f"
+    },
+    {
+      "puerto": "VDD",
+      "tipo": "VDD",
+      "valor": "{vdd}"
+    },
+    {
+      "puerto": "VSS",
+      "tipo": "GND",
+      "valor": "0"
+    }
+  ],
+  "sondeos": []
+}

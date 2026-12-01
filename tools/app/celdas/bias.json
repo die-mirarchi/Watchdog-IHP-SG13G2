@@ -1,0 +1,51 @@
+{
+  "sch": "",
+  "netlist": "../../design/blocks/bias/schematic/simulation/bias.spice",
+  "lvs": "",
+  "gds": "../../design/blocks/bias/layout/bias.gds",
+  "subckt": "bias",
+  "condicion": {
+    "mos": "tt",
+    "res": "typ",
+    "cap": "typ",
+    "dio": "tt",
+    "temp": 27.0,
+    "vdd": 1.2
+  },
+  "analisis": {
+    "tipo": "tran",
+    "tstop": "100u",
+    "tstart": "0",
+    "tmax": "",
+    "arranque": false,
+    "t_rampa": "20u",
+    "uic": false,
+    "fuente": "",
+    "inicio": "0",
+    "fin": "{vdd}",
+    "paso": "1m"
+  },
+  "estimulos": [
+    {
+      "puerto": "VBP",
+      "tipo": "Abierto",
+      "valor": ""
+    },
+    {
+      "puerto": "VBN",
+      "tipo": "Abierto",
+      "valor": ""
+    },
+    {
+      "puerto": "VDD",
+      "tipo": "VDD",
+      "valor": "{vdd}"
+    },
+    {
+      "puerto": "VSS",
+      "tipo": "GND",
+      "valor": "0"
+    }
+  ],
+  "sondeos": []
+}

@@ -19,6 +19,7 @@ from ..config import cargar_config
 from ..tb import (AYUDA_TIPO, PRESETS, TIPOS, Analisis, Condicion, Config, Estimulo, direcciones,
                   estimulos_por_defecto, subckt_principal)
 from .grafico import Grafico
+from .logica import Logica
 
 ESQUINAS = {"mos": ["tt", "ss", "ff"], "res": ["typ", "wcs", "bcs"], "cap": ["typ", "wcs", "bcs"],
             "dio": ["tt", "ss", "ff"]}
@@ -210,8 +211,12 @@ class VentanaPrincipal(QMainWindow):
         der = QWidget()
         ld = QVBoxLayout(der)
         ld.setContentsMargins(0, 0, 0, 0)
+        self.tabs_der = QTabWidget()
         self.grafico = Grafico()
-        ld.addWidget(self.grafico, 4)
+        self.logica = Logica(self)
+        self.tabs_der.addTab(self.grafico, "Simulación (DC / transitorio)")
+        self.tabs_der.addTab(self.logica, "Lógica interactiva")
+        ld.addWidget(self.tabs_der, 4)
         self.progreso = QProgressBar()
         self.progreso.setRange(0, 0)
         self.progreso.setVisible(False)
@@ -459,6 +464,18 @@ class VentanaPrincipal(QMainWindow):
             self._mostrar_directiva()
 
     # ------------------------------------------------------------ simular
+    def conf_actual(self) -> Config | None:
+        """La configuración tal como está en la pantalla (para la lógica interactiva)."""
+        c = self.conf
+        c.netlist = self.txt_net.text().strip()
+        c.gds, c.lvs = self.txt_gds.text().strip(), self.txt_lvs.text().strip()
+        c.condicion = self._leer_condicion()
+        c.estimulos = self._leer_estimulos()
+        if not c.subckt or not c.estimulos:
+            QMessageBox.warning(self, "Falta la celda", "Elegí el netlist (.spice) de xschem.")
+            return None
+        return c
+
     def _simular(self):
         c = self.conf
         c.netlist = self.txt_net.text().strip()
@@ -497,16 +514,23 @@ class VentanaPrincipal(QMainWindow):
         self.grafico.cargar(ondas, inicial)
 
     # ------------------------------------------------------------ utilidades
-    def correr(self, fn, al_terminar, texto: str):
+    def correr(self, fn, al_terminar, texto: str, silencioso: bool = False, al_fallar=None):
         if self.trabajo is not None and self.trabajo.isRunning():
-            QMessageBox.information(self, "Ocupado", "Esperá a que termine lo que está corriendo.")
+            if not silencioso:
+                QMessageBox.information(self, "Ocupado", "Esperá a que termine lo que está corriendo.")
+            elif al_fallar:
+                al_fallar("hay otra simulación en curso")
             return
         self._ocupar(True, texto)
-        self.log(texto)
+        if not silencioso:
+            self.log(texto)
         self.trabajo = Trabajo(fn)
         self.trabajo.progreso.connect(self.log)
         self.trabajo.terminado.connect(lambda r: (self._ocupar(False), al_terminar(r)))
-        self.trabajo.fallo.connect(self._fallo)
+        if al_fallar:
+            self.trabajo.fallo.connect(lambda m: (self._ocupar(False), self.log("Error: " + m), al_fallar(m)))
+        else:
+            self.trabajo.fallo.connect(self._fallo)
         self.trabajo.start()
 
     def _ocupar(self, ocupado: bool, texto: str = ""):

@@ -1,0 +1,51 @@
+{
+  "sch": "",
+  "netlist": "../../design/blocks/schmitt/schematic/simulation/schmitt.spice",
+  "lvs": "",
+  "gds": "../../design/blocks/schmitt/layout/schmitt.gds",
+  "subckt": "schmitt",
+  "condicion": {
+    "mos": "ss",
+    "res": "wcs",
+    "cap": "wcs",
+    "dio": "ss",
+    "temp": -40.0,
+    "vdd": 1.08
+  },
+  "analisis": {
+    "tipo": "tran",
+    "tstop": "10u",
+    "tstart": "0",
+    "tmax": "",
+    "arranque": false,
+    "t_rampa": "20u",
+    "uic": false,
+    "fuente": "IN",
+    "inicio": "0",
+    "fin": "{vdd}",
+    "paso": "1m"
+  },
+  "estimulos": [
+    {
+      "puerto": "IN",
+      "tipo": "PULSE",
+      "valor": "0 {vdd} 1n 0.5u 0.5u 0 1u"
+    },
+    {
+      "puerto": "OUT",
+      "tipo": "Carga C",
+      "valor": "100f"
+    },
+    {
+      "puerto": "VDD",
+      "tipo": "VDD",
+      "valor": "{vdd}"
+    },
+    {
+      "puerto": "VSS",
+      "tipo": "GND",
+      "valor": "0"
+    }
+  ],
+  "sondeos": []
+}

@@ -11,6 +11,9 @@ Una ventana para simular una celda del chip (IHP SG13G2) en la **misma condició
 5. **Simular.** Tildá Esquemático, PEX y/o LVS. El PEX se extrae con kpex solo si falta o si cambió el GDS; las corridas van en paralelo y se guardan en caché.
 6. **Gráfico.** Tensiones a la izquierda, corrientes a la derecha, nombres de traza arriba en su color, fondo negro (opcional blanco). Misma señal, mismo color: esquemático en línea llena, PEX en guiones, LVS en puntos. Selector de señales con filtro (incluye las redes internas, p. ej. `V(x1.mid)`), dos cursores arrastrables con lectura de x, y, Δx, Δy, 1/Δx y Δy/Δx, zoom y guardado de imagen.
 
+7. **Mediciones.** Para la traza de los cursores y el tramo visible (hacé zoom para acotar): período, frecuencia, ciclo de trabajo, subida y bajada 10–90 %, máximo, mínimo, pico a pico, promedio y RMS. Teclas sobre el gráfico: `1` y `2` llevan cada cursor al mouse.
+8. **Lógica interactiva** (pestaña aparte, estilo Logisim). Las entradas son los puertos con fuente en la tabla de estímulos (DC, PULSE…) y las salidas, los abiertos o con carga. Cada clic en una entrada agrega un paso y se vuelve a simular todo el historial con ngspice, así los latches y flip-flops guardan su estado; las salidas se muestran como LEDs (nivel > VDD/2) y abajo queda el cronograma. Sirve con el esquemático o el PEX.
+
 La configuración de cada celda (rutas, condición, estímulos, análisis) se guarda en `celdas/<celda>.json` con rutas relativas, y se vuelve a cargar desde «Guardadas».
 
 ## Instalación

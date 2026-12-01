@@ -15,6 +15,7 @@ from matplotlib.figure import Figure
 from matplotlib.ticker import EngFormatter
 
 from ..flujo import nombre_bonito
+from ..medidas import FILAS, medir
 
 # Colores de traza en el orden en que los asigna LTspice (aproximación de su paleta por defecto).
 COLORES = ["#00ff00", "#0080ff", "#ff0000", "#00ffff", "#ff00ff", "#ffff00", "#ff8000", "#80ff80",
@@ -45,6 +46,7 @@ class Grafico(QWidget):
         self.colores: dict[str, str] = {}
         self.seleccion: list[str] = []
         self.cursores = [None, None]      # posición x
+        self._lineas_cursor, self._textos_cursor = [], []
         self._arrastre = None
         self.oscuro = True
 
@@ -86,6 +88,16 @@ class Grafico(QWidget):
         self.chk_cursores.setChecked(True)
         self.chk_cursores.toggled.connect(lambda *_: self.redibujar())
         ld.addWidget(self.chk_cursores)
+        ld.addWidget(QLabel("<b>Mediciones</b> (traza de los cursores, tramo visible)"))
+        self.lbl_medidas = QLabel()
+        self.lbl_medidas.setTextFormat(Qt.RichText)
+        self.lbl_medidas.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        self.lbl_medidas.setStyleSheet("font-family: Consolas, monospace;")
+        ld.addWidget(self.lbl_medidas)
+        ayuda = QLabel("Teclas sobre el gráfico: 1 y 2 llevan cada cursor al mouse.")
+        ayuda.setWordWrap(True)
+        ayuda.setStyleSheet("color: #666;")
+        ld.addWidget(ayuda)
         self.chk_oscuro = QCheckBox("Fondo negro (LTspice)")
         self.chk_oscuro.setChecked(True)
         self.chk_oscuro.toggled.connect(self._tema)
@@ -94,6 +106,9 @@ class Grafico(QWidget):
         division.setSizes([800, 230])
         lay.addWidget(division)
 
+        self.canvas.setFocusPolicy(Qt.StrongFocus)
+        self.canvas.mpl_connect("figure_enter_event", lambda e: self.canvas.setFocus())
+        self.canvas.mpl_connect("key_press_event", self._tecla)
         self.canvas.mpl_connect("button_press_event", self._presionar)
         self.canvas.mpl_connect("motion_notify_event", self._mover)
         self.canvas.mpl_connect("button_release_event", lambda e: setattr(self, "_arrastre", None))
@@ -120,6 +135,7 @@ class Grafico(QWidget):
             self.lista.addItem(it)
         self.lista.blockSignals(False)
         self._filtrar(self.txt_filtro.text())
+        self._xlim = None
         x = self.ondas[0].x if self.ondas else np.array([])
         if len(x):
             self.cursores = [x[0] + 0.25 * (x[-1] - x[0]), x[0] + 0.75 * (x[-1] - x[0])]
@@ -201,7 +217,9 @@ class Grafico(QWidget):
         if self.ax_i:
             self.ax_i.yaxis.set_major_formatter(EngFormatter(unit="A", sep=""))
         x = self.ondas[0].x
-        if len(x):
+        if getattr(self, "_xlim", None):
+            ax.set_xlim(*self._xlim)          # se conserva el zoom al tildar o destildar señales
+        elif len(x):
             ax.set_xlim(x[0], x[-1])
         # nombres de las trazas arriba, en su color (como LTspice)
         n = max(len(etiquetas), 1)
@@ -212,14 +230,41 @@ class Grafico(QWidget):
                              for e, s in ESTILOS.items() if any(o.etiqueta == e for o in self.ondas))
         self.fig.text(0.99, 0.01, estilos, color=t["texto"], ha="right", va="bottom", fontsize=8)
         self.fig.subplots_adjust(left=0.09, right=0.91 if self.ax_i else 0.97, top=0.91, bottom=0.1)
-        self._lineas_cursor = []
+        self._lineas_cursor, self._textos_cursor = [], []
         if self.chk_cursores.isChecked() and None not in self.cursores:
             for k, xc in enumerate(self.cursores):
                 self._lineas_cursor.append(ax.axvline(xc, color=t["cursor"], lw=0.9, ls="-." if k else "--"))
-                ax.text(xc, 1.0, f" {k + 1}", color=t["cursor"], transform=ax.get_xaxis_transform(),
-                        va="bottom", fontsize=8)
+                self._textos_cursor.append(ax.text(xc, 1.0, f" {k + 1}", color=t["cursor"],
+                                                   transform=ax.get_xaxis_transform(), va="bottom", fontsize=8))
+        def zoom(a):
+            self._xlim = a.get_xlim()
+            self._actualizar_medidas()
+        ax.callbacks.connect("xlim_changed", zoom)
         self.canvas.draw_idle()
         self._actualizar_cursores()
+
+    # ------------------------------------------------------------ mediciones
+    def _actualizar_medidas(self):
+        if not self.ondas:
+            self.lbl_medidas.setText("")
+            return
+        s, o = self._traza_cursor()
+        if s is None:
+            self.lbl_medidas.setText("Tildá una señal.")
+            return
+        x0, x1 = self.ax.get_xlim()
+        es_t = o.eje == "time"
+        r = medir(o.x, o.datos[s], min(x0, x1), max(x0, x1), es_tiempo=es_t)
+        uy = _unidad(s)
+        filas = []
+        for nombre, clave, u in FILAS:
+            if not es_t and clave in ("periodo", "frecuencia", "duty", "subida", "bajada"):
+                continue
+            v = r[clave]
+            texto = (f"{v:.2f} %".replace(".", ",") if (u == "%" and v == v) else
+                     _eng(v, u or uy))
+            filas.append(f"<tr><td>{nombre}</td><td align='right'>&nbsp;{texto}</td></tr>")
+        self.lbl_medidas.setText(f"{nombre_bonito(s)} [{o.etiqueta}]<table>{''.join(filas)}</table>")
 
     # ------------------------------------------------------------ cursores
     def _traza_cursor(self):
@@ -238,6 +283,7 @@ class Grafico(QWidget):
         return float(np.interp(xc, x[orden], y[orden]))
 
     def _actualizar_cursores(self):
+        self._actualizar_medidas()
         if not self.ondas or not self.chk_cursores.isChecked() or None in self.cursores:
             self.lbl_cursor.setText("")
             return
@@ -259,6 +305,23 @@ class Grafico(QWidget):
             f"<br>Diferencia: Δx = {_eng(dx, ux)} &nbsp; Δy = {_eng(dy, uy)} &nbsp; "
             f"1/Δx = {_eng(inv, 'Hz' if ux == 's' else '/V')} &nbsp; Δy/Δx = {_eng(pend, uy + '/' + ux)}")
 
+    def _mover_linea(self, k: int, x: float):
+        if getattr(self, "_lineas_cursor", None):
+            self._lineas_cursor[k].set_xdata([x, x])
+            self._textos_cursor[k].set_x(x)
+            self.canvas.draw_idle()
+
+    def _tecla(self, ev):
+        """«1» / «2»: lleva ese cursor a la posición del mouse."""
+        if ev.key not in ("1", "2") or ev.xdata is None or ev.inaxes is None or None in self.cursores:
+            return
+        if not self.chk_cursores.isChecked():
+            self.chk_cursores.setChecked(True)
+        k = int(ev.key) - 1
+        self.cursores[k] = ev.xdata
+        self._mover_linea(k, ev.xdata)
+        self._actualizar_cursores()
+
     def _presionar(self, ev):
         if ev.inaxes is None or ev.xdata is None or not self.chk_cursores.isChecked() or self.toolbar.mode:
             return
@@ -273,7 +336,5 @@ class Grafico(QWidget):
         if self._arrastre is None or ev.xdata is None or ev.inaxes is None:
             return
         self.cursores[self._arrastre] = ev.xdata
-        if self._lineas_cursor:
-            self._lineas_cursor[self._arrastre].set_xdata([ev.xdata, ev.xdata])
-            self.canvas.draw_idle()
+        self._mover_linea(self._arrastre, ev.xdata)
         self._actualizar_cursores()

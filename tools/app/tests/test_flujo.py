@@ -62,3 +62,49 @@ def test_barrido_dc(pdk_vacio, rc, tmp_path):
     o = simular(pdk_vacio, c, sch, p, tmp_path / "run", "Esquemático")
     assert o.ok and len(o.x) == 121
     assert o.datos["v(out)"][-1] == pytest.approx(1.2, rel=1e-3)
+
+
+def test_convierte_netlist_lvs_de_xschem(cfg, tmp_path):
+    from wd_sim.flujo import preparar_sch
+    p = tmp_path / "bias.spice"
+    p.write_text(""".subckt bias VBP VBN VDD VSS
+*.PININFO VBP:O VBN:O
+MM1 VBN VBN VSS VSS sg13_lv_nmos w=2u l=4u ng=1
+RR1 VDD VBN 701k $SUB=VSS $[rhigh] w=0.5e-6 l=237.0e-6 b=0
+CC1 VBN VSS cap_cmim w=26.0e-6 l=26.0e-6
+.ends
+""")
+    avisos = []
+    out = preparar_sch(cfg, Config(netlist=str(p), subckt="bias"), avisos.append)
+    txt = out.read_text()
+    assert "XMM1 VBN VBN VSS VSS sg13_lv_nmos w=2u l=4u ng=1 m=1" in txt
+    assert "XRR1 VDD VBN VSS rhigh w=0.5e-6 l=237.0e-6 b=0 m=1" in txt
+    assert "XCC1 VBN VSS cap_cmim w=26.0e-6 l=26.0e-6 m=1" in txt
+    assert avisos and "modo LVS" in avisos[0]
+    sim = tmp_path / "sim.spice"
+    sim.write_text(txt)
+    assert preparar_sch(cfg, Config(netlist=str(sim), subckt="bias")) == sim, "ya listo: se usa tal cual"
+
+
+SR = """* latch SR de comportamiento (fuentes B), para probar el modo lógico sin modelos del PDK
+*.PININFO S:I R:I Q:O
+.subckt sr S R Q VDD VSS
+B1 QI VSS V = V(S) > 0.6 ? 1.2 : (V(R) > 0.6 ? 0 : V(QD))
+R1 QI QD 1k
+C1 QD VSS 1f
+R2 QI Q 1
+.ends
+"""
+
+
+def test_logica_guarda_estado(pdk_vacio, tmp_path):
+    from wd_sim.flujo import puertos_logicos, simular_logica
+    p = tmp_path / "sr.spice"
+    p.write_text(SR)
+    n, ps = subckt_principal(p)
+    c = Config(netlist=str(p), subckt=n, estimulos=estimulos_por_defecto(ps, direcciones(p)))
+    assert puertos_logicos(c) == (["S", "R"], ["Q"])
+    historia = [{"S": 0, "R": 1}, {"S": 1, "R": 0}, {"S": 0, "R": 0}, {"S": 0, "R": 1}, {"S": 0, "R": 0}]
+    o, niveles = simular_logica(pdk_vacio, c, "Esquemático", historia, "20n", lambda m: None)
+    assert o.ok, o.nota
+    assert [f["Q"][1] for f in niveles] == [0, 1, 1, 0, 0], "el latch recuerda sin entradas activas"
