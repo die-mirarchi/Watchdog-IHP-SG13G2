@@ -1,22 +1,25 @@
 ** sch_path: /workspace/design/blocks/por/schematic/wd_reset_sync.sch
-**.subckt wd_reset_sync POR_RAW_N CLK POR_B VDD VSS
-*.opin POR_B
-*.ipin CLK
-*.ipin POR_RAW_N
-x1 net1 net2 CLK VDD POR_RAW_N VDD VSS sg13g2_dfrbp_1
-x2 POR_B net3 CLK net1 POR_RAW_N VDD VSS sg13g2_dfrbp_1
-**.ends
+.subckt wd_reset_sync POR_RAW_N CLK POR_B VDD VSS
+*.PININFO POR_RAW_N:I CLK:I POR_B:O
+x1 net1 P1_N CLK VDD POR_RAW_N VDD VSS sg13g2_dfrbp_1
+x2 SYNC SYNC_N CLK net1 POR_RAW_N VDD VSS sg13g2_dfrbp_1
+x3 EN SYNC DONE_N VDD VSS sg13g2_and2_1
+x4 C0 POR_RAW_N CLK EN LO D0 D0_N VDD VSS one_bit
+x5 C1 POR_RAW_N CLK C0 LO D1 D1_N VDD VSS one_bit
+x6 C2 POR_RAW_N CLK C1 LO D2 D2_N VDD VSS one_bit
+x7 C3 POR_RAW_N CLK C2 LO D3 D3_N VDD VSS one_bit
+x8 C4 POR_RAW_N CLK C3 LO D4 D4_N VDD VSS one_bit
+x9 DN C4 POR_B VDD VSS sg13g2_or2_1
+x10 POR_B DONE_N CLK DN POR_RAW_N VDD VSS sg13g2_dfrbp_1
+x11 LO VDD VSS sg13g2_tielo
+.ends
 
 * expanding   symbol:  sg13g2_dfrbp_1.sym # of pins=5
 ** sym_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sym/xschem/sg13g2_dfrbp_1.sym
 ** sch_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_dfrbp_1.sch
 .subckt sg13g2_dfrbp_1 Q Q_N CLK D RESET_B VDD VSS
 
-*.ipin D
-*.ipin RESET_B
-*.ipin CLK
-*.opin Q
-*.opin Q_N
+*.PININFO D:I RESET_B:I CLK:I Q:O Q_N:O
 XM1 Db D net12 VSS sg13_lv_nmos w=420.00n l=130.00n ng=1 m=1 mm_ok=1
 XM2 net12 RESET_B VSS VSS sg13_lv_nmos w=420.00n l=130.00n ng=1 m=1 mm_ok=1
 XM3 net2 clkneg net11 VSS sg13_lv_nmos w=420.00n l=130.00n ng=1 m=1 mm_ok=1
@@ -53,4 +56,89 @@ XM33 net4 net5 VDD VDD sg13_lv_pmos w=1.000u l=130.00n ng=1 m=1 mm_ok=1
 XM34 net4 clkneg net2 VDD sg13_lv_pmos w=1.000u l=130.00n ng=1 m=1 mm_ok=1
 .ends
 
-.end
+
+* expanding   symbol:  sg13g2_and2_1.sym # of pins=3
+** sym_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sym/xschem/sg13g2_and2_1.sym
+** sch_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_and2_1.sch
+.subckt sg13g2_and2_1 X A B VDD VSS
+
+*.PININFO A:I B:I X:O
+XM1 net1 A net2 VSS sg13_lv_nmos w=640.00n l=130.00n ng=1 m=1 mm_ok=1
+XM2 net2 B VSS VSS sg13_lv_nmos w=640.00n l=130.00n ng=1 m=1 mm_ok=1
+XM3 X net1 VSS VSS sg13_lv_nmos w=740.00n l=130.00n ng=1 m=1 mm_ok=1
+XM4 net1 B VDD VDD sg13_lv_pmos w=840.00n l=130.00n ng=1 m=1 mm_ok=1
+XM5 net1 A VDD VDD sg13_lv_pmos w=840.00n l=130.00n ng=1 m=1 mm_ok=1
+XM6 X net1 VDD VDD sg13_lv_pmos w=1.12u l=130.00n ng=1 m=1 mm_ok=1
+.ends
+
+
+* expanding   symbol:  one_bit.sym # of pins=7
+** sym_path: /workspace/design/blocks/counter_bit/schematic/one_bit.sym
+** sch_path: /workspace/design/blocks/counter_bit/schematic/one_bit.sch
+.subckt one_bit CO POR_B CLK CI CLR Q Q_N VDD VSS
+*.PININFO CO:O CLK:I POR_B:I CLR:I CI:I Q:O Q_N:O
+x1 Q Q_N CLK D POR_B VDD VSS sg13g2_dfrbp_1
+x2 D INC NCLR VDD VSS sg13g2_and2_1
+x3 INC Q CI VDD VSS sg13g2_xor2_1
+x4 NCLR CLR VDD VSS sg13g2_inv_1
+x5 CO CI Q VDD VSS sg13g2_and2_1
+.ends
+
+
+* expanding   symbol:  sg13g2_or2_1.sym # of pins=3
+** sym_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sym/xschem/sg13g2_or2_1.sym
+** sch_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_or2_1.sch
+.subckt sg13g2_or2_1 X A B VDD VSS
+
+*.PININFO X:O B:I A:I
+XM1 net1 B VSS VSS sg13_lv_nmos w=550.00n l=130.00n ng=1 m=1 mm_ok=1
+XM2 net1 A VSS VSS sg13_lv_nmos w=550.00n l=130.00n ng=1 m=1 mm_ok=1
+XM3 X net1 VSS VSS sg13_lv_nmos w=740.00n l=130.00n ng=1 m=1 mm_ok=1
+XM4 net2 A VDD VDD sg13_lv_pmos w=840.00n l=130.00n ng=1 m=1 mm_ok=1
+XM5 net1 B net2 VDD sg13_lv_pmos w=840.00n l=130.00n ng=1 m=1 mm_ok=1
+XM6 X net1 VDD VDD sg13_lv_pmos w=1.12u l=130.00n ng=1 m=1 mm_ok=1
+.ends
+
+
+* expanding   symbol:  sg13g2_tielo.sym # of pins=1
+** sym_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sym/xschem/sg13g2_tielo.sym
+** sch_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_tielo.sch
+.subckt sg13g2_tielo L_LO VDD VSS
+
+*.PININFO L_LO:O
+XM1 net3 net1 VSS VSS sg13_lv_nmos w=385.00n l=130.00n ng=1 m=1 mm_ok=1
+XM2 L_LO net2 VSS VSS sg13_lv_nmos w=880.0n l=130.00n ng=1 m=1 mm_ok=1
+XM3 net1 net1 VDD VDD sg13_lv_pmos w=300n l=130.00n ng=1 m=1 mm_ok=1
+XM4 net2 net3 VDD VDD sg13_lv_pmos w=1.045u l=130.00n ng=1 m=1 mm_ok=1
+.ends
+
+
+* expanding   symbol:  sg13g2_xor2_1.sym # of pins=3
+** sym_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sym/xschem/sg13g2_xor2_1.sym
+** sch_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_xor2_1.sch
+.subckt sg13g2_xor2_1 X A B VDD VSS
+
+*.PININFO X:O B:I A:I
+XM1 net1 A VSS VSS sg13_lv_nmos w=550.00n l=130.00n ng=1 m=1 mm_ok=1
+XM2 net1 B VSS VSS sg13_lv_nmos w=550.00n l=130.00n ng=1 m=1 mm_ok=1
+XM3 X net1 VSS VSS sg13_lv_nmos w=740.00n l=130.00n ng=1 m=1 mm_ok=1
+XM4 X B net3 VSS sg13_lv_nmos w=740.00n l=130.00n ng=1 m=1 mm_ok=1
+XM5 net3 A VSS VSS sg13_lv_nmos w=740.00n l=130.00n ng=1 m=1 mm_ok=1
+XM6 net4 A VDD VDD sg13_lv_pmos w=1.000u l=130.00n ng=1 m=1 mm_ok=1
+XM7 net1 B net4 VDD sg13_lv_pmos w=1.000u l=130.00n ng=1 m=1 mm_ok=1
+XM8 net2 A VDD VDD sg13_lv_pmos w=1.12u l=130.00n ng=1 m=1 mm_ok=1
+XM9 X net1 net2 VDD sg13_lv_pmos w=1.12u l=130.00n ng=1 m=1 mm_ok=1
+XM10 net2 B VDD VDD sg13_lv_pmos w=1.12u l=130.00n ng=1 m=1 mm_ok=1
+.ends
+
+
+* expanding   symbol:  sg13g2_inv_1.sym # of pins=2
+** sym_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sym/xschem/sg13g2_inv_1.sym
+** sch_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_inv_1.sch
+.subckt sg13g2_inv_1 Y A VDD VSS
+
+*.PININFO Y:O A:I
+XM1 Y A VSS VSS sg13_lv_nmos w=740.00n l=130.00n ng=1 m=1 mm_ok=1
+XM2 Y A VDD VDD sg13_lv_pmos w=1.12u l=130.00n ng=1 m=1 mm_ok=1
+.ends
+

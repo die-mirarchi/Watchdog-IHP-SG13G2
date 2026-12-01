@@ -4,19 +4,19 @@
 x1 VBP VBN VDD VSS bias
 x2 VBP VL VC SET VDD VSS comp_inf
 x3 VBN VC VH RST VDD VSS comp_sup
-RR1 VDD VH 637.7k $SUB=VSS $[rhigh] w=1e-6 l=450.0e-6 b=0
-RR2 VH VL 637.7k $SUB=VSS $[rhigh] w=1e-6 l=450.0e-6 b=0
-RR3 VL VSS 637.7k $SUB=VSS $[rhigh] w=1e-6 l=450.0e-6 b=0
+XR1 VDD VH VSS rhigh w=1e-6 l=450.0e-6 m=1 b=0 mm_ok=1
+XR2 VH VL VSS rhigh w=1e-6 l=450.0e-6 m=1 b=0 mm_ok=1
+XR3 VL VSS VSS rhigh w=1e-6 l=450.0e-6 m=1 b=0 mm_ok=1
 x4 NCHG SET CHG VDD VSS sg13g2_nor2_1
 x5 CHG RST NCHG VDD VSS sg13g2_nor2_1
 x6 DRIVE CHG VDD VSS sg13g2_buf_1
 x7 CLK CHG VDD VSS sg13g2_buf_4
-RR4 VC DRIVE 2.738MEG $SUB=VSS $[rppd] w=1e-6 l=106.875e-6 ps=0.18e-6 b=99
-CC1 VH VSS cap_cmim w=20.0e-6 l=20.0e-6
-CC3 VL VSS cap_cmim w=20.0e-6 l=20.0e-6
-CC4 VC VSS cap_cmim w=64.0e-6 l=64.0e-6 m=4
+XR4 VC DRIVE VSS rppd w=1e-6 l=104.70e-6 m=1 b=99 mm_ok=1
+XC1 VH VSS cap_cmim w=20.0e-6 l=20.0e-6 m=1 mm_ok=1
+XC3 VL VSS cap_cmim w=20.0e-6 l=20.0e-6 m=1 mm_ok=1
+XC4 VC VSS cap_cmim w=64.0e-6 l=64.0e-6 m=4 mm_ok=1
 x8 VC VDD VSS sg13g2_antennanp
-CC5 VDD VSS cap_cmim w=93.6e-6 l=30.6e-6
+XC5 VDD VSS cap_cmim w=93.6e-6 l=30.6e-6 m=1 mm_ok=1
 .ends
 
 * expanding   symbol:  bias.sym # of pins=2
@@ -24,12 +24,12 @@ CC5 VDD VSS cap_cmim w=93.6e-6 l=30.6e-6
 ** sch_path: /workspace/design/blocks/bias/schematic/bias.sch
 .subckt bias VBP VBN VDD VSS
 *.PININFO VBP:O VBN:O
-MM1 VBN VBN VSS VSS sg13_lv_nmos w=2u l=4u ng=1
-MM2 VBP VBP VDD VDD sg13_lv_pmos w=4u l=4u ng=1
-RR1 VDD VBN 701k $SUB=VSS $[rhigh] w=0.5e-6 l=237.0e-6 b=0
-CC1 VBN VSS cap_cmim w=26.0e-6 l=26.0e-6
-CC2 VDD VBP cap_cmim w=26.0e-6 l=26.0e-6
-MM3 VBP VBN VSS VSS sg13_lv_nmos w=2u l=4u ng=1
+XM1 VBN VBN VSS VSS sg13_lv_nmos w=2u l=4u ng=1 m=1 mm_ok=1
+XM2 VBP VBP VDD VDD sg13_lv_pmos w=4u l=4u ng=1 m=1 mm_ok=1
+XR1 VDD VBN VSS rhigh w=0.5e-6 l=237.0e-6 m=1 b=0 mm_ok=1
+XC1 VBN VSS cap_cmim w=26.0e-6 l=26.0e-6 m=1 mm_ok=1
+XC2 VDD VBP cap_cmim w=26.0e-6 l=26.0e-6 m=1 mm_ok=1
+XM3 VBP VBN VSS VSS sg13_lv_nmos w=2u l=4u ng=1 m=1 mm_ok=1
 .ends
 
 
@@ -38,13 +38,13 @@ MM3 VBP VBN VSS VSS sg13_lv_nmos w=2u l=4u ng=1
 ** sch_path: /workspace/design/blocks/comparator/schematic/comp_inf.sch
 .subckt comp_inf VBP VP VN OUT VDD VSS
 *.PININFO OUT:O VN:I VP:I VBP:I
-MM1 TAIL VBP VDD VDD sg13_lv_pmos w=4u l=4u ng=1
-MM7 DIO VP TAIL VDD sg13_lv_pmos w=20u l=1u ng=4
-MM8 OUT1 VN TAIL VDD sg13_lv_pmos w=20u l=1u ng=4
-MM9 DIO DIO VSS VSS sg13_lv_nmos w=1u l=8u ng=1
-MM10 OUT1 DIO VSS VSS sg13_lv_nmos w=1u l=8u ng=1
-MM2 OUT2 VBP VDD VDD sg13_lv_pmos w=4u l=4u ng=1
-MM3 OUT2 OUT1 VSS VSS sg13_lv_nmos w=2u l=8u ng=1
+XM1 TAIL VBP VDD VDD sg13_lv_pmos w=4u l=4u ng=1 m=1 mm_ok=1
+XM7 DIO VP TAIL VDD sg13_lv_pmos w=20u l=1u ng=4 m=1 mm_ok=1
+XM8 OUT1 VN TAIL VDD sg13_lv_pmos w=20u l=1u ng=4 m=1 mm_ok=1
+XM9 DIO DIO VSS VSS sg13_lv_nmos w=1u l=8u ng=1 m=1 mm_ok=1
+XM10 OUT1 DIO VSS VSS sg13_lv_nmos w=1u l=8u ng=1 m=1 mm_ok=1
+XM2 OUT2 VBP VDD VDD sg13_lv_pmos w=4u l=4u ng=1 m=1 mm_ok=1
+XM3 OUT2 OUT1 VSS VSS sg13_lv_nmos w=2u l=8u ng=1 m=1 mm_ok=1
 x1 OUT2 OUT VDD VSS schmitt
 .ends
 
@@ -54,13 +54,13 @@ x1 OUT2 OUT VDD VSS schmitt
 ** sch_path: /workspace/design/blocks/comparator/schematic/comp_sup.sch
 .subckt comp_sup VBN VP VN OUT VDD VSS
 *.PININFO OUT:O VN:I VP:I VBN:I
-MM2 DIO DIO VDD VDD sg13_lv_pmos w=2u l=4u ng=1
-MM3 OUT1 DIO VDD VDD sg13_lv_pmos w=2u l=4u ng=1
-MM4 DIO VP TAIL VSS sg13_lv_nmos w=20u l=2u ng=4
-MM5 OUT1 VN TAIL VSS sg13_lv_nmos w=20u l=2u ng=4
-MM6 TAIL VBN VSS VSS sg13_lv_nmos w=2u l=4u ng=1
-MM1 OUT2 OUT1 VDD VDD sg13_lv_pmos w=4u l=4u ng=1
-MM7 OUT2 VBN VSS VSS sg13_lv_nmos w=2u l=4u ng=1
+XM2 DIO DIO VDD VDD sg13_lv_pmos w=2u l=4u ng=1 m=1 mm_ok=1
+XM3 OUT1 DIO VDD VDD sg13_lv_pmos w=2u l=4u ng=1 m=1 mm_ok=1
+XM4 DIO VP TAIL VSS sg13_lv_nmos w=20u l=2u ng=4 m=1 mm_ok=1
+XM5 OUT1 VN TAIL VSS sg13_lv_nmos w=20u l=2u ng=4 m=1 mm_ok=1
+XM6 TAIL VBN VSS VSS sg13_lv_nmos w=2u l=4u ng=1 m=1 mm_ok=1
+XM1 OUT2 OUT1 VDD VDD sg13_lv_pmos w=4u l=4u ng=1 m=1 mm_ok=1
+XM7 OUT2 VBN VSS VSS sg13_lv_nmos w=2u l=4u ng=1 m=1 mm_ok=1
 x1 OUT2 OUT VDD VSS schmitt
 .ends
 
@@ -71,10 +71,10 @@ x1 OUT2 OUT VDD VSS schmitt
 .subckt sg13g2_nor2_1 Y A B VDD VSS
 
 *.PININFO Y:O B:I A:I
-MM1 Y A VSS VSS sg13_lv_nmos w=740.00n l=130.00n ng=1
-MM2 Y B VSS VSS sg13_lv_nmos w=740.00n l=130.00n ng=1
-MM3 net1 A VDD VDD sg13_lv_pmos w=1.12u l=130.00n ng=1
-MM4 Y B net1 VDD sg13_lv_pmos w=1.12u l=130.00n ng=1
+XM1 Y A VSS VSS sg13_lv_nmos w=740.00n l=130.00n ng=1 m=1 mm_ok=1
+XM2 Y B VSS VSS sg13_lv_nmos w=740.00n l=130.00n ng=1 m=1 mm_ok=1
+XM3 net1 A VDD VDD sg13_lv_pmos w=1.12u l=130.00n ng=1 m=1 mm_ok=1
+XM4 Y B net1 VDD sg13_lv_pmos w=1.12u l=130.00n ng=1 m=1 mm_ok=1
 .ends
 
 
@@ -84,10 +84,10 @@ MM4 Y B net1 VDD sg13_lv_pmos w=1.12u l=130.00n ng=1
 .subckt sg13g2_buf_1 X A VDD VSS
 
 *.PININFO A:I X:O
-MM1 net1 A VSS VSS sg13_lv_nmos w=550.00n l=130.00n ng=1
-MM2 X net1 VSS VSS sg13_lv_nmos w=740.00n l=130.00n ng=1
-MM3 net1 A VDD VDD sg13_lv_pmos w=840.00n l=130.00n ng=1
-MM4 X net1 VDD VDD sg13_lv_pmos w=1.12u l=130.00n ng=1
+XM1 net1 A VSS VSS sg13_lv_nmos w=550.00n l=130.00n ng=1 m=1 mm_ok=1
+XM2 X net1 VSS VSS sg13_lv_nmos w=740.00n l=130.00n ng=1 m=1 mm_ok=1
+XM3 net1 A VDD VDD sg13_lv_pmos w=840.00n l=130.00n ng=1 m=1 mm_ok=1
+XM4 X net1 VDD VDD sg13_lv_pmos w=1.12u l=130.00n ng=1 m=1 mm_ok=1
 .ends
 
 
@@ -97,10 +97,10 @@ MM4 X net1 VDD VDD sg13_lv_pmos w=1.12u l=130.00n ng=1
 .subckt sg13g2_buf_4 X A VDD VSS
 
 *.PININFO A:I X:O
-MM1 net1 A VSS VSS sg13_lv_nmos w=740.00n l=130.00n ng=1
-MM2 X net1 VSS VSS sg13_lv_nmos w=2.96u l=130.00n ng=4
-MM3 net1 A VDD VDD sg13_lv_pmos w=1.68u l=130.00n ng=2
-MM4 X net1 VDD VDD sg13_lv_pmos w=4.48u l=130.00n ng=4
+XM1 net1 A VSS VSS sg13_lv_nmos w=740.00n l=130.00n ng=1 m=1 mm_ok=1
+XM2 X net1 VSS VSS sg13_lv_nmos w=2.96u l=130.00n ng=4 m=1 mm_ok=1
+XM3 net1 A VDD VDD sg13_lv_pmos w=1.68u l=130.00n ng=2 m=1 mm_ok=1
+XM4 X net1 VDD VDD sg13_lv_pmos w=4.48u l=130.00n ng=4 m=1 mm_ok=1
 .ends
 
 
@@ -110,8 +110,8 @@ MM4 X net1 VDD VDD sg13_lv_pmos w=4.48u l=130.00n ng=4
 .subckt sg13g2_antennanp A VDD VSS
 
 *.PININFO A:I
-DD1 VSS A dantenna l=0.78u w=0.78u
-DD2 A VDD dpantenna l=1.34u w=1.05u
+XD1 VSS A dantenna l=0.78u w=0.78u
+XD2 A VDD dpantenna l=1.34u w=1.05u
 .ends
 
 
@@ -120,11 +120,11 @@ DD2 A VDD dpantenna l=1.34u w=1.05u
 ** sch_path: /workspace/design/blocks/schmitt/schematic/schmitt.sch
 .subckt schmitt IN OUT VDD VSS
 *.PININFO OUT:O IN:I
-MM4 P_MID IN VDD VDD sg13_lv_pmos w=1.04u l=0.13u ng=1
-MM6 OUT IN N_MID VSS sg13_lv_nmos w=0.76u l=0.13u ng=1
-MM5 OUT IN P_MID VDD sg13_lv_pmos w=1.04u l=0.13u ng=1
-MM7 N_MID IN VSS VSS sg13_lv_nmos w=0.76u l=0.13u ng=1
-MM8 VSS OUT P_MID VDD sg13_lv_pmos w=0.42u l=0.13u ng=1
-MM9 VDD OUT N_MID VSS sg13_lv_nmos w=0.42u l=0.13u ng=1
+XM4 P_MID IN VDD VDD sg13_lv_pmos w=1.04u l=0.13u ng=1 m=1 mm_ok=1
+XM6 OUT IN N_MID VSS sg13_lv_nmos w=0.76u l=0.13u ng=1 m=1 mm_ok=1
+XM5 OUT IN P_MID VDD sg13_lv_pmos w=1.04u l=0.13u ng=1 m=1 mm_ok=1
+XM7 N_MID IN VSS VSS sg13_lv_nmos w=0.76u l=0.13u ng=1 m=1 mm_ok=1
+XM8 VSS OUT P_MID VDD sg13_lv_pmos w=0.42u l=0.13u ng=1 m=1 mm_ok=1
+XM9 VDD OUT N_MID VSS sg13_lv_nmos w=0.42u l=0.13u ng=1 m=1 mm_ok=1
 .ends
 

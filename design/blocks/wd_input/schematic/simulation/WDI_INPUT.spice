@@ -1,24 +1,18 @@
 ** sch_path: /workspace/design/blocks/wd_input/schematic/WDI_INPUT.sch
-**.subckt WDI_INPUT POR_B CLK WDI_IN WDI_EDGE VDD VSS
-*.opin WDI_EDGE
-*.ipin WDI_IN
-*.ipin POR_B
-*.ipin CLK
+.subckt WDI_INPUT POR_B CLK WDI_IN WDI_EDGE VDD VSS
+*.PININFO WDI_EDGE:O WDI_IN:I POR_B:I CLK:I
 x1 WDI_META CLK WDI_IN POR_B VDD VSS sg13g2_dfrbpq_1
 x2 WDI_SYNC CLK WDI_META POR_B VDD VSS sg13g2_dfrbpq_1
 x4 WDI_EDGE HIST_N WDI_SYNC VDD VSS sg13g2_and2_1
 x3 HIST HIST_N CLK WDI_SYNC POR_B VDD VSS sg13g2_dfrbp_1
-**.ends
+.ends
 
 * expanding   symbol:  sg13g2_dfrbpq_1.sym # of pins=4
 ** sym_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sym/xschem/sg13g2_dfrbpq_1.sym
 ** sch_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_dfrbpq_1.sch
 .subckt sg13g2_dfrbpq_1 Q CLK D RESET_B VDD VSS
 
-*.opin Q
-*.ipin CLK
-*.ipin D
-*.ipin RESET_B
+*.PININFO Q:O CLK:I D:I RESET_B:I
 XM1 Db D net12 VSS sg13_lv_nmos w=420.00n l=130.00n ng=1 m=1 mm_ok=1
 XM2 net12 RESET_B VSS VSS sg13_lv_nmos w=420.00n l=130.00n ng=1 m=1 mm_ok=1
 XM3 net3 clkneg net11 VSS sg13_lv_nmos w=420.00n l=130.00n ng=1 m=1 mm_ok=1
@@ -59,9 +53,7 @@ XM32 net4 clkneg net3 VDD sg13_lv_pmos w=1.000u l=130.00n ng=1 m=1 mm_ok=1
 ** sch_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_and2_1.sch
 .subckt sg13g2_and2_1 X A B VDD VSS
 
-*.ipin A
-*.ipin B
-*.opin X
+*.PININFO A:I B:I X:O
 XM1 net1 A net2 VSS sg13_lv_nmos w=640.00n l=130.00n ng=1 m=1 mm_ok=1
 XM2 net2 B VSS VSS sg13_lv_nmos w=640.00n l=130.00n ng=1 m=1 mm_ok=1
 XM3 X net1 VSS VSS sg13_lv_nmos w=740.00n l=130.00n ng=1 m=1 mm_ok=1
@@ -76,11 +68,7 @@ XM6 X net1 VDD VDD sg13_lv_pmos w=1.12u l=130.00n ng=1 m=1 mm_ok=1
 ** sch_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_dfrbp_1.sch
 .subckt sg13g2_dfrbp_1 Q Q_N CLK D RESET_B VDD VSS
 
-*.ipin D
-*.ipin RESET_B
-*.ipin CLK
-*.opin Q
-*.opin Q_N
+*.PININFO D:I RESET_B:I CLK:I Q:O Q_N:O
 XM1 Db D net12 VSS sg13_lv_nmos w=420.00n l=130.00n ng=1 m=1 mm_ok=1
 XM2 net12 RESET_B VSS VSS sg13_lv_nmos w=420.00n l=130.00n ng=1 m=1 mm_ok=1
 XM3 net2 clkneg net11 VSS sg13_lv_nmos w=420.00n l=130.00n ng=1 m=1 mm_ok=1
@@ -117,4 +105,3 @@ XM33 net4 net5 VDD VDD sg13_lv_pmos w=1.000u l=130.00n ng=1 m=1 mm_ok=1
 XM34 net4 clkneg net2 VDD sg13_lv_pmos w=1.000u l=130.00n ng=1 m=1 mm_ok=1
 .ends
 
-.end

@@ -1,10 +1,10 @@
 ** sch_path: /workspace/design/blocks/bias/schematic/bias.sch
 .subckt bias VBP VBN VDD VSS
 *.PININFO VBP:O VBN:O
-MM1 VBN VBN VSS VSS sg13_lv_nmos w=2u l=4u ng=1
-MM2 VBP VBP VDD VDD sg13_lv_pmos w=4u l=4u ng=1
-RR1 VDD VBN 701k $SUB=VSS $[rhigh] w=0.5e-6 l=237.0e-6 b=0
-CC1 VBN VSS cap_cmim w=26.0e-6 l=26.0e-6
-CC2 VDD VBP cap_cmim w=26.0e-6 l=26.0e-6
-MM3 VBP VBN VSS VSS sg13_lv_nmos w=2u l=4u ng=1
+XM1 VBN VBN VSS VSS sg13_lv_nmos w=2u l=4u ng=1 m=1 mm_ok=1
+XM2 VBP VBP VDD VDD sg13_lv_pmos w=4u l=4u ng=1 m=1 mm_ok=1
+XR1 VDD VBN VSS rhigh w=0.5e-6 l=237.0e-6 m=1 b=0 mm_ok=1
+XC1 VBN VSS cap_cmim w=26.0e-6 l=26.0e-6 m=1 mm_ok=1
+XC2 VDD VBP cap_cmim w=26.0e-6 l=26.0e-6 m=1 mm_ok=1
+XM3 VBP VBN VSS VSS sg13_lv_nmos w=2u l=4u ng=1 m=1 mm_ok=1
 .ends
