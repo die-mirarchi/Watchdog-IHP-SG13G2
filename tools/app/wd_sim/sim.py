@@ -80,12 +80,13 @@ def leer_raw(ruta: Path) -> tuple[str, dict]:
 
 
 def simular(cfg_app, conf: Config, netlist: Path, puertos_sch: list[str], carpeta: Path,
-            etiqueta: str) -> Ondas:
+            etiqueta: str, extra: str = "", sufijo: str = "", control: str = "") -> Ondas:
     carpeta = Path(carpeta)
     carpeta.mkdir(parents=True, exist_ok=True)
-    base = f"{conf.subckt}_{etiqueta.lower()}"
+    corto = {"Esquemático": "sch", "PEX": "pex", "LVS": "lvs"}.get(etiqueta, etiqueta)
+    base = f"{conf.subckt}_{corto}{sufijo}"   # nombres de archivo sin acentos (ngspice en Windows)
     raw = f"{base}.raw"
-    texto = deck(cfg_app, conf, Path(netlist), puertos_sch, carpeta, raw)
+    texto = deck(cfg_app, conf, Path(netlist), puertos_sch, carpeta, raw, extra, control)
     # La huella incluye el netlist y la fecha/tamaño de los OSDI y librerías de esquina: si se recompilan los
     # modelos o cambia el PDK, se vuelve a simular (idea tomada de WatchdogLab).
     modelos = [cfg_app.osdi_dir / n for n in cfg_app.osdi] + sorted(Path(cfg_app.modelos).glob("corner*.lib"))
@@ -94,6 +95,7 @@ def simular(cfg_app, conf: Config, netlist: Path, puertos_sch: list[str], carpet
                             .encode()).hexdigest()
     cir, log, marca = carpeta / f"{base}.cir", carpeta / f"{base}.log", carpeta / f"{base}.huella"
     res = Ondas(etiqueta=etiqueta, log=log)
+    errores: list[str] = []
     if (carpeta / raw).is_file() and marca.is_file() and marca.read_text() == huella:
         res.desde_cache = True
     else:
@@ -103,12 +105,24 @@ def simular(cfg_app, conf: Config, netlist: Path, puertos_sch: list[str], carpet
         (carpeta / raw).unlink(missing_ok=True)
         cir.write_text(texto, encoding="utf-8")
         _, salida = ejecutar([ng, "-b", cir], cwd=carpeta, timeout=TIMEOUT_S, log=log)
+        errores = [l.strip() for l in salida.splitlines() if "error" in l.lower()][:5]
         if not (carpeta / raw).is_file():
-            errores = [l for l in salida.splitlines() if "error" in l.lower()][:5]
             res.nota = "ngspice no terminó. " + (" | ".join(errores) or f"Ver {log.name}")
             return res
-        marca.write_text(huella)
+        if any("fatal" in l.lower() for l in errores):
+            res.nota = "ngspice: " + " | ".join(errores)
+            return res
     res.eje, res.datos = leer_raw(carpeta / raw)
+    # Si el análisis no corrió, ngspice igual escribe el plot «constants» (eje «yes»): no es un resultado.
+    if res.eje != "time" and "sweep" not in res.eje:   # .tran: time; .dc: v(v-sweep)
+        res.datos = {}
+        res.desde_cache = False
+        marca.unlink(missing_ok=True)
+        res.nota = f"ngspice no produjo el análisis (ver {log.name})" + (": " + " | ".join(errores) if errores else "")
+        return res
     if not res.datos:
         res.nota = f"el .raw está vacío (ver {log.name})"
+        return res
+    if not res.desde_cache:
+        marca.write_text(huella)
     return res

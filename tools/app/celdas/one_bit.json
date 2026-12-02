@@ -1,0 +1,76 @@
+{
+  "sch": "",
+  "netlist": "../../design/blocks/counter_bit/schematic/simulation/counter17.spice",
+  "lvs": "",
+  "gds": "",
+  "subckt": "one_bit",
+  "condicion": {
+    "mos": "tt",
+    "res": "typ",
+    "cap": "typ",
+    "dio": "tt",
+    "temp": 27.0,
+    "vdd": 1.2
+  },
+  "analisis": {
+    "tipo": "tran",
+    "tstop": "100u",
+    "tstart": "0",
+    "tmax": "",
+    "arranque": false,
+    "t_rampa": "20u",
+    "uic": false,
+    "fuente": "",
+    "inicio": "0",
+    "fin": "{vdd}",
+    "paso": "1m"
+  },
+  "estimulos": [
+    {
+      "puerto": "CO",
+      "tipo": "Abierto",
+      "valor": ""
+    },
+    {
+      "puerto": "POR_B",
+      "tipo": "DC",
+      "valor": "0"
+    },
+    {
+      "puerto": "CLK",
+      "tipo": "DC",
+      "valor": "0"
+    },
+    {
+      "puerto": "CI",
+      "tipo": "Abierto",
+      "valor": ""
+    },
+    {
+      "puerto": "CLR",
+      "tipo": "DC",
+      "valor": "0"
+    },
+    {
+      "puerto": "Q",
+      "tipo": "Abierto",
+      "valor": ""
+    },
+    {
+      "puerto": "Q_N",
+      "tipo": "Abierto",
+      "valor": ""
+    },
+    {
+      "puerto": "VDD",
+      "tipo": "VDD",
+      "valor": "{vdd}"
+    },
+    {
+      "puerto": "VSS",
+      "tipo": "GND",
+      "valor": "0"
+    }
+  ],
+  "sondeos": []
+}

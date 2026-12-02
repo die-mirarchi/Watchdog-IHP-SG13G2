@@ -4,7 +4,7 @@ Usa el mismo netlist, condición y cargas que la simulación analógica."""
 from __future__ import annotations
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QComboBox, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QPushButton,
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QPushButton,
                                QVBoxLayout, QWidget)
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
 from matplotlib.figure import Figure
@@ -39,11 +39,21 @@ class Logica(QWidget):
         self.btn_iniciar = QPushButton("Iniciar / reiniciar")
         self.btn_iniciar.clicked.connect(self.iniciar)
         fila.addWidget(self.btn_iniciar)
+        self.btn_paso = QPushButton("Siguiente paso ▶")
+        self.btn_paso.setStyleSheet("font-weight: bold;")
+        self.btn_paso.setToolTip("Simula un paso más con las entradas como están ahora (podés cambiar varias "
+                                 "antes). Sin cambios, deja correr el tiempo un paso.")
+        self.btn_paso.setEnabled(False)
+        self.btn_paso.clicked.connect(self.siguiente_paso)
+        fila.addWidget(self.btn_paso)
+        self.chk_auto = QCheckBox("Simular en cada clic")
+        self.chk_auto.setToolTip("Si está marcado, cada cambio de una entrada simula un paso al instante.")
+        fila.addWidget(self.chk_auto)
         fila.addStretch(1)
         lay.addLayout(fila)
         ayuda = QLabel("Entradas: los puertos con fuente (DC, PULSE…) en la tabla de estímulos. Salidas: los "
-                       "abiertos o con carga. Clic en una entrada para cambiarla; las salidas se actualizan "
-                       "solas. Nivel lógico: tensión > VDD/2.")
+                       "abiertos o con carga. Cambiá las entradas que quieras y apretá «Siguiente paso»: se "
+                       "aplican todas juntas. Nivel lógico: tensión > VDD/2.")
         ayuda.setWordWrap(True)
         ayuda.setStyleSheet("color: #555;")
         lay.addWidget(ayuda)
@@ -91,18 +101,39 @@ class Logica(QWidget):
             self.leds[p] = led
             self.grid_sal.addWidget(led, i // 3, i % 3)
         self.historia = [dict(self.estado)]
+        self.btn_paso.setEnabled(True)
         self._simular()
 
-    def _pintar_boton(self, b: QPushButton, nivel: int):
+    def _pintar_boton(self, b: QPushButton, nivel: int, cambiado: bool = False):
         color = VERDE if nivel else GRIS
-        b.setStyleSheet(f"background: {color}; color: white; font-weight: bold; font-size: 14px;")
+        borde = "3px dashed #f59e0b" if cambiado else "1px solid #222"
+        estilo = f"background: {color}; color: white; font-weight: bold; font-size: 14px; border: {borde};"
+        # el estilo explícito para :checked evita que Qt pinte el botón apretado como deshabilitado
+        b.setStyleSheet(f"QPushButton {{{estilo}}} QPushButton:checked {{{estilo}}}")
+
+    def _marcar_pendientes(self):
+        """Borde naranja en las entradas cambiadas que todavía no se simularon."""
+        ultimo = self.historia[-1] if self.historia else {}
+        hay = False
+        for p, b in self.botones.items():
+            cambiado = ultimo.get(p, 0) != self.estado[p]
+            hay |= cambiado
+            self._pintar_boton(b, self.estado[p], cambiado)
+        self.btn_paso.setText("Siguiente paso ▶ (aplicar cambios)" if hay else "Siguiente paso ▶")
 
     def _cambiar(self, puerto: str, on: bool):
         self.estado[puerto] = int(on)
-        b = self.botones[puerto]
-        b.setText(f"{puerto} = {int(on)}")
-        self._pintar_boton(b, int(on))
+        self.botones[puerto].setText(f"{puerto} = {int(on)}")
+        if self.chk_auto.isChecked():
+            self.siguiente_paso()
+        else:
+            self._marcar_pendientes()
+
+    def siguiente_paso(self):
+        if not self.historia:
+            return
         self.historia.append(dict(self.estado))
+        self._marcar_pendientes()
         if self.ocupado:
             self.pendiente = True     # se simula al terminar la corrida en curso, con todo el historial
         else:
@@ -122,7 +153,8 @@ class Logica(QWidget):
 
     def _fallo(self, msg: str):
         self.ocupado = False
-        self.lbl_estado.setText(f"<span style='color:{ROJO}'>Error: {msg}</span>")
+        self.pendiente = False
+        self.lbl_estado.setText(f"<span style='color:{ROJO}'>{'Cancelado.' if msg == 'cancelado' else 'Error: ' + msg}</span>")
 
     def _fin(self, resultado, n: int):
         self.ocupado = False

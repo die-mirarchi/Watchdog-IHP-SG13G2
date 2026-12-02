@@ -15,9 +15,11 @@ from PySide6.QtWidgets import (
 )
 
 from .. import flujo
+from ..backend import cancelado, cancelar, rearmar
 from ..config import cargar_config
-from ..tb import (AYUDA_TIPO, PRESETS, TIPOS, Analisis, Condicion, Config, Estimulo, direcciones,
-                  estimulos_por_defecto, subckt_principal)
+from ..medidas import eng_rango
+from ..tb import (AYUDA_TIPO, FUENTES_V, PRESETS, TIPOS, Analisis, Condicion, Config, Estimulo, direcciones,
+                  estimulos_por_defecto, nodo, subckt_principal)
 from .grafico import Grafico
 from .logica import Logica
 
@@ -51,7 +53,7 @@ class Trabajo(QThread):
 class DialogoAnalisis(QDialog):
     """«Edit Simulation Command» de LTspice: pestañas Transient y DC sweep, con la directiva a la vista."""
 
-    def __init__(self, an: Analisis, puertos: list[str], parent=None):
+    def __init__(self, an: Analisis, puertos: list[str], parent=None, preferidos: tuple = ()):
         super().__init__(parent)
         self.setWindowTitle("Análisis (como «Edit Simulation Command» de LTspice)")
         self.resize(520, 330)
@@ -69,12 +71,18 @@ class DialogoAnalisis(QDialog):
         self.t_rampa = QLineEdit(an.t_rampa)
         self.uic = QCheckBox("Saltear el punto de operación inicial (uic)")
         self.uic.setChecked(an.uic)
+        self.guardar_todo = QCheckBox("Guardar también los nodos internos de las subceldas (archivos grandes)")
+        self.guardar_todo.setChecked(an.guardar == "todo")
+        self.guardar_todo.setToolTip("Por defecto se guardan los puertos y las redes del primer nivel de la "
+                                     "celda: el archivo es chico y se puede usar un paso fino en simulaciones "
+                                     "largas.")
         f.addRow("Stop time:", self.tstop)
         f.addRow("Time to start saving data:", self.tstart)
         f.addRow("Maximum timestep:", self.tmax)
         f.addRow("", self.arranque)
         f.addRow("Duración de la rampa:", self.t_rampa)
         f.addRow("", self.uic)
+        f.addRow("", self.guardar_todo)
         self.tabs.addTab(t, "Transient")
         # DC sweep
         d = QWidget()
@@ -82,7 +90,10 @@ class DialogoAnalisis(QDialog):
         self.fuente = QComboBox()
         for p in puertos:
             self.fuente.addItem(p)
-        self.fuente.setCurrentIndex(max(0, self.fuente.findText(an.fuente)))
+        i = self.fuente.findText(an.fuente)
+        if i < 0:   # la guardada no es de esta celda: preferir una entrada DC, después la alimentación
+            i = next((self.fuente.findText(p) for p in preferidos if p in puertos), 0)
+        self.fuente.setCurrentIndex(max(0, i))
         self.inicio = QLineEdit(an.inicio)
         self.fin = QLineEdit(an.fin)
         self.paso = QLineEdit(an.paso)
@@ -116,7 +127,8 @@ class DialogoAnalisis(QDialog):
                         tmax=self.tmax.text().strip(), arranque=self.arranque.isChecked(),
                         t_rampa=self.t_rampa.text().strip() or "20u", uic=self.uic.isChecked(),
                         fuente=self.fuente.currentText(), inicio=self.inicio.text().strip(),
-                        fin=self.fin.text().strip(), paso=self.paso.text().strip())
+                        fin=self.fin.text().strip(), paso=self.paso.text().strip(),
+                        guardar="todo" if self.guardar_todo.isChecked() else "nivel1")
 
     def _ver(self, *_):
         self.lbl.setText(self.analisis().directiva())
@@ -214,6 +226,7 @@ class VentanaPrincipal(QMainWindow):
         self.tabs_der = QTabWidget()
         self.grafico = Grafico()
         self.logica = Logica(self)
+        self.grafico.pedir_zoom.connect(self._zoom_flanco)
         self.tabs_der.addTab(self.grafico, "Simulación (DC / transitorio)")
         self.tabs_der.addTab(self.logica, "Lógica interactiva")
         ld.addWidget(self.tabs_der, 4)
@@ -352,7 +365,15 @@ class VentanaPrincipal(QMainWindow):
         self.btn_simular.setMinimumHeight(40)
         self.btn_simular.setStyleSheet("font-weight: bold; font-size: 14px;")
         self.btn_simular.clicked.connect(self._simular)
-        v.addWidget(self.btn_simular)
+        self.btn_cancelar = QPushButton("Cancelar")
+        self.btn_cancelar.setMinimumHeight(40)
+        self.btn_cancelar.setEnabled(False)
+        self.btn_cancelar.setToolTip("Corta ngspice y kpex en curso (también la extracción del PEX).")
+        self.btn_cancelar.clicked.connect(self.cancelar)
+        fila_b = QHBoxLayout()
+        fila_b.addWidget(self.btn_simular, 3)
+        fila_b.addWidget(self.btn_cancelar, 1)
+        v.addLayout(fila_b)
         self._mostrar_directiva()
         return g
 
@@ -385,7 +406,7 @@ class VentanaPrincipal(QMainWindow):
         self.puertos = puertos
         self.lbl_subckt.setText(f"{nombre} · puertos: {' '.join(puertos)}")
         previos = {e.puerto.upper(): e for e in (guardada.estimulos if guardada else self._leer_estimulos())}
-        defecto = estimulos_por_defecto(puertos, direcciones(ruta))
+        defecto = estimulos_por_defecto(puertos, direcciones(ruta, nombre))
         self._llenar_estimulos([previos.get(e.puerto.upper(), e) for e in defecto])
 
     def _abrir_guardada(self, nombre: str):
@@ -409,7 +430,7 @@ class VentanaPrincipal(QMainWindow):
             self.lbl_subckt.setText(f"{c.subckt} · puertos: {' '.join(self.puertos)}")
             previos = {e.puerto.upper(): e for e in c.estimulos}
             self._llenar_estimulos([previos.get(e.puerto.upper(), e)
-                                    for e in estimulos_por_defecto(self.puertos, direcciones(c.netlist))])
+                                    for e in estimulos_por_defecto(self.puertos, direcciones(c.netlist, c.subckt))])
 
     def _llenar_estimulos(self, est: list[Estimulo]):
         self.tbl_est.setRowCount(0)
@@ -458,7 +479,11 @@ class VentanaPrincipal(QMainWindow):
         self.lbl_directiva.setText(self.conf.analisis.directiva())
 
     def _editar_analisis(self):
-        d = DialogoAnalisis(self.conf.analisis, self.puertos or ["VDD"], self)
+        est = self._leer_estimulos()
+        # Sólo se puede barrer un puerto que tenga fuente de tensión (un abierto o una carga no tiene V_…)
+        con_v = [e.puerto for e in est if e.tipo in FUENTES_V] or self.puertos or ["VDD"]
+        pref = tuple(e.puerto for e in est if e.tipo == "DC") + tuple(e.puerto for e in est if e.tipo == "VDD")
+        d = DialogoAnalisis(self.conf.analisis, con_v, self, pref)
         if d.exec():
             self.conf.analisis = d.analisis()
             self._mostrar_directiva()
@@ -509,9 +534,30 @@ class VentanaPrincipal(QMainWindow):
         if not any(o.ok for o in ondas):
             QMessageBox.warning(self, "Sin resultados", "\n".join(f"{o.etiqueta}: {o.nota}" for o in ondas))
             return
-        sup = {e.puerto.lower() for e in self.conf.estimulos if e.tipo in ("VDD", "GND")}
-        inicial = [f"v({p.lower()})" for p in self.puertos if p.lower() not in sup]
+        sup = {e.puerto for e in self.conf.estimulos if e.tipo in ("VDD", "GND")}
+        inicial = [f"v({nodo(p)})" for p in self.puertos if p not in sup]
         self.grafico.cargar(ondas, inicial)
+
+    def _zoom_flanco(self, t0: float, t1: float):
+        c = self.conf_actual()
+        if c is None:
+            return
+        if c.analisis.tipo != "tran":
+            QMessageBox.information(self, "Zoom de flanco", "Es para análisis transitorio.")
+            return
+        que = sorted({o.etiqueta for o in self.grafico.ondas if not o.etiqueta.endswith("(zoom)")})
+        if not que:
+            return
+        cfg = self.cfg
+
+        def fin(ondas):
+            for o in ondas:
+                self.log(f"{o.etiqueta}: {len(o.x)} puntos" if o.ok else f"{o.etiqueta}: FALLÓ — {o.nota}")
+            w = t1 - t0
+            self.grafico.agregar(ondas, (t0 - 0.3 * w, t1 + 0.05 * w))   # incluye el margen previo del zoom
+        ref = {o.etiqueta: o for o in self.grafico.ondas}
+        self.correr(lambda emitir: flujo.zoom_flanco(cfg, c, t0, t1, que, avisar=emitir, referencia=ref), fin,
+                    f"Zoom de flanco {eng_rango(t0, t1, 's')} ({', '.join(que)})…")
 
     # ------------------------------------------------------------ utilidades
     def correr(self, fn, al_terminar, texto: str, silencioso: bool = False, al_fallar=None):
@@ -524,22 +570,34 @@ class VentanaPrincipal(QMainWindow):
         self._ocupar(True, texto)
         if not silencioso:
             self.log(texto)
+        rearmar()
         self.trabajo = Trabajo(fn)
         self.trabajo.progreso.connect(self.log)
         self.trabajo.terminado.connect(lambda r: (self._ocupar(False), al_terminar(r)))
         if al_fallar:
-            self.trabajo.fallo.connect(lambda m: (self._ocupar(False), self.log("Error: " + m), al_fallar(m)))
+            self.trabajo.fallo.connect(lambda m: (self._ocupar(False),
+                                                  self.log("Cancelado." if cancelado() else "Error: " + m),
+                                                  al_fallar("cancelado" if cancelado() else m)))
         else:
             self.trabajo.fallo.connect(self._fallo)
         self.trabajo.start()
 
+    def cancelar(self):
+        n = cancelar()
+        self.log(f"Cancelando… ({n} proceso(s) cortados)")
+        self.statusBar().showMessage("Cancelando…")
+
     def _ocupar(self, ocupado: bool, texto: str = ""):
         self.btn_simular.setEnabled(not ocupado)
+        self.btn_cancelar.setEnabled(ocupado)
         self.progreso.setVisible(ocupado)
         self.statusBar().showMessage(texto if ocupado else "Listo")
 
     def _fallo(self, msg: str):
         self._ocupar(False)
+        if cancelado():
+            self.log("Simulación cancelada.")
+            return
         self.log("Error: " + msg)
         QMessageBox.critical(self, "Algo salió mal", msg)
 
@@ -554,9 +612,12 @@ class VentanaPrincipal(QMainWindow):
 
     def closeEvent(self, ev):
         if self.trabajo is not None and self.trabajo.isRunning():
-            QMessageBox.information(self, "Todavía corre", "Esperá a que termine antes de cerrar.")
-            ev.ignore()
-            return
+            r = QMessageBox.question(self, "Todavía corre", "Hay una simulación en curso. ¿Cancelarla y cerrar?")
+            if r != QMessageBox.Yes:
+                ev.ignore()
+                return
+            self.cancelar()
+            self.trabajo.wait(5000)
         ev.accept()
 
 

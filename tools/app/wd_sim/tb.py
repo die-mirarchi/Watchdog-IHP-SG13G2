@@ -23,8 +23,17 @@ def lineas_logicas(texto: str) -> list[str]:
     return out
 
 
+def normalizar_xschem(texto: str) -> str:
+    """Cuando xschem exporta el esquemático como celda de nivel superior, deja el subcircuito comentado
+    («**.subckt nombre puertos» … «**.ends») y sus instancias sueltas. Se descomenta para que sea un
+    .subckt normal: si no, el banco tendría la celda dos veces (sus instancias sueltas y X1)."""
+    texto = re.sub(r"(?im)^\*\*(\.subckt\b|\.ends\b)", r"\1", texto)
+    # Un «.end» suelto (p. ej. en el medio, al concatenar netlists) cortaría la lectura: el banco pone el suyo.
+    return re.sub(r"(?im)^[ \t]*\.end[ \t]*$", "* .end (quitado por wd_sim)", texto)
+
+
 def _leer(p) -> str:
-    return Path(p).read_text(encoding="utf-8", errors="replace")
+    return normalizar_xschem(Path(p).read_text(encoding="utf-8", errors="replace"))
 
 
 def subcircuitos(netlist) -> list[tuple[str, list[str]]]:
@@ -56,16 +65,57 @@ def subckt_principal(netlist, preferido: str = "") -> tuple[str, list[str]]:
     return (raiz or subs)[0]
 
 
-def direcciones(netlist) -> dict[str, str]:
-    """Dirección de los puertos según *.PININFO de xschem ({puerto: I|O|B})."""
-    d = {}
+def redes_primer_nivel(netlist, subckt: str) -> list[str]:
+    """Redes que aparecen en las líneas del propio .subckt (sin entrar en las subceldas)."""
+    dentro, redes = False, []
+    for ln in lineas_logicas(_leer(netlist)):
+        t = ln.split()
+        if not t or t[0].startswith("*"):
+            continue
+        if t[0].lower() == ".subckt":
+            dentro = len(t) > 1 and t[1].lower() == subckt.lower()
+            continue
+        if t[0].lower() == ".ends":
+            dentro = False
+            continue
+        if dentro and t[0][0].upper() in "XRCMDLV":
+            sin = [x for x in t[1:] if "=" not in x]
+            nodos = sin[:-1] if t[0][0] in "Xx" else sin[:2] if t[0][0] in "RrCcLlVv" else sin[:-1]
+            for n in nodos:
+                if re.match(r"^[A-Za-z_][\w.\[\]<>:$|#-]*$", n) and n not in redes:
+                    redes.append(n)
+    return redes
+
+
+def direcciones(netlist, subckt: str = "") -> dict[str, str]:
+    """Dirección de los puertos del subcircuito ({puerto: I|O|B}) según «*.PININFO» o «*.ipin / *.opin /
+    *.iopin» de xschem. Solo se leen las líneas del bloque de ese subcircuito (cada celda declara las suyas)."""
+    subckt = subckt or subckt_principal(netlist)[0]
+    d, fuera, dentro, en_otro = {}, {}, False, False
     for ln in _leer(netlist).splitlines():
-        if ln.strip().upper().startswith("*.PININFO"):
-            for x in ln.split()[1:]:
+        t = ln.split()
+        if not t:
+            continue
+        if t[0].lower() == ".subckt":
+            dentro = len(t) > 1 and t[1].lower() == subckt.lower()
+            en_otro = not dentro
+            continue
+        if t[0].lower() == ".ends":
+            dentro = en_otro = False
+            continue
+        if en_otro:
+            continue
+        destino = d if dentro else fuera     # fuera de todo .subckt: vale si la celda no declara nada
+        clave = t[0].lower()
+        if clave == "*.pininfo":
+            for x in t[1:]:
                 if ":" in x:
                     n, k = x.rsplit(":", 1)
-                    d[n.upper()] = k.upper()
-    return d
+                    destino[n.upper()] = k.upper()
+        elif clave in ("*.ipin", "*.opin", "*.iopin") and len(t) > 1:
+            for n in t[1:]:
+                destino[n.upper()] = {"*.ipin": "I", "*.opin": "O", "*.iopin": "B"}[clave]
+    return d or fuera
 
 
 _SUF = {"f": 1e-15, "p": 1e-12, "n": 1e-9, "u": 1e-6, "µ": 1e-6, "m": 1e-3, "k": 1e3, "meg": 1e6, "g": 1e9}
@@ -117,6 +167,10 @@ class Analisis:
     inicio: str = "0"
     fin: str = "{vdd}"
     paso: str = "1m"
+    # qué se guarda: «nivel1» = puertos y redes del primer nivel de la celda (archivos chicos, permite pasos
+    # finos en simulaciones largas); «todo» = también los nodos internos de cada subcelda
+    guardar: str = "nivel1"
+    tpaso: str = ""               # paso de impresión explícito (el zoom de flanco repite el de la corrida original)
 
     def directiva(self, ngspice: bool = False) -> str:
         """La línea SPICE, como la que LTspice pone en el esquemático. Con ngspice=True, el paso de impresión
@@ -126,7 +180,7 @@ class Analisis:
         paso = "0"
         if ngspice:
             try:
-                paso = f"{numero(self.tstop) / 1000:.4g}"
+                paso = self.tpaso or f"{numero(self.tstop) / 1000:.4g}"
             except ValueError:
                 paso = "1n"
         partes = [".tran", paso, self.tstop, self.tstart or "0"]
@@ -248,21 +302,63 @@ class Config:
     @classmethod
     def de_dict(cls, d: dict) -> "Config":
         c = cls(**{k: v for k, v in d.items() if k in ("sch", "netlist", "lvs", "gds", "subckt", "sondeos")})
-        c.condicion = Condicion(**d.get("condicion", {}))
-        c.analisis = Analisis(**d.get("analisis", {}))
-        c.estimulos = [Estimulo(**e) for e in d.get("estimulos", [])]
+        c.condicion = _construir(Condicion, d.get("condicion"))
+        c.analisis = _construir(Analisis, d.get("analisis"))
+        c.estimulos = [_construir(Estimulo, e) for e in d.get("estimulos", []) if isinstance(e, dict) and e.get("puerto")]
         return c
 
 
-def deck(cfg_app, conf: Config, netlist: Path, puertos_sch: list[str], carpeta: Path, raw: str) -> str:
-    """Deck completo para ngspice. Escribe todas las señales en `raw` (formato ASCII)."""
+def _construir(clase, d):
+    """Instancia el dataclass ignorando claves desconocidas (JSON de una versión vieja o nueva de la app)."""
+    from dataclasses import fields
+    validos = {f.name for f in fields(clase)}
+    return clase(**{k: v for k, v in (d or {}).items() if k in validos})
+
+
+FUENTES_V = ("VDD", "GND", "DC", "PULSE", "SIN", "PWL")
+
+
+def fuente_barrido(conf: "Config") -> str:
+    """Puerto a barrer en .dc: el elegido si tiene fuente de tensión; si no, la primera entrada DC o la
+    alimentación. Error claro si no hay ninguna (ngspice da «Fatal error … not in the circuit»)."""
+    con_v = [e.puerto for e in conf.estimulos if e.tipo in FUENTES_V]
+    elegido = conf.analisis.fuente
+    if elegido:
+        if elegido in con_v:
+            return elegido
+        raise ValueError(f"el barrido DC usa «{elegido}», pero ese puerto no tiene fuente de tensión "
+                         f"(es {next((e.tipo for e in conf.estimulos if e.puerto == elegido), 'inexistente')}). "
+                         f"Elegí uno de: {', '.join(con_v) or '—'}")
+    for tipos in (("DC",), ("VDD",), FUENTES_V):
+        for e in conf.estimulos:
+            if e.tipo in tipos:
+                return e.puerto
+    raise ValueError("no hay ningún puerto con fuente de tensión para barrer")
+
+
+def deck(cfg_app, conf: Config, netlist: Path, puertos_sch: list[str], carpeta: Path, raw: str,
+         extra: str = "", control: str = "") -> str:
+    """Deck completo para ngspice. Escribe todas las señales en `raw` (formato ASCII).
+    extra: líneas que se agregan antes del análisis (p. ej. las .ic del zoom de flanco)."""
     c, an = conf.condicion, conf.analisis
+    if an.tipo == "dc":
+        from dataclasses import replace
+        an = replace(an, fuente=fuente_barrido(conf))
     _, puertos_net = subckt_principal(netlist, conf.subckt)
     x1, _ = instancia(conf.subckt, puertos_net, puertos_sch)
     m = _ng(cfg_app.modelos)
     pre = "\n".join(f"pre_osdi {_relativa(cfg_app.osdi_dir / n, carpeta)}" for n in cfg_app.osdi)
     fuentes = "\n".join(_fuente(e, an) for e in conf.estimulos)
-    return f"""* {conf.subckt} · {Path(netlist).name} · mos {c.mos} · R {c.res} · C {c.cap} · diodos {c.dio} · {c.temp:g} C · {c.vdd:g} V
+    guardar = ""
+    if an.guardar != "todo":
+        _, mapa = instancia(conf.subckt, puertos_net, puertos_sch)
+        externos = sorted(set(mapa.values()))
+        internos = [f"x1.{n.lower()}" for n in redes_primer_nivel(netlist, conf.subckt)
+                    if n.upper() not in mapa and n not in ("0",)]
+        ramas = [f"v_{nodo(e.puerto)}#branch" for e in conf.estimulos if e.tipo in ("VDD", "GND", "DC", "PULSE",
+                                                                                       "SIN", "PWL")]
+        guardar = ".save " + " ".join([f"v({n})" for n in externos + internos] + ramas)
+    return f"""* {conf.subckt} - {Path(netlist).name} - mos {c.mos}, R {c.res}, C {c.cap}, diodos {c.dio}, {c.temp:g} C, {c.vdd:g} V
 .lib "{m}/cornerMOSlv.lib" mos_{c.mos}
 .lib "{m}/cornerRES.lib" res_{c.res}
 .lib "{m}/cornerCAP.lib" cap_{c.cap}
@@ -273,9 +369,12 @@ def deck(cfg_app, conf: Config, netlist: Path, puertos_sch: list[str], carpeta: 
 .option method=gear maxord=2 reltol=1e-3
 {x1}
 {fuentes}
+{guardar}
+{extra}
 {an.directiva(ngspice=True)}
 .control
 {pre}
+{control}
 run
 set filetype=ascii
 write {raw}

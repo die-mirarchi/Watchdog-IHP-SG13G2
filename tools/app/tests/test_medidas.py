@@ -40,3 +40,32 @@ def test_dc_sin_flancos_y_eje_no_temporal():
     x = np.linspace(0, 1.2, 121)
     r = medir(x, x, es_tiempo=False)
     assert math.isnan(r["periodo"]) and r["max"] == pytest.approx(1.2)
+
+
+def test_flanco_limitado_por_el_paso():
+    x = np.array([0, 1e-6, 2e-6, 3e-6, 4e-6, 5e-6, 6e-6, 7e-6])
+    y = np.array([0, 0, 0, 1.2, 1.2, 1.2, 0, 0])      # flancos de un solo paso
+    r = medir(x, y)
+    assert r["subida_lim"] and r["subida"] == pytest.approx(0.8e-6)
+    x2, y2 = _trapecio()
+    assert not medir(x2, y2)["subida_lim"]
+
+
+def test_formato_ingenieria():
+    from wd_sim.medidas import eng, eng_rango
+    assert eng(1.159e-8, "s") == "11.59 ns"
+    assert eng(999.96e-12, "s") == "1.000 ns"
+    assert eng(float("nan"), "s") == "—"
+    assert eng_rango(127.0838e-6, 127.0852e-6, "s") == "127.0838–127.0852 µs"
+
+
+def test_flanco_con_pocas_muestras_se_marca():
+    import numpy as np
+    from wd_sim.medidas import medir
+    x = np.array([0, 1, 2, 3, 4, 5, 6, 7], float) * 1e-10
+    y = np.array([0, 0, 0, 0.6, 1.2, 1.2, 1.2, 1.2])
+    r = medir(x, y)
+    assert r["subida_lim"]                                             # 2 puntos en el 10–90 %
+    xf = np.linspace(0, 7e-10, 701)
+    r = medir(xf, np.interp(xf, x, y))
+    assert not r["subida_lim"] and abs(r["subida"] - 0.8 * 2e-10) < 2e-12

@@ -1,0 +1,61 @@
+{
+  "sch": "",
+  "netlist": "../../design/blocks/wd_input/schematic/simulation/WDI_INPUT.spice",
+  "lvs": "",
+  "gds": "",
+  "subckt": "WDI_INPUT",
+  "condicion": {
+    "mos": "tt",
+    "res": "typ",
+    "cap": "typ",
+    "dio": "tt",
+    "temp": 27.0,
+    "vdd": 1.2
+  },
+  "analisis": {
+    "tipo": "tran",
+    "tstop": "600u",
+    "tstart": "0",
+    "tmax": "",
+    "arranque": false,
+    "t_rampa": "20u",
+    "uic": false,
+    "fuente": "POR_B",
+    "inicio": "0",
+    "fin": "{vdd}",
+    "paso": "1m"
+  },
+  "estimulos": [
+    {
+      "puerto": "POR_B",
+      "tipo": "PWL",
+      "valor": "0 0 20u 0 20.1u {vdd}"
+    },
+    {
+      "puerto": "CLK",
+      "tipo": "PULSE",
+      "valor": "0 {vdd} 0 1n 1n 50u 100u"
+    },
+    {
+      "puerto": "WDI_IN",
+      "tipo": "PULSE",
+      "valor": "0 {vdd} 130u 10n 10n 300u 1m"
+    },
+    {
+      "puerto": "WDI_EDGE",
+      "tipo": "Abierto",
+      "valor": ""
+    },
+    {
+      "puerto": "VDD",
+      "tipo": "VDD",
+      "valor": "{vdd}"
+    },
+    {
+      "puerto": "VSS",
+      "tipo": "GND",
+      "valor": "0"
+    }
+  ],
+  "sondeos": []
+}

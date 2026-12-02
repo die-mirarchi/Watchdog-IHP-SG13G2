@@ -44,6 +44,47 @@ def _cruce_desde(x, y, nivel, t0, subiendo) -> float:
     return math.nan
 
 
+MIN_MUESTRAS_FLANCO = 5
+
+
+def _pocas_muestras(x: np.ndarray, a: float, b: float) -> bool:
+    """True si el flanco 10–90 % quedó resuelto con menos de 5 puntos de simulación: la medida depende del paso
+    de ngspice, no solo del flanco real (hay que bajar el paso o usar el zoom de flanco)."""
+    return int(np.count_nonzero((x >= a) & (x <= b))) < MIN_MUESTRAS_FLANCO
+
+
+_PREFIJOS = {-15: "f", -12: "p", -9: "n", -6: "µ", -3: "m", 0: "", 3: "k", 6: "M", 9: "G", 12: "T"}
+
+
+def _exp3(v: float) -> int:
+    return 0 if v == 0 else max(-15, min(12, int(math.floor(math.log10(abs(v)) / 3)) * 3))
+
+
+def eng(v: float, unidad: str = "", cifras: int = 4) -> str:
+    """Formato de ingeniería legible: eng(1.159e-8, 's') → '11.59 ns'."""
+    if v is None or not math.isfinite(v):
+        return "—"
+    e = _exp3(v)
+    m = v / 10 ** e
+    d = max(0, cifras - 1 - int(math.floor(math.log10(abs(m)))) if m else 0)
+    if abs(round(m, d)) >= 1000 and e < 12:              # 999.96 → 1.000 k
+        e += 3
+        m = v / 10 ** e
+        d = max(0, cifras - 1)
+    return f"{m:.{d}f} {_PREFIJOS[e]}{unidad}"
+
+
+def eng_rango(a: float, b: float, unidad: str = "") -> str:
+    """Rango con un mismo prefijo y los decimales justos para que se vea la diferencia:
+    eng_rango(127.0838e-6, 127.0852e-6, 's') → '127.0838–127.0852 µs'."""
+    e = _exp3(max(abs(a), abs(b)))
+    esc = 10 ** e
+    d = (b - a) / esc
+    dec = max(1, int(math.ceil(-math.log10(abs(d)))) + 1) if d else 1
+    dec = min(dec, 9)
+    return f"{a / esc:.{dec}f}–{b / esc:.{dec}f} {_PREFIJOS[e]}{unidad}"
+
+
 def medir(x: np.ndarray, y: np.ndarray, x0: float | None = None, x1: float | None = None,
           es_tiempo: bool = True) -> dict:
     """Mediciones en [x0, x1]. Las de tiempo (período, flancos…) solo si el eje x es el tiempo."""
@@ -94,11 +135,13 @@ def medir(x: np.ndarray, y: np.ndarray, x0: float | None = None, x1: float | Non
         t90 = _cruce_desde(x, y, v90, t10 if t10 == t10 else x[0], True)
         if t10 == t10 and t90 == t90 and t90 >= t10:
             r["subida"] = t90 - t10
+            r["subida_lim"] = _pocas_muestras(x, t10, t90)
     if baja:
         t90 = _cruce_desde(x, y, v90, baja[0] - (r["periodo"] if r["periodo"] == r["periodo"] else dur), False)
         t10 = _cruce_desde(x, y, v10, t90 if t90 == t90 else x[0], False)
         if t10 == t10 and t90 == t90 and t10 >= t90:
             r["bajada"] = t10 - t90
+            r["bajada_lim"] = _pocas_muestras(x, t90, t10)
     return r
 
 

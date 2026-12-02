@@ -1,0 +1,66 @@
+{
+  "sch": "",
+  "netlist": "../../design/blocks/counter_bit/schematic/simulation/one_bit.spice",
+  "lvs": "",
+  "gds": "",
+  "subckt": "sg13g2_dfrbp_1",
+  "condicion": {
+    "mos": "tt",
+    "res": "typ",
+    "cap": "typ",
+    "dio": "tt",
+    "temp": 27.0,
+    "vdd": 1.2
+  },
+  "analisis": {
+    "tipo": "tran",
+    "tstop": "100u",
+    "tstart": "0",
+    "tmax": "",
+    "arranque": false,
+    "t_rampa": "20u",
+    "uic": false,
+    "fuente": "",
+    "inicio": "0",
+    "fin": "{vdd}",
+    "paso": "1m"
+  },
+  "estimulos": [
+    {
+      "puerto": "Q",
+      "tipo": "Abierto",
+      "valor": ""
+    },
+    {
+      "puerto": "Q_N",
+      "tipo": "Abierto",
+      "valor": ""
+    },
+    {
+      "puerto": "CLK",
+      "tipo": "DC",
+      "valor": "0"
+    },
+    {
+      "puerto": "D",
+      "tipo": "DC",
+      "valor": "0"
+    },
+    {
+      "puerto": "RESET_B",
+      "tipo": "DC",
+      "valor": "0"
+    },
+    {
+      "puerto": "VDD",
+      "tipo": "VDD",
+      "valor": "{vdd}"
+    },
+    {
+      "puerto": "VSS",
+      "tipo": "GND",
+      "valor": "0"
+    }
+  ],
+  "sondeos": []
+}

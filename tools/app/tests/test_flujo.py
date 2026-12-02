@@ -108,3 +108,52 @@ def test_logica_guarda_estado(pdk_vacio, tmp_path):
     o, niveles = simular_logica(pdk_vacio, c, "Esquemático", historia, "20n", lambda m: None)
     assert o.ok, o.nota
     assert [f["Q"][1] for f in niveles] == [0, 1, 1, 0, 0], "el latch recuerda sin entradas activas"
+
+
+CONTADOR = """** sch_path: /workspace/design/blocks/counter_bit/schematic/counter2.sch
+**.subckt counter2 T0 HI CLK VDD VSS
+*.ipin CLK
+*.ipin HI
+*.opin T0
+x1 net1 CLK HI VDD VSS bit
+x2 T0 CLK net1 VDD VSS bit
+**.ends
+.subckt bit CO CLK CI VDD VSS
+*.opin CO
+*.ipin CLK
+*.ipin CI
+R1 CI CO 1k
+C1 CO VSS 1f
+.ends
+.end
+"""
+
+
+def test_netlist_con_celda_de_nivel_superior(cfg, pdk_vacio, tmp_path):
+    """xschem deja el .subckt de la celda comentado (**.subckt) y sus instancias sueltas."""
+    from wd_sim.flujo import preparar_sch
+    p = tmp_path / "counter2.spice"
+    p.write_text(CONTADOR)
+    assert subckt_principal(p) == ("counter2", ["T0", "HI", "CLK", "VDD", "VSS"])
+    assert direcciones(p, "counter2") == {"CLK": "I", "HI": "I", "T0": "O"}
+    c = Config(netlist=str(p), subckt="counter2",
+               estimulos=estimulos_por_defecto(["T0", "HI", "CLK", "VDD", "VSS"], direcciones(p, "counter2")))
+    assert [e.tipo for e in c.estimulos] == ["Abierto", "DC", "DC", "VDD", "GND"]
+    listo = preparar_sch(cfg, c, lambda m: None)
+    assert ".subckt counter2" in listo.read_text() and "**.subckt" not in listo.read_text()
+    c.analisis = Analisis(tstop="10n")
+    o = simular(pdk_vacio, c, listo, ["T0", "HI", "CLK", "VDD", "VSS"], tmp_path / "run", "Esquemático")
+    assert o.ok, o.nota
+    assert (tmp_path / "run" / "counter2_sch.raw").is_file(), "nombres de archivo sin acentos"
+
+
+def test_end_en_el_medio_se_quita(cfg, pdk_vacio, tmp_path):
+    from wd_sim.flujo import preparar_sch
+    p = tmp_path / "rs.spice"
+    p.write_text(".subckt rs A Y VDD VSS\nx1 A Y VDD VSS inv\n.ends\n.end\n.subckt inv A Y VDD VSS\nR1 A Y 1k\n.ends\n.end\n")
+    c = Config(netlist=str(p), subckt="rs", estimulos=estimulos_por_defecto(["A", "Y", "VDD", "VSS"]))
+    listo = preparar_sch(cfg, c, lambda m: None)
+    assert "\n.end\n" not in listo.read_text()
+    c.analisis = Analisis(tstop="1n")
+    o = simular(pdk_vacio, c, listo, ["A", "Y", "VDD", "VSS"], tmp_path / "run", "Esquemático")
+    assert o.ok, o.nota
