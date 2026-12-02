@@ -1,7 +1,6 @@
 ** sch_path: /workspace/design/blocks/clkmon/schematic/wd_clkmon.sch
-**.subckt wd_clkmon CLK CLK_LOST VDD VSS
-*.ipin CLK
-*.opin CLK_LOST
+.subckt wd_clkmon CLK CLK_LOST VDD VSS
+*.PININFO CLK:I CLK_LOST:O
 XMP0 G G VDD VDD sg13_lv_pmos w=0.5u l=2u ng=1 m=1 mm_ok=1
 XMN0[29] G VDD NS[28] VSS sg13_lv_nmos w=0.15u l=10u ng=1 m=1 mm_ok=1
 XMN0[28] NS[28] VDD NS[27] VSS sg13_lv_nmos w=0.15u l=10u ng=1 m=1 mm_ok=1
@@ -50,15 +49,14 @@ xi2 CLKP CLKN VDD VSS sg13g2_inv_1
 xsa A SA VDD VSS schmitt
 xsb B SB VDD VSS schmitt
 xn CLK_LOST SA SB VDD VSS sg13g2_nand2_1
-**.ends
+.ends
 
 * expanding   symbol:  sg13g2_inv_1.sym # of pins=2
 ** sym_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sym/xschem/sg13g2_inv_1.sym
 ** sch_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_inv_1.sch
 .subckt sg13g2_inv_1 Y A VDD VSS
 
-*.opin Y
-*.ipin A
+*.PININFO Y:O A:I
 XM1 Y A VSS VSS sg13_lv_nmos w=740.00n l=130.00n ng=1 m=1 mm_ok=1
 XM2 Y A VDD VDD sg13_lv_pmos w=1.12u l=130.00n ng=1 m=1 mm_ok=1
 .ends
@@ -68,8 +66,7 @@ XM2 Y A VDD VDD sg13_lv_pmos w=1.12u l=130.00n ng=1 m=1 mm_ok=1
 ** sym_path: /workspace/design/blocks/schmitt/schematic/schmitt.sym
 ** sch_path: /workspace/design/blocks/schmitt/schematic/schmitt.sch
 .subckt schmitt IN OUT VDD VSS
-*.opin OUT
-*.ipin IN
+*.PININFO OUT:O IN:I
 XM4 P_MID IN VDD VDD sg13_lv_pmos w=1.04u l=0.13u ng=1 m=1 mm_ok=1
 XM6 OUT IN N_MID VSS sg13_lv_nmos w=0.76u l=0.13u ng=1 m=1 mm_ok=1
 XM5 OUT IN P_MID VDD sg13_lv_pmos w=1.04u l=0.13u ng=1 m=1 mm_ok=1
@@ -84,13 +81,10 @@ XM9 VDD OUT N_MID VSS sg13_lv_nmos w=0.42u l=0.13u ng=1 m=1 mm_ok=1
 ** sch_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_nand2_1.sch
 .subckt sg13g2_nand2_1 Y A B VDD VSS
 
-*.ipin A
-*.ipin B
-*.opin Y
+*.PININFO A:I B:I Y:O
 XM1 Y A net1 VSS sg13_lv_nmos w=740.00n l=130.00n ng=1 m=1 mm_ok=1
 XM2 net1 B VSS VSS sg13_lv_nmos w=740.00n l=130.00n ng=1 m=1 mm_ok=1
 XM3 Y A VDD VDD sg13_lv_pmos w=1.12u l=130.00n ng=1 m=1 mm_ok=1
 XM4 Y B VDD VDD sg13_lv_pmos w=1.12u l=130.00n ng=1 m=1 mm_ok=1
 .ends
 
-.end
