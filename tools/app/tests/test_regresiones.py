@@ -4,7 +4,7 @@ import pytest
 from wd_sim import flujo
 from wd_sim.backend import ErrorProceso
 from wd_sim.sim import simular
-from wd_sim.tb import (Analisis, Config, Estimulo, direcciones, estimulos_por_defecto, fuente_barrido,
+from wd_sim.tb import (Analisis, Config, direcciones, estimulos_por_defecto, fuente_barrido,
                        subckt_principal)
 
 
@@ -50,11 +50,3 @@ def test_analisis_fallido_no_se_toma_como_resultado(pdk_vacio, rc, tmp_path):
         tb.fuente_barrido = orig
     assert not o.ok and not o.datos
     assert not (tmp_path / "f" / "rc_sch.huella").exists()
-
-
-def test_desplazar_con_expresion_da_mensaje_claro():
-    e = Estimulo("A", "PULSE", "0 {vdd} {td} 1n 1n 5n 10n")
-    with pytest.raises(ValueError, match="tienen que ser números"):
-        flujo.desplazar(e, 1e-6, Analisis())
-    # la amplitud con {vdd} sí se acepta
-    assert flujo.desplazar(Estimulo("A", "PULSE", "0 {vdd} 1n 1n 1n 5n 10n"), 12e-9, Analisis()).tipo == "PWL"

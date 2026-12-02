@@ -2,6 +2,7 @@
 y simular todos en la misma condición."""
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import re
@@ -312,118 +313,44 @@ def simular_logica(cfg_app, conf: Config, red: str, historia: list[dict], paso: 
 
 # ---------------------------------------------------------------- zoom de flanco
 
-def _valores(v: str) -> list[str]:
-    return v.replace(",", " ").split()
+# Tolerancias para el tramo fino. Se aplican con «option» entre «stop» y «resume»: ngspice las vuelve a copiar
+# al circuito en cada resume (CKTdoJob). reltol más chico y trtol < 7 achican el paso donde la señal cambia rápido.
+OPCIONES_ZOOM = "reltol=1e-5 trtol=0.5"
+OPCIONES_ZOOM_RESPALDO = "reltol=1e-4 trtol=1"
 
 
-def desplazar(e, t0: float, an, t1: float = float("inf")):
-    try:
-        return _desplazar(e, t0, an, t1)
-    except (ValueError, IndexError, OverflowError) as ex:
-        raise ValueError(f"zoom de flanco: no puedo correr en el tiempo la fuente de {e.puerto} "
-                         f"({e.tipo} {e.valor}). Los tiempos tienen que ser números (1n, 2.5u…), no "
-                         f"expresiones como {{td}}. Detalle: {ex}") from None
+def firma_deck(texto: str) -> str:
+    """Huella del deck sin lo que no cambia el cálculo (bloque .control, rutas de OSDI, archivo de salida):
+    dos corridas con la misma firma dan la misma trayectoria."""
+    fuera = texto.split(".control")[0]
+    return hashlib.sha256(fuera.encode()).hexdigest()
 
 
-def _desplazar(e, t0: float, an, t1: float = float("inf")):
-    """Fuente equivalente para una simulación que arranca en t0 (su t = 0 es el t0 original).
-    PULSE y PWL pasan a PWL con los vértices posteriores a t0; SIN corrige fase y amortiguamiento; la
-    rampa de VDD («arranque») se trata como PWL."""
-    import math
-    from .tb import Estimulo, numero
-    tipo, v = e.tipo, e.valor
-    if tipo == "VDD" and an.tipo == "tran" and an.arranque and not an.uic:
-        tipo, v = "PWL", f"0 0 {an.t_rampa} {{vdd}}"
-    if tipo not in ("PULSE", "PWL", "SIN"):
-        return e
-    p = _valores(v)
-    if tipo == "SIN":
-        vo, va, f = p[0], p[1], numero(p[2])
-        td = numero(p[3]) if len(p) > 3 else 0.0
-        th = numero(p[4]) if len(p) > 4 else 0.0
-        ph = float(p[5]) if len(p) > 5 else 0.0
-        if t0 > td:
-            dt = t0 - td
-            ph += 360.0 * f * dt
-            va = f"({va})*{math.exp(-th * dt):.10g}"
-            td = 0.0
-        else:
-            td -= t0
-        return Estimulo(e.puerto, "SIN", f"{vo} {va} {f:.10g} {td:.10g} {th:.10g} {ph % 360:.10g}")
-    if tipo == "PWL":
-        pts = [(numero(p[i]), p[i + 1]) for i in range(0, len(p) - 1, 2)]
-    else:   # PULSE V1 V2 TD TR TF PW PER [N]: vértices de los períodos que tocan [t0, t1]
-        v1, v2 = p[0], p[1]
-        td, tr, tf = (numero(x) for x in (p[2:5] + ["0"] * 3)[:3])
-        pw = numero(p[5]) if len(p) > 5 else float("inf")
-        per = numero(p[6]) if len(p) > 6 else float("inf")
-        n = int(float(p[7])) if len(p) > 7 else None
-        pts = [(0.0, v1)]
-        if per == float("inf") or per <= 0:
-            ks = [0]
-        else:
-            k0 = max(0, math.floor((t0 - td) / per) - 1)
-            if math.isinf(t1):   # sin fin pedido: 10 períodos después de t0 (después la PWL se queda fija)
-                t1 = t0 + 10 * per
-            k1 = max(k0, math.ceil((t1 - td) / per) + 1)
-            if n is not None:
-                k1 = min(k1, n - 1)
-            ks = range(k0, k1 + 1)
-        for k in ks:
-            base = td + k * per
-            pts += [(base, v1), (base + tr, v2)]
-            if pw != float("inf"):
-                pts += [(base + tr + pw, v2), (base + tr + pw + tf, v1)]
-        pts.sort(key=lambda q: q[0])
-    # valor en t0 (los valores pueden ser expresiones como {vdd}: se conserva la del tramo)
-    antes = [q for q in pts if q[0] <= t0]
-    despues = [q for q in pts if q[0] > t0]
-    if not antes:
-        inicio = pts[0][1]
-    elif not despues or antes[-1][1] == despues[0][1]:
-        inicio = antes[-1][1]
-    else:   # en medio de un flanco: interpolación con la expresión de ngspice
-        (ta, va), (tb, vb) = antes[-1], despues[0]
-        a = (t0 - ta) / (tb - ta)
-        inicio = f"{{({_sin_llaves(va)})*{1 - a:.10g}+({_sin_llaves(vb)})*{a:.10g}}}"
-    nuevos = [f"0 {inicio}"] + [f"{t - t0:.10g} {val}" for t, val in despues]
-    if len(nuevos) == 1:   # ngspice evalúa mal una PWL de un solo punto (PWL(0 0) da otro valor en el OP)
-        fin = (t1 - t0) if math.isfinite(t1) and t1 > t0 else 1.0
-        nuevos.append(f"{2 * fin:.10g} {inicio}")
-    return Estimulo(e.puerto, "PWL", " ".join(nuevos))
+def zoom_flanco(cfg_app, conf: Config, t0: float, t1: float, que: list[str], avisar=print,
+                referencia: dict | None = None, margen: float | None = None,
+                opciones: str = OPCIONES_ZOOM) -> list[Ondas]:
+    """Simula fino el tramo [t0 − margen, t1] SIN transferir estado: es la misma corrida que la completa
+    (mismo deck), que ngspice detiene en ta = t0 − margen; ahí se ajustan las tolerancias y se reanuda
+    («resume» sigue exactamente la misma simulación: cargas, nodos internos de los OSDI, historia del
+    integrador) hasta t1. Se devuelven los puntos de [ta, t1].
 
-
-def _sin_llaves(v: str) -> str:
-    v = str(v).strip()
-    return v[1:-1] if v.startswith("{") and v.endswith("}") else v
-
-
-def condiciones_iniciales(ondas: Ondas, excluir: set[str], k: int = -1) -> str:
-    """Líneas .ic con la tensión de cada nodo en el punto k (por defecto, el último) de la corrida gruesa. Se excluyen los nodos que
-    fijan las fuentes y los internos de los modelos OSDI (no se pueden fijar; se acomodan solos)."""
-    lineas = []
-    for nombre, y in ondas.datos.items():
-        if not nombre.startswith("v(") or "#" in nombre or nombre.startswith("v(n.") or not len(y):
-            continue
-        nodo_ = nombre[2:-1]
-        if nodo_ in excluir:
-            continue
-        lineas.append(f".ic v({nodo_})={float(y[k]):.9g}")
-    return "\n".join(lineas)
-
-
-def zoom_flanco(cfg_app, conf: Config, t0: float, t1: float, que: list[str], puntos: int = 4000,
-                avisar=print, referencia: dict | None = None, margen: float | None = None) -> list[Ondas]:
-    """Simula fino solo el tramo [t0 − margen, t1] (margen por defecto: 25 % de la ventana): corrida gruesa
-    idéntica a la original hasta el margen, .ic con todas sus tensiones (sin uic: punto de operación con los
-    nodos fijos) y corrida fina con las fuentes desplazadas y reltol 1e-4. Devuelve las ondas finas con el eje
-    de tiempo absoluto (se superponen con la corrida completa)."""
-    import copy
-    from .tb import Analisis, nodo
+    Por qué no .ic: con PSP103/OSDI los nodos internos (#gp, #si, #noi) no admiten .ic; con uic arrancan en
+    0 V y sin uic toman su valor de continua, que en plena regeneración no es el dinámico.
+    Hasta ta la trayectoria es idéntica a la corrida completa del mismo deck (el «stop» solo agrega un punto en
+    ta). Lo que el zoom NO puede corregir es el error de fase que la corrida completa acumuló antes de ta: para
+    tiempos absolutos hace falta bajar «Maximum timestep» en la corrida completa."""
+    import numpy as np
+    from .medidas import eng, eng_rango
+    from .tb import deck, numero
     if conf.analisis.tipo != "tran":
         raise ValueError("el zoom de flanco es para análisis transitorio")
     if not (t1 > t0 > 0):
         raise ValueError("poné el cursor 1 antes del flanco y el cursor 2 después (con t > 0)")
+    tstop = numero(conf.analisis.tstop)
+    if t1 > tstop:
+        raise ValueError(f"el cursor 2 ({eng(t1, 's')}) está después del final de la simulación ({eng(tstop, 's')})")
+    margen = margen if margen is not None else 0.25 * (t1 - t0)
+    ta = max(t0 - margen, t0 / 2)
     _, puertos_sch = subckt_principal(conf.netlist, conf.subckt)
     redes = []
     if "Esquemático" in que:
@@ -433,96 +360,59 @@ def zoom_flanco(cfg_app, conf: Config, t0: float, t1: float, que: list[str], pun
     if "LVS" in que:
         redes.append(("LVS", preparar_lvs(cfg_app, conf, avisar)))
     carpeta = carpeta_corridas(cfg_app, conf.subckt) / "zoom"
-    fijados = {nodo(e.puerto) for e in conf.estimulos if e.tipo in ("VDD", "GND", "DC", "PULSE", "SIN", "PWL")}
-    import numpy as np
-    from .medidas import eng, eng_rango
+    corrida = copy.deepcopy(conf)
+    corrida.analisis = copy.deepcopy(conf.analisis)
 
-    # 1) Corrida gruesa: repite EXACTAMENTE el análisis original (ngspice elige los pasos según tstop; con otro
-    #    tstop un oscilador acumula otro error de fase) y se corta con «stop when time > ta», con ta = t0 − margen.
-    #    ngspice pone un quiebre en ta: se toma el estado del último punto ≤ ta.
-    # 2) Tramo intermedio, solo si ese punto quedó antes de ta: hasta ta exacto con paso moderado.
-    # 3) Corrida fina de ta a t1 con paso (t1 − t0)/puntos. El margen [ta, t0] también se muestra.
-    # El estado pasa de una etapa a otra con .ic SIN «uic»: ngspice calcula un punto de operación con esos
-    # nodos fijos y resuelve solo los nodos internos de los modelos (PSP: gate/source internos). Con «uic»
-    # esos nodos internos arrancaban en 0 V: todos los PMOS conducían y todos los NMOS se cortaban durante
-    # unos ps, y eso cambiaba el estado del circuito (CLK saltaba de 0 a 0.27 V en 40 fs).
-    margen = margen if margen is not None else 0.25 * (t1 - t0)
-    ta = max(t0 - margen, t0 / 2)
-    paso = (t1 - t0) / puntos
-    precision = ".option reltol=1e-4 vntol=1e-7 abstol=1e-13"   # más fino que el 1e-3 de la corrida completa
-
-    def etapa(nombre, red, base, desde, hasta, tmax, ic, sufijo, guardar):
-        c2 = copy.deepcopy(base)
-        c2.estimulos = [desplazar(e, desde, conf.analisis, hasta) for e in conf.estimulos]
-        c2.analisis = Analisis(tipo="tran", tstop=f"{hasta - desde:.12g}", tmax=f"{tmax:.6g}", guardar=guardar)
-        o = simular(cfg_app, c2, red, puertos_sch, carpeta, nombre, extra=precision + "\n" + ic, sufijo=sufijo)
-        if not o.ok:   # el punto de operación con .ic no convergió: último recurso, «uic»
-            avisar(f"Atención ({nombre}): el punto de operación con .ic no convergió; reintento con uic "
-                   "(los nodos internos de los transistores arrancan en 0 V y puede haber un salto al inicio).")
-            c2.analisis.uic = True
-            o = simular(cfg_app, c2, red, puertos_sch, carpeta, nombre, extra=precision + "\n" + ic,
-                        sufijo=sufijo + "_uic")
-        return o
+    def control(opt: str) -> tuple[str, str]:
+        antes = f"stop when time > {ta:.15g}"
+        despues = "\n".join([
+            "delete all",                                   # sin esto vuelve a frenar al punto siguiente
+            f"option {opt}",
+            f"stop when time > {t1:.15g}",
+            "resume",
+            # sin «cutout» (descarta el último punto, el que pasa t1): se escribe todo y se recorta en Python
+        ])
+        return antes, despues
 
     def una(nombre, red):
-        an = conf.analisis
         ref = (referencia or {}).get(nombre)
-        gruesa = copy.deepcopy(conf)
-        gruesa.analisis = copy.deepcopy(an)
-        gruesa.analisis.tstart = "0"
-        gruesa.analisis.guardar = "todo"
-        avisar(f"Zoom {nombre}: corrida gruesa hasta {eng(ta, 's', cifras=7)} (cursor 1 − margen)…")
-        og = simular(cfg_app, gruesa, red, puertos_sch, carpeta, nombre, sufijo="_hasta_t0",
-                     control=f"stop when time > {ta:.15g}")
-        if not og.ok:
-            og.nota = "corrida gruesa: " + og.nota
-            return og
-        tol = 0.05 * paso
-        k = int(np.searchsorted(og.x, ta + tol, side="right")) - 1     # último punto ≤ ta
-        if k < 0:
-            og.nota = "la corrida gruesa no llegó al cursor 1"
-            og.datos = {}
-            return og
-        ti = float(og.x[k])
-        if ref is not None and ref.ok:
-            comunes = [s for s in ref.datos if s in og.datos and s.startswith("v(") and s != ref.eje]
-            if comunes:
-                # en los puntos de la original (sin interpolarla: entre dos puntos gruesos la recta no es la señal)
-                m = (ref.x >= ti * 0.9) & (ref.x <= ti)
-                dev = max((float(np.max(np.abs(np.interp(ref.x[m], og.x, og.datos[s]) - ref.datos[s][m])))
-                           for s in comunes), default=0.0) if m.any() else 0.0
-                if dev > 0.05 * conf.condicion.vdd:
-                    avisar(f"Atención ({nombre}): la corrida hasta t0 se aparta {dev * 1e3:.0f} mV de la original "
-                           "cerca de t0; el zoom sigue a la corrida hasta t0. ¿Cambiaste la configuración después "
-                           "de simular? Volvé a simular la corrida completa.")
-        ic = condiciones_iniciales(og, fijados, k)
-        estado = {s: float(v[k]) for s, v in og.datos.items() if s.startswith("v(")}
-        inicio = ta if abs(ta - ti) <= tol else ti
-        if inicio < ta:                                       # 2) tramo intermedio hasta ta exacto
-            avisar(f"Zoom {nombre}: tramo de {eng(ta - ti, 's')} hasta el margen…")
-            om = etapa(nombre, red, conf, ti, ta, (ta - ti) / puntos, ic, "_tramo", "todo")
-            if not om.ok:
-                om.nota = "tramo hasta el cursor 1: " + om.nota
-                return om
-            ic = condiciones_iniciales(om, fijados)
-            estado = {s: float(v[-1]) for s, v in om.datos.items() if s.startswith("v(")}
-            inicio = ti + float(om.x[-1])
-            if abs(inicio - ta) < tol:                        # ngspice cierra en tstop ± algunos fs
-                inicio = ta
-        avisar(f"Zoom {nombre}: corrida fina {eng_rango(inicio, t1, 's')} con paso máximo de {eng(paso, 's')} "
-               f"y reltol 1e-4…")
-        of = etapa(nombre, red, conf, inicio, t1, paso, ic, "_zoom", an.guardar)
-        if of.ok:
-            # control: el primer punto tiene que continuar el estado de la etapa anterior
-            saltos = {s: abs(float(of.datos[s][0]) - estado[s]) for s in of.datos
-                      if s in estado and s != "v(vdd)" and len(of.datos[s])}
-            peor = max(saltos.items(), key=lambda kv: kv[1], default=(None, 0.0))
-            if peor[1] > 0.05 * conf.condicion.vdd:
-                avisar(f"Atención ({nombre}): al arrancar el zoom {nombre_bonito(peor[0])} salta "
-                       f"{peor[1] * 1e3:.0f} mV respecto de la corrida hasta t0: el estado no se conservó del todo.")
-            of.datos[of.eje] = of.datos[of.eje] + inicio
-        of.etiqueta = f"{nombre} (zoom)"
-        return of
+        if ref is not None and ref.ok and getattr(ref, "firma", ""):
+            actual = firma_deck(deck(cfg_app, corrida, red, puertos_sch, carpeta, "x.raw"))
+            if actual != ref.firma:
+                avisar(f"Atención ({nombre}): la corrida mostrada no es de la configuración actual (cambió el netlist, "
+                       "la condición, los estímulos o el análisis). El zoom usa la configuración actual: volvé a "
+                       "simular la corrida completa para compararlos.")
+        avisar(f"Zoom {nombre}: misma corrida hasta {eng(ta, 's', cifras=7)}, después {opciones} hasta "
+               f"{eng(t1, 's', cifras=7)} (sin .ic: el estado no se transfiere)…")
+        antes, despues = control(opciones)
+        o = simular(cfg_app, corrida, red, puertos_sch, carpeta, nombre, sufijo="_zoom", control=antes,
+                    tras_run=despues)
+        if not o.ok and opciones != OPCIONES_ZOOM_RESPALDO:
+            avisar(f"Atención ({nombre}): con {opciones} ngspice no terminó ({o.nota}); reintento con "
+                   f"{OPCIONES_ZOOM_RESPALDO}.")
+            antes, despues = control(OPCIONES_ZOOM_RESPALDO)
+            o = simular(cfg_app, corrida, red, puertos_sch, carpeta, nombre, sufijo="_zoom_b", control=antes,
+                        tras_run=despues)
+        if o.ok:   # la corrida completa hasta t1 está en el .raw: queda [ta, t1+]
+            k = max(int(np.searchsorted(o.x, ta - 1e-15)), 0)
+            o.datos = {s: v[k:] for s, v in o.datos.items()}
+            x = o.x
+            if not len(x) or x[-1] < t1 * (1 - 1e-9) or x[0] > t0:
+                o.nota = f"el zoom no cubrió el tramo pedido ({eng_rango(float(x[0]), float(x[-1]), 's')})"
+                o.datos = {}
+            elif ref is not None and ref.ok and ref.eje == "time":
+                # incertidumbre de la corrida completa en la ventana: su paso más largo ahí
+                m = (ref.x >= ta) & (ref.x <= t1)
+                k0 = max(int(np.searchsorted(ref.x, ta)) - 1, 0)
+                k1 = min(int(np.searchsorted(ref.x, t1)) + 1, len(ref.x))
+                paso = float(np.max(np.diff(ref.x[k0:k1]))) if k1 - k0 > 1 else float("nan")
+                if paso == paso and paso > (t1 - t0) / 20:
+                    avisar(f"Zoom {nombre}: la corrida completa da pasos de hasta {eng(paso, 's')} en esta ventana "
+                           f"({int(m.sum())} puntos): ahí solo dice que el flanco está entre dos puntos separados "
+                           f"{eng(paso, 's')}. El zoom lo ubica dentro de ese intervalo. Para tiempos absolutos "
+                           "(período, retardo) bajá «Maximum timestep» de la corrida completa.")
+        o.etiqueta = f"{nombre} (zoom)"
+        return o
 
     with ThreadPoolExecutor(max_workers=len(redes) or 1) as pool:
         return [f.result() for f in [pool.submit(una, n, r) for n, r in redes]]

@@ -91,7 +91,7 @@ def test_zoom_de_flanco_desde_la_ventana(qtbot, pdk_vacio, rc, monkeypatch, tmp_
     qtbot.waitUntil(lambda: any(o.etiqueta == "Esquemático (zoom)" for o in v.grafico.ondas), timeout=20000)
     assert v.grafico.ax.get_xlim()[0] < 20.5e-9 < v.grafico.ax.get_xlim()[1] < 23e-9
     assert v.grafico.cmb_traza.currentData()[1] == "Esquemático (zoom)"
-    assert "(paso)" not in v.grafico.lbl_medidas.text(), "con el zoom el flanco queda resuelto"
+    assert "40.0000ps" in v.grafico.lbl_medidas.text(), "subida 10–90 % de la rampa de 50 ps"
 
 
 def test_eje_relativo_en_ventana_diminuta():

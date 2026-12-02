@@ -22,6 +22,7 @@ class Ondas:
     log: Path | None = None
     nota: str = ""
     desde_cache: bool = False
+    firma: str = ""               # huella del deck sin .control: misma firma = misma trayectoria
 
     @property
     def ok(self) -> bool:
@@ -80,13 +81,13 @@ def leer_raw(ruta: Path) -> tuple[str, dict]:
 
 
 def simular(cfg_app, conf: Config, netlist: Path, puertos_sch: list[str], carpeta: Path,
-            etiqueta: str, extra: str = "", sufijo: str = "", control: str = "") -> Ondas:
+            etiqueta: str, extra: str = "", sufijo: str = "", control: str = "", tras_run: str = "") -> Ondas:
     carpeta = Path(carpeta)
     carpeta.mkdir(parents=True, exist_ok=True)
     corto = {"Esquemático": "sch", "PEX": "pex", "LVS": "lvs"}.get(etiqueta, etiqueta)
     base = f"{conf.subckt}_{corto}{sufijo}"   # nombres de archivo sin acentos (ngspice en Windows)
     raw = f"{base}.raw"
-    texto = deck(cfg_app, conf, Path(netlist), puertos_sch, carpeta, raw, extra, control)
+    texto = deck(cfg_app, conf, Path(netlist), puertos_sch, carpeta, raw, extra, control, tras_run)
     # La huella incluye el netlist y la fecha/tamaño de los OSDI y librerías de esquina: si se recompilan los
     # modelos o cambia el PDK, se vuelve a simular (idea tomada de WatchdogLab).
     modelos = [cfg_app.osdi_dir / n for n in cfg_app.osdi] + sorted(Path(cfg_app.modelos).glob("corner*.lib"))
@@ -94,7 +95,7 @@ def simular(cfg_app, conf: Config, netlist: Path, puertos_sch: list[str], carpet
     huella = hashlib.sha256((texto + sellos + Path(netlist).read_text(encoding="utf-8", errors="replace"))
                             .encode()).hexdigest()
     cir, log, marca = carpeta / f"{base}.cir", carpeta / f"{base}.log", carpeta / f"{base}.huella"
-    res = Ondas(etiqueta=etiqueta, log=log)
+    res = Ondas(etiqueta=etiqueta, log=log, firma=hashlib.sha256(texto.split(".control")[0].encode()).hexdigest())
     errores: list[str] = []
     if (carpeta / raw).is_file() and marca.is_file() and marca.read_text() == huella:
         res.desde_cache = True

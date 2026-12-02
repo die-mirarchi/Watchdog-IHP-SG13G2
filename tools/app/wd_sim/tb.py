@@ -337,7 +337,7 @@ def fuente_barrido(conf: "Config") -> str:
 
 
 def deck(cfg_app, conf: Config, netlist: Path, puertos_sch: list[str], carpeta: Path, raw: str,
-         extra: str = "", control: str = "") -> str:
+         extra: str = "", control: str = "", tras_run: str = "") -> str:
     """Deck completo para ngspice. Escribe todas las señales en `raw` (formato ASCII).
     extra: líneas que se agregan antes del análisis (p. ej. las .ic del zoom de flanco)."""
     c, an = conf.condicion, conf.analisis
@@ -376,6 +376,7 @@ def deck(cfg_app, conf: Config, netlist: Path, puertos_sch: list[str], carpeta: 
 {pre}
 {control}
 run
+{tras_run}
 set filetype=ascii
 write {raw}
 .endc
