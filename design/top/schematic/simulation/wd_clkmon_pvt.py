@@ -5,9 +5,12 @@
 #   0-1,5 ms corre; 1,5-6 ms detenido en 0; 6-7,5 ms corre; 7,5-12 ms detenido en 1; 12-13 ms corre.
 # PASS: CLK_LOST = 0 con reloj, = 1 detenido, vuelve a 0 con el primer flanco; deteccion (desde el ultimo flanco) 185-2500 us.
 # Reintentos: tmax 0,5/0,3/0,7 us y, si los tres abortan (timestep too small en G con la pila de PMOS), reltol 1e-4.
-# Tamanos finales (16/11/2026): MP0 0,5/2; MP1/MP2 = 4 x 0,15/10 en serie (equivale a 0,15/40); MN0 30 x 0,15/10 en serie (L <= 10 um).
-# Resultado: 34/34 PASS, deteccion 230-2023 us, V_A/V_B con reloj 21-217 mV, 47-189 nA.
-# 34 casos: 5 MOS x -40/27/85 C x 1,08/1,32 V con MIM tipica + 4 esquinas de MIM. ~3 min con 4 procesos.
+# Diseno del 03/12/2026: RB = rhigh 0,5/14,5 b=47 (~2,15 Mohm) bajo CA/CB; MP0 3,0/2; MP1/MP2 = 10 x 0,15/10 en serie;
+#   CA/CB MIM 16x16; MN1/MN2 sg13_hv_nmos 0,3/0,45. Por eso el netlist carga tambien cornerMOShv y cornerRES.
+# Resultado esperado (VACASK, 03/12): 93/94 PASS (1 caso sin convergencia en VACASK), deteccion 216-1945 us,
+#   V_A/V_B con reloj 22-236 mV, 202-729 nA. v1.0 (16/11, pila MN0): 34/34, 230-2023 us.
+# 94 casos: 5 MOS x -40/27/85 C x 1,08/1,32 V x R typ/bcs/wcs con MIM tipica + 4 esquinas de MIM con la R peor.
+#   ~10 min con 4 procesos.
 import os,re
 import subprocess,itertools,json,sys
 from concurrent.futures import ThreadPoolExecutor
@@ -35,7 +38,7 @@ def clk_pwl(v):
         out.append((e,lvl)); lvl^=1; out.append((e+tr,lvl))
     return out, edges
 def run(a):
-    c,t,v,k=a
+    c,t,v,k,r=a
     pts,edges=clk_pwl(v)
     # nivel al final de cada ventana
     def lvl_at(x):
@@ -51,6 +54,8 @@ def run(a):
         net=f'''* wd_clkmon PVT
 .lib {P}/libs.tech/ngspice/models/cornerMOSlv.lib {c}
 .lib {P}/libs.tech/ngspice/models/cornerCAP.lib {k}
+.lib {P}/libs.tech/ngspice/models/cornerMOShv.lib {c}
+.lib {P}/libs.tech/ngspice/models/cornerRES.lib {r}
 .include {P}/libs.ref/sg13g2_stdcell/spice/sg13g2_stdcell.spice
 {sub}
 .temp {t}
@@ -81,18 +86,18 @@ quit
 .endc
 .end
 '''
-        fn=f'clkmon_pvt/cm_{c}_{t}_{v}_{k}_{tm}_{rt}.sp'; open(fn,'w').write(net)
+        fn=f'clkmon_pvt/cm_{c}_{t}_{v}_{k}_{r}_{tm}_{rt}.sp'; open(fn,'w').write(net)
         o=subprocess.run(['ngspice','-b',fn],capture_output=True,text=True).stdout
         L=[l for l in o.splitlines() if l.startswith('RES')]
         if L and len(L[0].split())==15:
             x=list(map(float,L[0].split()[1:]))
             fa=max(x[0:3]); vmax=max(x[3:7]); det0=(x[7]-last1)*1e6; det1=(x[8]-last2)*1e6
             ok = fa<v/2 and x[9]<v/2 and x[10]<v/2 and x[11]>v/2 and x[12]>v/2 and 185<det0<2500 and 185<det1<2500
-            return dict(c=c,t=t,v=v,k=k,tm=tm,rt=rt,vmax=round(vmax*1e3),det0=round(det0),det1=round(det1),I=round(-x[13]*1e9),fa=round(fa,3),ok=ok,stop=(l1,l2))
-    return dict(c=c,t=t,v=v,k=k,ok=None)
+            return dict(c=c,t=t,v=v,k=k,r=r,tm=tm,rt=rt,vmax=round(vmax*1e3),det0=round(det0),det1=round(det1),I=round(-x[13]*1e9),fa=round(fa,3),ok=ok,stop=(l1,l2))
+    return dict(c=c,t=t,v=v,k=k,r=r,ok=None)
 cs=['mos_tt','mos_ss','mos_ff','mos_sf','mos_fs']
-jobs=[(c,t,v,'cap_typ') for c in cs for t in [-40,27,85] for v in [1.08,1.32]]
-jobs+=[('mos_ss',-40,1.08,'cap_wcs'),('mos_ss',85,1.08,'cap_wcs'),('mos_ff',-40,1.32,'cap_bcs'),('mos_ff',85,1.32,'cap_bcs')]
+jobs=[(c,t,v,'cap_typ',r) for r in ['res_typ','res_bcs','res_wcs'] for c in cs for t in [-40,27,85] for v in [1.08,1.32]]
+jobs+=[('mos_ss',-40,1.08,'cap_wcs','res_wcs'),('mos_ss',85,1.08,'cap_wcs','res_wcs'),('mos_ff',-40,1.32,'cap_bcs','res_bcs'),('mos_ff',85,1.32,'cap_bcs','res_bcs')]
 
 with ThreadPoolExecutor(int(os.environ.get('NPROC','4'))) as ex: R=list(ex.map(run,jobs))
 json.dump(R,open('wd_clkmon_pvt.json','w'),indent=1)

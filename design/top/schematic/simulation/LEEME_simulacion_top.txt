@@ -48,7 +48,7 @@ Bancos nuevos o actualizados (todos con: sh run_logic.sh wd_watchdog.spice <tb>)
      wd_watchdog_clkmon_tb.v  oscilador que no arranca; CLK detenido en 0 y en 1; recuperacion
      upset_tb.v [+B]          error forzado en los latches CFG (usa dllrq_beh.v): A = 00 -> 11 con firmware
                               colgado; B = 10 -> 01 con firmware sano. El netlist anterior falla los dos.
-     wd_clkmon_beh.v          modelo conductual de wd_clkmon (CLK_LOST tras 0,86 ms sin flancos)
+     wd_clkmon_beh.v          modelo conductual de wd_clkmon (CLK_LOST tras TDET sin flancos; TDET = 0,60 ms desde el 03/12)
   A nivel transistor:  python3 wd_clkmon_pvt.py   -> wd_clkmon_pvt.json, VEREDICTO (34 casos, ~3 min)
 
 Cambio del 16/11/2026: la perdida de reloj solo reinicia el watchdog
@@ -72,3 +72,17 @@ wd_clkmon, tamanos finales (16/11/2026)
 - python3 wd_clkmon_pvt.py -> 34/34 PASS: deteccion 230-2023 us, V_A/V_B con reloj 21-217 mV, 47-189 nA (con MN0 15 x 0,15/20 daba 227-1958 us).
   ss/85/1,32 aborta con reltol 1e-3 (timestep too small en G, con los 3 tmax) y pasa con reltol 1e-4: el script reintenta solo.
 - Reexportar design/blocks/clkmon/schematic/simulation/wd_clkmon.spice (el de be999bb quedo viejo).
+
+Cambio del 03/12/2026: wd_clkmon redisenado (area minima con deteccion >= 200 us en el peor caso)
+--------------------------------------------------------------------------------------------------
+- wd_clkmon.sch: MN0 -> RB = rhigh 0,5/14,5 b=47 (~2,15 Mohm) plegada bajo CA/CB; CA/CB MIM 28x28 -> 16x16;
+  MP0 0,5/2 -> 3,0/2; MP1/MP2 4 -> 10 x 0,15/10 en serie; MN1/MN2 lv 0,5/0,13 -> sg13_hv_nmos 0,3/0,45 (fuga ~6 pA,
+  margen copia/fuga ~150x; la v1.0 tenia 2,4x). Justificacion: Documento unico, seccion 10.1.
+- Netlists: wd_watchdog.spice y blocks/clkmon/.../wd_clkmon.spice con el subckt wd_clkmon exportado por xschem
+  del .sch actual (el resto del top no cambia). Reexportar desde xschem igual da el mismo resultado.
+- wd_clkmon_pvt.py: carga cornerMOShv y cornerRES; 94 casos (R typ/bcs/wcs). Esperado: 216-1945 us, 22-236 mV, 202-729 nA
+  (VACASK 0.3.4, 93/94: sf/-40/1,32 V/R typ no convergio). Falta confirmarlo con ngspice.
+- wd_clkmon_beh.v: TDET 0,86 -> 0,60 ms (tt/27 C/1,2 V). wd_watchdog_clkmon_tb.v: deteccion aceptada 0,185-2,5 ms (antes
+  0,3-2 ms; con TDET = 1,945 ms POR_B baja a 2,09 ms).
+  Verificado (Icarus 12, netlist exportado del .sch actual) con TDET = 0,216 / 0,60 / 1,945 ms:
+  clkmon_tb PASS (POR_B baja a 0,23 / 0,65 / 2,09 ms), logic_tb 38/38 + 5 654 058 ciclos sin diferencias; upset_tb A y B PASS.

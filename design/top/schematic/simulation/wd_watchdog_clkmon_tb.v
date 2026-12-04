@@ -29,7 +29,7 @@ module tb;
     run = 0; t0 = $realtime; nr = 0;
     @(negedge dut.POR_B); tr = $realtime - t0;
     $display("      %0s: POR_B baja %0.3f ms despues del ultimo flanco", m, tr*1e-6);
-    chk(tr > 0.3e6 && tr < 2.0e6, "deteccion en 0,3-2 ms y reinicio asincrono del watchdog (POR_B = 0)");
+    chk(tr > 0.185e6 && tr < 2.5e6, "deteccion en 0,185-2,5 ms y reinicio asincrono del watchdog (POR_B = 0)");
     #(20e6); chk(nr == 0 && RESET_OUT === 1'b0, "20 ms sin reloj: RESET_OUT = 0 (no se resetea al uC)");
     run = 1; recover(m);
   end endtask

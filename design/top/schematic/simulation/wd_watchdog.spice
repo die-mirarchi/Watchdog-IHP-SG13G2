@@ -99,50 +99,34 @@ x3 HI VDD VSS sg13g2_tiehi
 ** sym_path: /workspace/design/blocks/clkmon/schematic/wd_clkmon.sym
 ** sch_path: /workspace/design/blocks/clkmon/schematic/wd_clkmon.sch
 .subckt wd_clkmon CLK CLK_LOST VDD VSS
-*.PININFO CLK:I CLK_LOST:O
-XMP0 G G VDD VDD sg13_lv_pmos w=0.5u l=2u ng=1 m=1 mm_ok=1
-XMN0[29] G VDD NS[28] VSS sg13_lv_nmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMN0[28] NS[28] VDD NS[27] VSS sg13_lv_nmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMN0[27] NS[27] VDD NS[26] VSS sg13_lv_nmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMN0[26] NS[26] VDD NS[25] VSS sg13_lv_nmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMN0[25] NS[25] VDD NS[24] VSS sg13_lv_nmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMN0[24] NS[24] VDD NS[23] VSS sg13_lv_nmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMN0[23] NS[23] VDD NS[22] VSS sg13_lv_nmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMN0[22] NS[22] VDD NS[21] VSS sg13_lv_nmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMN0[21] NS[21] VDD NS[20] VSS sg13_lv_nmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMN0[20] NS[20] VDD NS[19] VSS sg13_lv_nmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMN0[19] NS[19] VDD NS[18] VSS sg13_lv_nmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMN0[18] NS[18] VDD NS[17] VSS sg13_lv_nmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMN0[17] NS[17] VDD NS[16] VSS sg13_lv_nmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMN0[16] NS[16] VDD NS[15] VSS sg13_lv_nmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMN0[15] NS[15] VDD NS[14] VSS sg13_lv_nmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMN0[14] NS[14] VDD NS[13] VSS sg13_lv_nmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMN0[13] NS[13] VDD NS[12] VSS sg13_lv_nmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMN0[12] NS[12] VDD NS[11] VSS sg13_lv_nmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMN0[11] NS[11] VDD NS[10] VSS sg13_lv_nmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMN0[10] NS[10] VDD NS[9] VSS sg13_lv_nmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMN0[9] NS[9] VDD NS[8] VSS sg13_lv_nmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMN0[8] NS[8] VDD NS[7] VSS sg13_lv_nmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMN0[7] NS[7] VDD NS[6] VSS sg13_lv_nmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMN0[6] NS[6] VDD NS[5] VSS sg13_lv_nmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMN0[5] NS[5] VDD NS[4] VSS sg13_lv_nmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMN0[4] NS[4] VDD NS[3] VSS sg13_lv_nmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMN0[3] NS[3] VDD NS[2] VSS sg13_lv_nmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMN0[2] NS[2] VDD NS[1] VSS sg13_lv_nmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMN0[1] NS[1] VDD NS[0] VSS sg13_lv_nmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMN0[0] NS[0] VDD VSS VSS sg13_lv_nmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMP1[3] P1[2] G VDD VDD sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
+*.ipin CLK
+*.opin CLK_LOST
+XMP0 G G VDD VDD sg13_lv_pmos w=3.0u l=2u ng=1 m=1 mm_ok=1
+XRB G VSS VSS rhigh w=0.5e-6 l=14.5e-6 m=1 b=47 mm_ok=1
+XMP1[9] P1[8] G VDD VDD sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
+XMP1[8] P1[7] G P1[8] VDD sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
+XMP1[7] P1[6] G P1[7] VDD sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
+XMP1[6] P1[5] G P1[6] VDD sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
+XMP1[5] P1[4] G P1[5] VDD sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
+XMP1[4] P1[3] G P1[4] VDD sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
+XMP1[3] P1[2] G P1[3] VDD sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
 XMP1[2] P1[1] G P1[2] VDD sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
 XMP1[1] P1[0] G P1[1] VDD sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
 XMP1[0] A G P1[0] VDD sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XCA A VSS cap_cmim w=28e-6 l=28e-6 m=1 mm_ok=1
-XMN1 A CLKP VSS VSS sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1 mm_ok=1
-XMP2[3] P2[2] G VDD VDD sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
+XCA A VSS cap_cmim w=16e-6 l=16e-6 m=1 mm_ok=1
+XMN1 A CLKP VSS VSS sg13_hv_nmos w=0.3u l=0.45u ng=1 m=1 mm_ok=1
+XMP2[9] P2[8] G VDD VDD sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
+XMP2[8] P2[7] G P2[8] VDD sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
+XMP2[7] P2[6] G P2[7] VDD sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
+XMP2[6] P2[5] G P2[6] VDD sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
+XMP2[5] P2[4] G P2[5] VDD sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
+XMP2[4] P2[3] G P2[4] VDD sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
+XMP2[3] P2[2] G P2[3] VDD sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
 XMP2[2] P2[1] G P2[2] VDD sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
 XMP2[1] P2[0] G P2[1] VDD sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
 XMP2[0] B G P2[0] VDD sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XCB B VSS cap_cmim w=28e-6 l=28e-6 m=1 mm_ok=1
-XMN2 B CLKN VSS VSS sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1 mm_ok=1
+XCB B VSS cap_cmim w=16e-6 l=16e-6 m=1 mm_ok=1
+XMN2 B CLKN VSS VSS sg13_hv_nmos w=0.3u l=0.45u ng=1 m=1 mm_ok=1
 xi1 CLKN CLK VDD VSS sg13g2_inv_1
 xi2 CLKP CLKN VDD VSS sg13g2_inv_1
 xsa A SA VDD VSS schmitt

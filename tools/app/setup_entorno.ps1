@@ -15,12 +15,12 @@
 # Parametros opcionales:
 #   -Forzar        recompila los OSDI aunque ya existan
 #   -SinKLayout    no busca ni descarga KLayout (solo simulacion)
-#   -KLayoutUrl    otra URL del .zip de KLayout para Windows (por defecto, 0.30.14 de klayout.org)
+#   -KLayoutUrl    otra URL del .zip de KLayout para Windows (por defecto, 0.30.13 de klayout.org: la 0.30.14 no tiene build para Windows)
 
 param(
   [switch]$Forzar,
   [switch]$SinKLayout,
-  [string]$KLayoutUrl = 'https://www.klayout.org/downloads/Windows/klayout-0.30.14-win64.zip'
+  [string]$KLayoutUrl = 'https://www.klayout.org/downloads/Windows/klayout-0.30.13-win64.zip'
 )
 
 $ErrorActionPreference = 'Continue'

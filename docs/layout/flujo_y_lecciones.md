@@ -5,6 +5,7 @@ Prácticas de apareamiento, resistores, MIM y taps: [buenas_practicas_analogico.
 
 ## 1. Flujo por bloque
 
+0. Kit de dispositivos, floorplan y ubicación con anillos (§9), propuesta de ruteo (§10).
 1. Generador `verification/layout/<bloque>_build.py` → `design/blocks/<bloque>/layout/<bloque>.gds` (regla propia: L ≤ 10 µm).
 2. **Extraer la conectividad y compararla con el `.sch` antes de confiar en el DRC**: el primer schmitt tenía N_MID en
    corto con VSS y pasaba DRC.
@@ -99,3 +100,60 @@ Los umbrales DC no cambian; retardos y energía suben en proporción a la C par�
 | bias | [bias_layout.md](bias_layout.md) | `verification/pex/bias/` |
 | comp_sup / comp_inf | [comp_sup_layout.md](comp_sup_layout.md), [comp_inf_layout.md](comp_inf_layout.md) | `verification/pex/comparator/` |
 | wd_oscillater | [wd_oscillater_layout.md](wd_oscillater_layout.md) | `verification/pex/oscillator/` |
+
+## 9. Del esquemático a la ubicación (método usado en wd_clkmon, 03/12)
+
+1. **Kit de dispositivos** (`verification/layout/<bloque>_devices.py`): todas las instancias del `.sch` como PCells de
+   SG13_dev, celdas `sg13g2_stdcell` y librerías `WD_*`, sin ruteo, con el nombre del esquemático en la **propiedad 1**
+   de cada instancia. Releerlo con las PCells cargadas y comparar W/L/b y, en resistores partidos, la suma de `l`.
+2. **Estimar antes de dibujar**: área de cada grupo (MIM y resistores mandan), anillos (0,3 µm + 0,6 µm de separación
+   por lado), canales y fila lógica. La primera estimación de wd_clkmon (720 µm²) contaba solo dispositivos; el bloque
+   real con anillos y canales pedía 1100–1600 µm².
+3. **Proponer el floorplan** con bloques a escala (PNG) y **ordenar a mano** en KLayout. El arreglo a mano de Diego le
+   ganó un 30 % de área a la propuesta automática en filas: apilar lo que tiene el mismo ancho, usar el área bajo los MIM,
+   filas lógicas verticales espalda con espalda y dispositivos chicos en los huecos.
+4. **Pasar el arreglo a un script** (`<bloque>_place.py`) que agregue lo que falta: NWell común y anillo ntap por grupo
+   de PMOS, pSD continuo en dispositivos a paso corto, taps de pozos sueltos, anillo ptap exterior. Correr
+   `verification/layout/check_placement.py` hasta TOTAL 0 (NW.b1 entre pozos de VDD sin rutear es informativo).
+5. **Proponer el ruteo** sobre la ubicación (figura + tabla red por red, §10) y recién ahí rutear.
+
+Lecciones concretas:
+
+| Situación | Qué pasó | Regla |
+|---|---|---|
+| Unidades PMOS 0,15/10 a paso 0,92 µm | pSD de unidades vecinas a 0,17 µm (pSD.b 0,31) | Un pSD continuo sobre la columna |
+| Pilas en serie de unidades iguales con compuerta común | El orden en la cadena es libre (LVS: nodos internos sin nombre) | Elegir qué unidad va a VDD y cuál a la salida según dónde conviene que salga la señal |
+| Resistor plegado bajo los MIM | Los terminales quedan en dos esquinas | Rotarlo para que los terminales miren hacia donde se usan; asignar cuál es cada red por cercanía |
+| PMOS chico fuera del NWell común | Su pozo queda sin tap (LU) | NWell propio con barra ntap, a ≥ 0,62 µm de otros pozos de VDD |
+| Placas superiores de MIM | La pila hacia TM1 no entra junto al MIM (M5 ancho: Mn.f 0,6 µm) | Pila sobre otro grupo (lejos del M5) y TM1 de 1,64 µm bajando sobre la placa |
+| Pozos de VDD separados antes de rutear | La DRC los ve como redes distintas (NW.b1 1,8 µm) | Diseñar para NW.b 0,62 µm y unirlos a VDD temprano en el ruteo |
+| Fila lógica junto a un grupo analógico | Rieles de las celdas traen sus taps | No hace falta anillo propio; separar el NWell analógico ≥ 0,62 µm (mismo VDD) |
+
+## 10. Propuesta de ruteo: método
+
+1. **Orden**: alimentación primero (anillos, rieles, placas M5, taps, uniones de pozos), después redes de polarización
+   (G), después las señales sensibles (nodos de alta impedancia, A/B) y al final la lógica y los pines.
+2. **Metales ortogonales**: cada capa tiene una dirección y las capas vecinas alternan (M1 H, M2 V, M3 H, M4 V,
+   M5 H, TM1 V, TM2 H). Para doblar, se cambia de capa con una vía; no se dobla dentro de la misma capa. Así cada
+   capa deja libres sus pistas para las demás, los cruces son siempre perpendiculares (menos acople que dos líneas
+   paralelas superpuestas) y el ruteo se puede seguir y revisar. Excepciones: anillos, rieles de celdas y tramos
+   locales cortos (≲ 1–2 µm, entre dispositivos vecinos). Señales 0,20 µm, alimentación 0,5–1 µm. En wd_clkmon el
+   primer pin VDD subía en M3 vertical: se pasó a M2.
+3. **Ramas simétricas con el mismo largo, capa y cantidad de vías** (A y B en paralelo en M3).
+4. **Compuertas de pilas largas**: espina de poly sobre el campo uniendo las compuertas (todas a la misma red) y un
+   solo contacto, en vez de un contacto por unidad.
+5. **Revisar antena antes de rutear**: si una placa grande (TM1/M5) llega a una compuerta sin difusión conectada por
+   capas inferiores, hace falta diodo (`sg13g2_antennanp`), como en VC del oscilador.
+6. Documentar la propuesta en `docs/layout/<bloque>_layout.md` con la figura y la tabla de redes.
+
+## 11. Entorno de Claude (03/12)
+
+- La DRC oficial pide KLayout ≥ 0.30.5, pero en el contenedor de Claude (0.28) corre la tabla `main` con dos
+  parches en una copia del deck: saltear `check_klayout_version` en `run_drc.py` y quitar `, absolute` de los
+  `with_angle` (solo afecta chequeos de ángulos de 45°). Correr `ihp-sg13g2.drc` directo con `klayout -b -r … -rd
+  tables=main -rd run_mode=flat`. El deck de antena no corre en 0.28 (estimar a mano); el LVS corre con el mismo
+  parche y sirve para extraer la conectividad, pero **no lee el netlist del esquemático** (la referencia queda vacía
+  aun con schmitt): comparar el `*_extracted.cir` con `verification/layout/lvs_compare.py` (klayout 0.30 de pip, con
+  tolerancias en W/L y área de MIM). La DRC y el LVS finales se repiten en el contenedor IIC-OSIC.
+- PCells: `klayout -b -r` con el PDK en el commit del `toolchain.lock` (5e6d592) y sus submódulos
+  `pycell4klayout-api` y `pypreprocessor`; necesita `python3-tk` y `LANG=C.UTF-8`.

@@ -1,6 +1,6 @@
 # Buenas prácticas de layout analógico (aplicadas al proyecto)
 
-Resumen de la investigación del 29/11/2026 y cómo se traduce a SG13G2. Fuentes al final.
+Resumen de la investigación del 29/11/2026 (ampliada el 03/12 con floorplanning, ruteo y nodos sensibles) y cómo se traduce a SG13G2. Fuentes al final.
 
 ## 1. Apareamiento de transistores
 
@@ -76,6 +76,38 @@ Resumen de la investigación del 29/11/2026 y cómo se traduce a SG13G2. Fuentes
 - Dibujado con `via_stack` (como los rieles del schmitt): anillo continuo de Activ/Metal1 sin muescas en las
   esquinas, ancho elegido (0,30 µm alcanza para bloques de µA) y el mismo estilo en todo el proyecto.
 
+## 9. Floorplanning
+
+| Práctica | Por qué | En el proyecto |
+|---|---|---|
+| Planear pines, alimentación, áreas y canales antes de ubicar celdas | Ubicar celdas sin plan de conexión termina en ruteo imposible o área perdida | Estimar con anillos y canales (flujo §9) y proponer un PNG a escala |
+| Agrupar por función y por pozo | Cada grupo comparte NWell, anillo y entorno | Espejo en un NWell común; lógica en fila estándar; MIM juntos |
+| Simetría alrededor de un eje para ramas apareadas | Iguala parásitos y gradientes | Ramas A/B de wd_clkmon: columnas pegadas, salidas juntas al centro |
+| Compacto y casi cuadrado | Menos gradiente entre dispositivos apareados; mejor encaje en el top | wd_clkmon 37,4 × 30,5 µm |
+| Lo sensible lejos de lo ruidoso (reloj, drivers, salidas) | Acople capacitivo y por sustrato | Nodos de alta impedancia junto a su carga, lejos de buffers grandes |
+| Aprovechar el área bajo los MIM | En SG13G2 el MIM está entre M5 y TM1: debajo hay espacio | Resistores no críticos (RT, RB) bajo los MIM, con la placa M5 a VSS de blindaje |
+
+## 10. Ruteo
+
+| Práctica | Por qué | En el proyecto |
+|---|---|---|
+| Alimentación primero, ancha y con vías múltiples | La caída IR desvía polarizaciones y apareamiento | VDD/VSS 0,5–1 µm con vías dobles; troncos cortos al anillo |
+| Electromigración ≈ 1 mA/µm de ancho de metal | Límite de confiabilidad | Bloques de µA: no limita; sí en drivers de salida |
+| Ramas apareadas con el mismo largo, capa y cantidad de vías | La resistencia y la C de interconexión también se aparean | A y B en M3 paralelas |
+| No pasar M1 sobre el área activa de dispositivos apareados | Tensión mecánica y acople | Sobre espejos, solo sus conexiones; las señales ajenas en M3 o más arriba |
+| Respetar la relación de antena | Carga en la compuerta durante el grabado | Diodo si una placa o tramo grande llega a una compuerta sin difusión |
+| Evitar relleno (fill) de metal sobre zonas apareadas | El fill cambia el espesor local y el apareamiento | Bloquear el fill sobre espejos y pares si la herramienta lo permite |
+
+## 11. Nodos de alta impedancia y acople
+
+- Un nodo de alta impedancia integra cualquier corriente acoplada: mantenerlo corto, lejos de relojes y, si hace
+  falta, **blindarlo con líneas a potencial fijo** (VSS/VDD) a los lados o en la capa de encima.
+- El blindaje no reemplaza a la buena ubicación: primero distancia y orden, después escudos.
+- En wd_clkmon, A y B solo importan con el reloj detenido (sin flancos), y cada semiciclo las descarga: no hace falta
+  blindaje. En un comparador o un bandgap sí.
+- Anillos de guarda: dar a cada anillo su propio contacto a la alimentación (compartir el contacto con circuitos
+  ruidosos inyecta ruido: «telephone effect»); en sustratos poco dopados reducen el acople, pero no lo eliminan.
+
 ## Fuentes
 
 - [Analog Layout Guide (TVIP, Northeastern/UC Berkeley)](https://neu-ucb-tvip.github.io/tvip-analog-workspace/Analog_Layout_Guide)
@@ -87,3 +119,5 @@ Resumen de la investigación del 29/11/2026 y cómo se traduce a SG13G2. Fuentes
 - [GF180MCU: Essential Guidelines for Analog Design](https://gf180mcu-pdk.readthedocs.io/en/latest/physical_verification/design_manual/drm_05_4.html)
 - [SkyWater PDK: parasitic extraction notes (resistores de precisión)](https://skywater-pdk.readthedocs.io/en/main/_sources/rules/rcx.rst.txt)
 - IHP SG13G2 Open Source Layout Rules (en el PDK: `libs.doc/doc/SG13G2_os_layout_rules.pdf`): MIM.a–h, Rhi.a–f, LU.a–d1.
+- [Siemens: net shielding de nodos sensibles (Calibre PERC)](https://blogs.sw.siemens.com/calibre/2025/05/20/overcoming-noise-challenges-in-analog-and-rf-circuit-design-with-calibre-perc-net-shielding/)
+- [A. Niknejad y B. Boser, EECS 240 Device Matching (UC Berkeley), basado en A. Hastings, *The Art of Analog Layout*](https://rfic.eecs.berkeley.edu/ee240sp06/pdf/topic17.pdf)
