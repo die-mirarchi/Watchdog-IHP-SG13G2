@@ -1,33 +1,32 @@
 ** sch_path: /workspace/design/blocks/clkmon/schematic/wd_clkmon.sch
 .subckt wd_clkmon CLK CLK_LOST VDD VSS
-*.ipin CLK
-*.opin CLK_LOST
-XMP0 G G VDD VDD sg13_lv_pmos w=3.0u l=2u ng=1 m=1 mm_ok=1
-XRB G VSS VSS rhigh w=0.5e-6 l=14.5e-6 m=1 b=47 mm_ok=1
-XMP1[9] P1[8] G VDD VDD sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMP1[8] P1[7] G P1[8] VDD sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMP1[7] P1[6] G P1[7] VDD sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMP1[6] P1[5] G P1[6] VDD sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMP1[5] P1[4] G P1[5] VDD sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMP1[4] P1[3] G P1[4] VDD sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMP1[3] P1[2] G P1[3] VDD sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMP1[2] P1[1] G P1[2] VDD sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMP1[1] P1[0] G P1[1] VDD sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMP1[0] A G P1[0] VDD sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XCA A VSS cap_cmim w=16e-6 l=16e-6 m=1 mm_ok=1
-XMN1 A CLKP VSS VSS sg13_hv_nmos w=0.3u l=0.45u ng=1 m=1 mm_ok=1
-XMP2[9] P2[8] G VDD VDD sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMP2[8] P2[7] G P2[8] VDD sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMP2[7] P2[6] G P2[7] VDD sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMP2[6] P2[5] G P2[6] VDD sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMP2[5] P2[4] G P2[5] VDD sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMP2[4] P2[3] G P2[4] VDD sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMP2[3] P2[2] G P2[3] VDD sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMP2[2] P2[1] G P2[2] VDD sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMP2[1] P2[0] G P2[1] VDD sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XMP2[0] B G P2[0] VDD sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
-XCB B VSS cap_cmim w=16e-6 l=16e-6 m=1 mm_ok=1
-XMN2 B CLKN VSS VSS sg13_hv_nmos w=0.3u l=0.45u ng=1 m=1 mm_ok=1
+*.PININFO CLK:I CLK_LOST:O
+MMP0 G G VDD VDD sg13_lv_pmos w=3.0u l=2u ng=1
+RRB G VSS 2.152MEG $SUB=VSS $[rhigh] w=0.5e-6 l=15.67e-6 ps=0.18e-6 b=47
+MMP1[9] P1[8] G VDD VDD sg13_lv_pmos w=0.15u l=10u ng=1
+MP1[8] P1[7] G P1[8] VDD sg13_lv_pmos w=0.15u l=10u ng=1
+MP1[7] P1[6] G P1[7] VDD sg13_lv_pmos w=0.15u l=10u ng=1
+MP1[6] P1[5] G P1[6] VDD sg13_lv_pmos w=0.15u l=10u ng=1
+MP1[5] P1[4] G P1[5] VDD sg13_lv_pmos w=0.15u l=10u ng=1
+MP1[4] P1[3] G P1[4] VDD sg13_lv_pmos w=0.15u l=10u ng=1
+MP1[3] P1[2] G P1[3] VDD sg13_lv_pmos w=0.15u l=10u ng=1
+MP1[2] P1[1] G P1[2] VDD sg13_lv_pmos w=0.15u l=10u ng=1
+MP1[1] P1[0] G P1[1] VDD sg13_lv_pmos w=0.15u l=10u ng=1
+MP1[0] A G P1[0] VDD sg13_lv_pmos w=0.15u l=10u ng=1
+CCA A VSS cap_cmim w=16e-6 l=16e-6
+MMN1 A CLKP VSS VSS sg13_hv_nmos w=0.3u l=0.45u ng=1
+MMP2[9] P2[8] G VDD VDD sg13_lv_pmos w=0.15u l=10u ng=1
+MP2[8] P2[7] G P2[8] VDD sg13_lv_pmos w=0.15u l=10u ng=1
+MP2[7] P2[6] G P2[7] VDD sg13_lv_pmos w=0.15u l=10u ng=1
+MP2[6] P2[5] G P2[6] VDD sg13_lv_pmos w=0.15u l=10u ng=1
+MP2[5] P2[4] G P2[5] VDD sg13_lv_pmos w=0.15u l=10u ng=1
+MP2[4] P2[3] G P2[4] VDD sg13_lv_pmos w=0.15u l=10u ng=1
+MP2[3] P2[2] G P2[3] VDD sg13_lv_pmos w=0.15u l=10u ng=1
+MP2[2] P2[1] G P2[2] VDD sg13_lv_pmos w=0.15u l=10u ng=1
+MP2[1] P2[0] G P2[1] VDD sg13_lv_pmos w=0.15u l=10u ng=1
+MP2[0] B G P2[0] VDD sg13_lv_pmos w=0.15u l=10u ng=1
+CCB B VSS cap_cmim w=16e-6 l=16e-6
+MMN2 B CLKN VSS VSS sg13_hv_nmos w=0.3u l=0.45u ng=1
 xi1 CLKN CLK VDD VSS sg13g2_inv_1
 xi2 CLKP CLKN VDD VSS sg13g2_inv_1
 xsa A SA VDD VSS schmitt
@@ -41,8 +40,8 @@ xn CLK_LOST SA SB VDD VSS sg13g2_nand2_1
 .subckt sg13g2_inv_1 Y A VDD VSS
 
 *.PININFO Y:O A:I
-XM1 Y A VSS VSS sg13_lv_nmos w=740.00n l=130.00n ng=1 m=1 mm_ok=1
-XM2 Y A VDD VDD sg13_lv_pmos w=1.12u l=130.00n ng=1 m=1 mm_ok=1
+MM1 Y A VSS VSS sg13_lv_nmos w=740.00n l=130.00n ng=1
+MM2 Y A VDD VDD sg13_lv_pmos w=1.12u l=130.00n ng=1
 .ends
 
 
@@ -51,12 +50,12 @@ XM2 Y A VDD VDD sg13_lv_pmos w=1.12u l=130.00n ng=1 m=1 mm_ok=1
 ** sch_path: /workspace/design/blocks/schmitt/schematic/schmitt.sch
 .subckt schmitt IN OUT VDD VSS
 *.PININFO OUT:O IN:I
-XM4 P_MID IN VDD VDD sg13_lv_pmos w=1.04u l=0.13u ng=1 m=1 mm_ok=1
-XM6 OUT IN N_MID VSS sg13_lv_nmos w=0.76u l=0.13u ng=1 m=1 mm_ok=1
-XM5 OUT IN P_MID VDD sg13_lv_pmos w=1.04u l=0.13u ng=1 m=1 mm_ok=1
-XM7 N_MID IN VSS VSS sg13_lv_nmos w=0.76u l=0.13u ng=1 m=1 mm_ok=1
-XM8 VSS OUT P_MID VDD sg13_lv_pmos w=0.42u l=0.13u ng=1 m=1 mm_ok=1
-XM9 VDD OUT N_MID VSS sg13_lv_nmos w=0.42u l=0.13u ng=1 m=1 mm_ok=1
+MM4 P_MID IN VDD VDD sg13_lv_pmos w=1.04u l=0.13u ng=1
+MM6 OUT IN N_MID VSS sg13_lv_nmos w=0.76u l=0.13u ng=1
+MM5 OUT IN P_MID VDD sg13_lv_pmos w=1.04u l=0.13u ng=1
+MM7 N_MID IN VSS VSS sg13_lv_nmos w=0.76u l=0.13u ng=1
+MM8 VSS OUT P_MID VDD sg13_lv_pmos w=0.42u l=0.13u ng=1
+MM9 VDD OUT N_MID VSS sg13_lv_nmos w=0.42u l=0.13u ng=1
 .ends
 
 
@@ -66,9 +65,9 @@ XM9 VDD OUT N_MID VSS sg13_lv_nmos w=0.42u l=0.13u ng=1 m=1 mm_ok=1
 .subckt sg13g2_nand2_1 Y A B VDD VSS
 
 *.PININFO A:I B:I Y:O
-XM1 Y A net1 VSS sg13_lv_nmos w=740.00n l=130.00n ng=1 m=1 mm_ok=1
-XM2 net1 B VSS VSS sg13_lv_nmos w=740.00n l=130.00n ng=1 m=1 mm_ok=1
-XM3 Y A VDD VDD sg13_lv_pmos w=1.12u l=130.00n ng=1 m=1 mm_ok=1
-XM4 Y B VDD VDD sg13_lv_pmos w=1.12u l=130.00n ng=1 m=1 mm_ok=1
+MM1 Y A net1 VSS sg13_lv_nmos w=740.00n l=130.00n ng=1
+MM2 net1 B VSS VSS sg13_lv_nmos w=740.00n l=130.00n ng=1
+MM3 Y A VDD VDD sg13_lv_pmos w=1.12u l=130.00n ng=1
+MM4 Y B VDD VDD sg13_lv_pmos w=1.12u l=130.00n ng=1
 .ends
 

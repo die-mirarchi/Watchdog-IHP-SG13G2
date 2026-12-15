@@ -104,4 +104,6 @@ la comparación se hizo con `lvs_compare.py` (klayout 0.30 de pip) sobre el netl
 
 1. Re-exportar el netlist LVS desde xschem (RB con `l_lvs`) y correr en el contenedor la DRC oficial **con antena** y
    el LVS oficial: `--run_mode=deep --disable_tap_extraction --combine_devices`.
-2. PEX y simulación de la detección con parásitos (esperado: C de A/B ≈ +1–2 %, sin efecto en la ventana 200–2500 µs).
+2. ~~PEX y simulación de la detección con parásitos~~ **Hecho 04/12** (`verification/pex/clkmon/`, VACASK): PASS en
+   ss/tt/ff. C parásita de A/B ≈ 10,7 fF cada una (simétricas); detección +2,6…+3,5 % (sch 216–1945 µs → PEX
+   223–1998 µs, dentro de 185–2500 µs); V(A)/V(B) con reloj −4 %; I_DD y V(G) sin cambio. Falta repetirlo en ngspice.

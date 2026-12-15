@@ -1,0 +1,32 @@
+caso,metrica,sch,pex,delta,unidad_delta,criterio,ok
+ss,det0_us,1945.37,1995.37,2.571,%,±5.0,True
+ss,det1_us,1945.47,1998.12,2.706,%,±5.0,True
+ss,rel0_us,0.0497954,0.0517394,0.001944,abs,±1.0,True
+ss,rel1_us,0.0499767,0.0517989,0.001822,abs,±1.0,True
+ss,VAmax_mV,21.9075,21.0902,-3.731,%,≤ +5.0,True
+ss,VBmax_mV,21.9235,20.9948,-4.236,%,≤ +5.0,True
+ss,falsa_V,1.2748e-06,0.000416339,0.0004151,abs,,
+ss,VG_V,0.634461,0.634456,-5.184e-06,abs,±0.002,True
+ss,IDD_nA,201.999,202.038,0.01957,%,±2.0,True
+ss,funcional (PEX),,,,,"det 185–2500 µs, sin falsa detección, alto al detener, liberado al reanudar",True
+tt,det0_us,601.37,618.585,2.862,%,±5.0,True
+tt,det1_us,601.368,619.505,3.016,%,±5.0,True
+tt,rel0_us,0.0244715,0.0255338,0.001062,abs,±1.0,True
+tt,rel1_us,0.024775,0.0256531,0.0008782,abs,±1.0,True
+tt,VAmax_mV,77.9651,75.008,-3.793,%,≤ +5.0,True
+tt,VBmax_mV,78.1237,74.6809,-4.407,%,≤ +5.0,True
+tt,falsa_V,2.2317e-06,0.000570013,0.0005678,abs,,
+tt,VG_V,0.807165,0.807143,-2.244e-05,abs,±0.002,True
+tt,IDD_nA,375.682,375.696,0.003857,%,±2.0,True
+tt,funcional (PEX),,,,,"det 185–2500 µs, sin falsa detección, alto al detener, liberado al reanudar",True
+ff,det0_us,215.977,223.218,3.353,%,±5.0,True
+ff,det1_us,215.969,223.566,3.518,%,±5.0,True
+ff,rel0_us,0.0166166,0.0171724,0.0005559,abs,±1.0,True
+ff,rel1_us,0.0167965,0.0173716,0.0005751,abs,±1.0,True
+ff,VAmax_mV,235.656,226.507,-3.882,%,≤ +5.0,True
+ff,VBmax_mV,235.729,225.685,-4.261,%,≤ +5.0,True
+ff,falsa_V,2.08406e-05,0.000398791,0.000378,abs,,
+ff,VG_V,0.976528,0.976453,-7.484e-05,abs,±0.002,True
+ff,IDD_nA,728.781,721.08,-1.057,%,±2.0,True
+ff,funcional (PEX),,,,,"det 185–2500 µs, sin falsa detección, alto al detener, liberado al reanudar",True
+tt,"ruido numérico (máx |det(0,3 µs)/det(0,5 µs) − 1|, esquemático)",,,4.825e-05,%,,

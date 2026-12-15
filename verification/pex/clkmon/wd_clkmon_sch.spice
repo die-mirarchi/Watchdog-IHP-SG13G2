@@ -1,0 +1,75 @@
+* wd_clkmon: esquemático para ngspice (make_sch_clkmon.py); RB con l = 14,5 µm (PCell)
+** sch_path: /workspace/design/blocks/clkmon/schematic/wd_clkmon.sch
+.subckt wd_clkmon CLK CLK_LOST VDD VSS
+*.PININFO CLK:I CLK_LOST:O
+XMMP0 G G VDD VDD sg13_lv_pmos w=3.0u l=2u ng=1
+XRRB G VSS VSS rhigh w=0.5e-6 l=14.5e-6 ps=0.18e-6 b=47 m=1
+XMMP1[9] P1[8] G VDD VDD sg13_lv_pmos w=0.15u l=10u ng=1
+XMP1[8] P1[7] G P1[8] VDD sg13_lv_pmos w=0.15u l=10u ng=1
+XMP1[7] P1[6] G P1[7] VDD sg13_lv_pmos w=0.15u l=10u ng=1
+XMP1[6] P1[5] G P1[6] VDD sg13_lv_pmos w=0.15u l=10u ng=1
+XMP1[5] P1[4] G P1[5] VDD sg13_lv_pmos w=0.15u l=10u ng=1
+XMP1[4] P1[3] G P1[4] VDD sg13_lv_pmos w=0.15u l=10u ng=1
+XMP1[3] P1[2] G P1[3] VDD sg13_lv_pmos w=0.15u l=10u ng=1
+XMP1[2] P1[1] G P1[2] VDD sg13_lv_pmos w=0.15u l=10u ng=1
+XMP1[1] P1[0] G P1[1] VDD sg13_lv_pmos w=0.15u l=10u ng=1
+XMP1[0] A G P1[0] VDD sg13_lv_pmos w=0.15u l=10u ng=1
+XCCA A VSS cap_cmim w=16e-6 l=16e-6
+XMMN1 A CLKP VSS VSS sg13_hv_nmos w=0.3u l=0.45u ng=1
+XMMP2[9] P2[8] G VDD VDD sg13_lv_pmos w=0.15u l=10u ng=1
+XMP2[8] P2[7] G P2[8] VDD sg13_lv_pmos w=0.15u l=10u ng=1
+XMP2[7] P2[6] G P2[7] VDD sg13_lv_pmos w=0.15u l=10u ng=1
+XMP2[6] P2[5] G P2[6] VDD sg13_lv_pmos w=0.15u l=10u ng=1
+XMP2[5] P2[4] G P2[5] VDD sg13_lv_pmos w=0.15u l=10u ng=1
+XMP2[4] P2[3] G P2[4] VDD sg13_lv_pmos w=0.15u l=10u ng=1
+XMP2[3] P2[2] G P2[3] VDD sg13_lv_pmos w=0.15u l=10u ng=1
+XMP2[2] P2[1] G P2[2] VDD sg13_lv_pmos w=0.15u l=10u ng=1
+XMP2[1] P2[0] G P2[1] VDD sg13_lv_pmos w=0.15u l=10u ng=1
+XMP2[0] B G P2[0] VDD sg13_lv_pmos w=0.15u l=10u ng=1
+XCCB B VSS cap_cmim w=16e-6 l=16e-6
+XMMN2 B CLKN VSS VSS sg13_hv_nmos w=0.3u l=0.45u ng=1
+xi1 CLKN CLK VDD VSS sg13g2_inv_1
+xi2 CLKP CLKN VDD VSS sg13g2_inv_1
+xsa A SA VDD VSS schmitt
+xsb B SB VDD VSS schmitt
+xn CLK_LOST SA SB VDD VSS sg13g2_nand2_1
+.ends
+
+* expanding   symbol:  sg13g2_inv_1.sym # of pins=2
+** sym_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sym/xschem/sg13g2_inv_1.sym
+** sch_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_inv_1.sch
+.subckt sg13g2_inv_1 Y A VDD VSS
+
+*.PININFO Y:O A:I
+XMM1 Y A VSS VSS sg13_lv_nmos w=740.00n l=130.00n ng=1
+XMM2 Y A VDD VDD sg13_lv_pmos w=1.12u l=130.00n ng=1
+.ends
+
+
+* expanding   symbol:  schmitt.sym # of pins=2
+** sym_path: /workspace/design/blocks/schmitt/schematic/schmitt.sym
+** sch_path: /workspace/design/blocks/schmitt/schematic/schmitt.sch
+.subckt schmitt IN OUT VDD VSS
+*.PININFO OUT:O IN:I
+XMM4 P_MID IN VDD VDD sg13_lv_pmos w=1.04u l=0.13u ng=1
+XMM6 OUT IN N_MID VSS sg13_lv_nmos w=0.76u l=0.13u ng=1
+XMM5 OUT IN P_MID VDD sg13_lv_pmos w=1.04u l=0.13u ng=1
+XMM7 N_MID IN VSS VSS sg13_lv_nmos w=0.76u l=0.13u ng=1
+XMM8 VSS OUT P_MID VDD sg13_lv_pmos w=0.42u l=0.13u ng=1
+XMM9 VDD OUT N_MID VSS sg13_lv_nmos w=0.42u l=0.13u ng=1
+.ends
+
+
+* expanding   symbol:  sg13g2_nand2_1.sym # of pins=3
+** sym_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sym/xschem/sg13g2_nand2_1.sym
+** sch_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_nand2_1.sch
+.subckt sg13g2_nand2_1 Y A B VDD VSS
+
+*.PININFO A:I B:I Y:O
+XMM1 Y A net1 VSS sg13_lv_nmos w=740.00n l=130.00n ng=1
+XMM2 net1 B VSS VSS sg13_lv_nmos w=740.00n l=130.00n ng=1
+XMM3 Y A VDD VDD sg13_lv_pmos w=1.12u l=130.00n ng=1
+XMM4 Y B VDD VDD sg13_lv_pmos w=1.12u l=130.00n ng=1
+.ends
+
+
