@@ -12,3 +12,16 @@ foreach block [glob -nocomplain -types d $THESIS_ROOT/design/blocks/*] {
 }
 append XSCHEM_LIBRARY_PATH :$THESIS_ROOT/verification/testbenches
 set INITIALINSTDIR $THESIS_ROOT/design
+
+# Presentation palette: white, blue nets, graphite symbols, terracotta pins.
+set dark_colorscheme 0
+set draw_grid 0
+set color_ps 1
+set light_colors {
+    #ffffff #1d4e89 #aaaaaa #20262e #374151 #9b442c #0066cc #ff0000
+    #888800 #00aaaa #880088 #00ff00 #0000cc #666600 #557755 #aa2222
+    #7ccc40 #00ffcc #ce0097 #d2d46b #ef6158 #fdb200
+}
+
+set change_lw 0
+set line_width 2.0

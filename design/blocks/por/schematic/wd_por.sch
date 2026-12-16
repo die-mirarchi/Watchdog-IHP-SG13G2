@@ -32,13 +32,14 @@ N 190 60 200 60 {lab=VSS}
 N 200 60 200 90 {lab=VSS}
 N 190 -20 190 30 {lab=X}
 N -20 -80 720 -80 {lab=VDD}
-N 370 -60 370 160 {lab=VOK}
-N 450 -60 560 -60 {lab=#net1}
-N 560 -60 560 -30 {lab=#net1}
+N 450 -50 560 -50 {lab=VOKB}
+N 560 -50 560 -30 {lab=VOKB}
 N 700 100 700 160 {lab=VOK}
 N 370 160 700 160 {lab=VOK}
 N 560 30 560 50 {lab=DELAY}
 N 720 -80 720 -30 {lab=VDD}
+N 560 -60 560 -50 {lab=VOKB}
+N 370 -50 370 160 {lab=VOK}
 C {sg13g2_pr/rhigh.sym} 0 -50 0 0 {name=R1
 w=0.5e-6
 l=320e-6
@@ -122,6 +123,6 @@ C {lab_pin.sym} 190 10 0 0 {name=lbl_x sig_type=std_logic lab=X}
 C {lab_pin.sym} 560 40 0 0 {name=lbl_delay sig_type=std_logic lab=DELAY}
 C {lab_pin.sym} 370 10 0 1 {name=lbl_vok sig_type=std_logic lab=VOK}
 C {schmitt.sym} 340 10 0 0 {name=x1 VDD=VDD VSS=VSS}
-C {sg13g2_buf_1.sym} 410 -60 0 0 {name=x3 VDD=VDD VSS=VSS prefix=sg13g2_ }
+C {sg13g2_buf_1.sym} 410 -50 0 0 {name=x3 VDD=VDD VSS=VSS prefix=sg13g2_ }
 C {lab_pin.sym} 560 140 0 0 {name=p4 sig_type=std_logic lab=VSS}
 C {lab_pin.sym} 560 -60 0 1 {name=lbl_vok1 sig_type=std_logic lab=VOKB}
