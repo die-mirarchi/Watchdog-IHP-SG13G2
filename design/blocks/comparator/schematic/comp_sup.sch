@@ -13,9 +13,9 @@ N -70 10 -70 30 {lab=DIO}
 N -70 -20 -60 -20 {lab=VDD}
 N -60 -50 -60 -20 {lab=VDD}
 N -70 -50 -60 -50 {lab=VDD}
-N -10 -150 10 -150 {lab=OUT}
-N 0 -180 20 -180 {lab=VN}
-N 0 -210 20 -210 {lab=VP}
+N 440 210 460 210 {lab=OUT}
+N 450 180 470 180 {lab=VN}
+N 450 150 470 150 {lab=VP}
 N 80 -60 80 -50 {lab=VDD}
 N 40 -20 40 30 {lab=DIO}
 N 80 -20 90 -20 {lab=VDD}
@@ -44,7 +44,7 @@ N 0 -100 0 -60 {lab=VDD}
 N -70 -60 0 -60 {lab=VDD}
 N 80 50 210 50 {lab=OUT1}
 N 80 10 80 50 {lab=OUT1}
-N 0 -240 20 -240 {lab=VBN}
+N 450 120 470 120 {lab=VBN}
 N 550 50 610 50 {lab=OUT}
 N 80 -60 250 -60 {lab=VDD}
 N 250 -40 250 -20 {lab=VDD}
@@ -75,15 +75,15 @@ C {lab_pin.sym} 0 -100 0 0 {name=p1 sig_type=std_logic lab=VDD
 }
 C {lab_pin.sym} -80 230 0 0 {name=p3 sig_type=std_logic lab=VBN
 }
-C {opin.sym} 10 -150 0 0 {name=p6 lab=OUT}
-C {lab_pin.sym} 20 -180 0 1 {name=p7 sig_type=std_logic lab=VN
+C {opin.sym} 460 210 0 0 {name=p6 lab=OUT}
+C {lab_pin.sym} 470 180 0 1 {name=p7 sig_type=std_logic lab=VN
 }
-C {lab_pin.sym} -10 -150 0 0 {name=p8 sig_type=std_logic lab=OUT
+C {lab_pin.sym} 440 210 0 0 {name=p8 sig_type=std_logic lab=OUT
 }
-C {ipin.sym} 0 -180 0 0 {name=p11 lab=VN}
-C {lab_pin.sym} 20 -210 0 1 {name=p14 sig_type=std_logic lab=VP
+C {ipin.sym} 450 180 0 0 {name=p11 lab=VN}
+C {lab_pin.sym} 470 150 0 1 {name=p14 sig_type=std_logic lab=VP
 }
-C {ipin.sym} 0 -210 0 0 {name=p15 lab=VP}
+C {ipin.sym} 450 150 0 0 {name=p15 lab=VP}
 C {sg13g2_pr/sg13_lv_pmos.sym} 60 -20 0 0 {name=M3
 l=4u
 w=2u
@@ -127,9 +127,9 @@ C {lab_pin.sym} -130 120 0 0 {name=p2 sig_type=std_logic lab=VP
 }
 C {lab_pin.sym} 30 90 0 0 {name=p4 sig_type=std_logic lab=VN
 }
-C {lab_pin.sym} 20 -240 0 1 {name=p12 sig_type=std_logic lab=VBN
+C {lab_pin.sym} 470 120 0 1 {name=p12 sig_type=std_logic lab=VBN
 }
-C {ipin.sym} 0 -240 0 0 {name=p13 lab=VBN}
+C {ipin.sym} 450 120 0 0 {name=p13 lab=VBN}
 C {lab_pin.sym} 610 50 0 1 {name=p16 sig_type=std_logic lab=OUT
 }
 C {sg13g2_pr/sg13_lv_pmos.sym} 230 10 0 0 {name=M1
@@ -153,7 +153,7 @@ spiceprefix=X
 C {lab_pin.sym} 170 230 0 0 {name=p17 sig_type=std_logic lab=VBN
 }
 C {schmitt.sym} 520 50 0 0 {name=x1 VDD=VDD VSS=VSS}
-C {lab_pin.sym} -70 30 0 0 {name=lbl_dio sig_type=std_logic lab=DIO}
+C {lab_pin.sym} -110 30 0 0 {name=lbl_dio sig_type=std_logic lab=DIO}
 C {lab_pin.sym} 0 160 0 0 {name=lbl_tail sig_type=std_logic lab=TAIL}
 C {lab_pin.sym} 80 50 0 0 {name=lbl_out1 sig_type=std_logic lab=OUT1}
-C {lab_pin.sym} 250 50 0 0 {name=lbl_out2 sig_type=std_logic lab=OUT2}
+C {lab_pin.sym} 250 70 0 0 {name=lbl_out2 sig_type=std_logic lab=OUT2}

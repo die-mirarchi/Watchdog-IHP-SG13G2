@@ -5,12 +5,12 @@ V {}
 S {}
 F {}
 E {}
-N 0 -200 20 -200 {lab=OUT}
-N 10 -230 30 -230 {lab=VN}
-N 10 -260 30 -260 {lab=VP}
+N 420 30 440 30 {lab=OUT}
+N 430 0 450 0 {lab=VN}
+N 430 -30 450 -30 {lab=VP}
 N 140 100 220 100 {lab=OUT1}
 N 260 100 300 100 {lab=OUT2}
-N 10 -290 30 -290 {lab=VBP}
+N 430 -60 450 -60 {lab=VBP}
 N 480 100 540 100 {lab=OUT}
 N -40 -50 -30 -50 {lab=VBP}
 N 10 -90 10 -80 {lab=VDD}
@@ -63,18 +63,18 @@ N 260 150 270 150 {lab=VSS}
 N 270 150 270 190 {lab=VSS}
 N 260 190 270 190 {lab=VSS}
 N 260 180 260 190 {lab=VSS}
-C {opin.sym} 20 -200 0 0 {name=p6 lab=OUT}
-C {lab_pin.sym} 30 -230 0 1 {name=p7 sig_type=std_logic lab=VN
+C {opin.sym} 440 30 0 0 {name=p6 lab=OUT}
+C {lab_pin.sym} 450 0 0 1 {name=p7 sig_type=std_logic lab=VN
 }
-C {lab_pin.sym} 0 -200 0 0 {name=p8 sig_type=std_logic lab=OUT
+C {lab_pin.sym} 420 30 0 0 {name=p8 sig_type=std_logic lab=OUT
 }
-C {ipin.sym} 10 -230 0 0 {name=p11 lab=VN}
-C {lab_pin.sym} 30 -260 0 1 {name=p14 sig_type=std_logic lab=VP
+C {ipin.sym} 430 0 0 0 {name=p11 lab=VN}
+C {lab_pin.sym} 450 -30 0 1 {name=p14 sig_type=std_logic lab=VP
 }
-C {ipin.sym} 10 -260 0 0 {name=p15 lab=VP}
-C {lab_pin.sym} 30 -290 0 1 {name=p12 sig_type=std_logic lab=VBP
+C {ipin.sym} 430 -30 0 0 {name=p15 lab=VP}
+C {lab_pin.sym} 450 -60 0 1 {name=p12 sig_type=std_logic lab=VBP
 }
-C {ipin.sym} 10 -290 0 0 {name=p13 lab=VBP}
+C {ipin.sym} 430 -60 0 0 {name=p13 lab=VBP}
 C {lab_pin.sym} 540 100 0 1 {name=p16 sig_type=std_logic lab=OUT
 }
 C {sg13g2_pr/sg13_lv_pmos.sym} -10 -50 0 0 {name=M1
@@ -157,6 +157,6 @@ spiceprefix=X
 }
 C {schmitt.sym} 450 100 0 0 {name=x1 VDD=VDD VSS=VSS}
 C {lab_pin.sym} 140 100 0 0 {name=lbl_out1 sig_type=std_logic lab=OUT1}
-C {lab_pin.sym} 260 100 0 0 {name=lbl_out2 sig_type=std_logic lab=OUT2}
+C {lab_pin.sym} 260 90 0 0 {name=lbl_out2 sig_type=std_logic lab=OUT2}
 C {lab_pin.sym} 10 -10 0 0 {name=lbl_tail sig_type=std_logic lab=TAIL}
-C {lab_pin.sym} -110 100 0 0 {name=lbl_dio sig_type=std_logic lab=DIO}
+C {lab_pin.sym} -150 100 0 0 {name=lbl_dio sig_type=std_logic lab=DIO}

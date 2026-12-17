@@ -1,0 +1,53 @@
+{
+  "sch": "",
+  "netlist": "../../design/blocks/clkmon/schematic/simulation/wd_clkmon.spice",
+  "lvs": "",
+  "gds": "",
+  "subckt": "wd_clkmon",
+  "condicion": {
+    "mos": "ff",
+    "res": "bcs",
+    "cap": "wcs",
+    "dio": "ff",
+    "temp": -40.0,
+    "vdd": 1.32
+  },
+  "analisis": {
+    "tipo": "tran",
+    "tstop": "2m",
+    "tstart": "0",
+    "tmax": "",
+    "arranque": false,
+    "t_rampa": "20u",
+    "uic": false,
+    "fuente": "VDD",
+    "inicio": "0",
+    "fin": "{vdd}",
+    "paso": "1m",
+    "guardar": "nivel1",
+    "tpaso": ""
+  },
+  "estimulos": [
+    {
+      "puerto": "CLK",
+      "tipo": "PULSE",
+      "valor": "0 {vdd} 0 1n 1n 50u 1500u"
+    },
+    {
+      "puerto": "CLK_LOST",
+      "tipo": "Abierto",
+      "valor": ""
+    },
+    {
+      "puerto": "VDD",
+      "tipo": "VDD",
+      "valor": "{vdd}"
+    },
+    {
+      "puerto": "VSS",
+      "tipo": "GND",
+      "valor": "0"
+    }
+  ],
+  "sondeos": []
+}
