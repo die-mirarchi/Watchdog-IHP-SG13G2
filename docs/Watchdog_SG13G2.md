@@ -23,7 +23,7 @@ Ningún resultado incluye Monte Carlo.
 | Tema | Estado |
 |---|---|
 | Esquemáticos | v1.0 cerrados y validados en simulación (16/11/2026); wd_clkmon rediseñado el 03/12 |
-| Layout cerrado (DRC, LVS y PEX) | schmitt, bias, comp_sup, comp_inf, wd_oscillater, one_bit |
+| Layout cerrado (DRC, LVS y PEX) | schmitt, bias, comp_sup, comp_inf, wd_oscillater, one_bit, counter17 |
 | Layout en curso | wd_clkmon: ruteado, LVS oficial y PEX OK; falta el DRC oficial. wd_por: kit de dispositivos. |
 | Reloj | 96,99–99,00 µs en 45/45 esquinas (−0,68…+1,37 %) con R y C típicos |
 | Consumo | ≈ 9,2 µA (tt, 27 °C, 1,2 V); ≈ 6–15 µA en PVT. El oscilador es el 84 % |
@@ -44,7 +44,8 @@ Ningún resultado incluye Monte Carlo.
 | wd_reset_sync | 18/18 + lógica | pendiente | — | — | — |
 | WDI_INPUT | 18/18 + lógica | pendiente | — | — | — |
 | one_bit | 27/27 tt, ss y ff | 24,0 × 3,78 µm | ✔ con antena, sin densidad | ✔ | ✔ retardo +6…+19 %; energía +18…+19 % |
-| counter17 + wd_control | Icarus + ngspice 9/9 tt y ss | 1 de 17 baldosas (one_bit) | — | — | — |
+| counter17 | Icarus + ngspice 9/9 tt y ss | 48,00 × 34,02 µm | ✔ con antena, sin densidad | ✔ | ✔ acarreo +24…+27 % |
+| wd_control | Icarus + ngspice 9/9 tt y ss | pendiente | — | — | — |
 | wd_watchdog (top) | lógica 38/38; analógico 52/53 | pendiente | — | — | — |
 | Pads y salida | solo cuentas y R_on | pendiente | — | — | — |
 
@@ -54,7 +55,7 @@ Ningún resultado incluye Monte Carlo.
 
 1. **Tolerancia de tiempos.** El repositorio usa −22/+26 % sin trim como criterio, pero todavía no está cerrado como especificación. Con parásitos el peor caso apilado llegaría a ≈ +26,6 % *(calc., §4.1)*. Opción A: trim de R_T o C_T (cuesta área, pines y lógica). Opción B: especificar mínimo y máximo con margen, por ejemplo −22/+28 %.
 2. **Brown-out.** Es la única falla del top (52/53): una caída a 0,40 V no reinicia en ff/85 °C/R wcs. Propuesta: especificar «el POR reinicia antes de que falle la lógica» (§4.6). Hay que decidirlo antes del layout de wd_por.
-3. **Layout digital.** El plan original es una macro con LibreLane/OpenROAD; `one_bit` se hizo a mano como baldosa apilable (27/12). Definir si counter17 y el resto siguen así o por la macro.
+3. **Layout digital.** El plan original es una macro con LibreLane/OpenROAD; `one_bit` y counter17 se hicieron a mano (27/12). Definir si wd_control, wd_reset_sync y WDI_INPUT siguen así o por la macro.
 
 **Verificación**
 
@@ -66,7 +67,7 @@ Ningún resultado incluye Monte Carlo.
 
 **Layout**
 
-9. wd_por (§7.7), lógica digital, floorplan del top (F2) e integración (F4) con DRC, LVS, PEX y verificación post-layout.
+9. wd_por (§7.7), resto de la lógica digital (wd_control, wd_reset_sync, WDI_INPUT), floorplan del top (F2) e integración (F4) con DRC, LVS, PEX y verificación post-layout.
 10. Anillo de pads (§8).
 
 **Documentación**
@@ -828,14 +829,33 @@ La detección sube por la C parásita de A y B (≈ 10,7 fF cada una, simétrica
 
 **Ruteo** (`verification/layout/one_bit_build.py`): M2 vertical desde los pines y M3 horizontal; D es un puente de M1 y NCLR un tramo corto de M2.
 
-| Pista M3 (y, µm) | 0,42 | 0,84 | 1,26 | 1,68 | 2,10 | 2,52 |
+| Pista M3 (y, µm) | 0,42 | 0,84 | 1,26 | 1,68 | 2,10 | 3,36 |
 |---|---|---|---|---|---|---|
 | Red | INC | CI y CO | CLR | Q | POR_B | CLK |
 
-- **Baldosa:** CLK, POR_B y CLR cruzan de borde a borde, y CO (borde izquierdo) queda a la altura de CI (borde derecho): dos bloques pegados quedan conectados.
-- **Blindaje:** POR_B separa Q de CLK. Pegadas, CLK le acoplaba 2,4 fF a Q (rebote de ≈ 50 mV); así son 0,05 fF.
+**Decisiones de floorplan y ruteo**
 
-**Verificación:** DRC oficial con antena 0 errores (densidad sin revisar), también con 2 × 2 baldosas; LVS oficial en match contra `one_bit_lvs.spice`; `check_placement.py` TOTAL 0.
+| Decisión | Motivo |
+|---|---|
+| Una fila de celdas pegadas, sin celdas de tap | Los rieles VDD y VSS se unen solos y los taps ya vienen bajo los rieles (medido en el GDS) |
+| Orden `x5 · x3 · x4 · x2 · x1` en lugar del primer floorplan `x3 · x2 · x4 · x5 · x1` | Distancia horizontal de las redes internas de 36,6 a 29,1 µm (D 4,6 → 0,7; CI 5,9 → 2,7) y CO sobre el borde. Con CLK de ≈ 100 µs no cambia nada eléctrico |
+| M2 vertical y M3 horizontal; M1 queda para las celdas | Capas ortogonales (§9.6). Excepciones: puente de M1 en D (celdas contiguas) y tramo de M2 en NCLR |
+| Pistas M3 cada 0,42 µm, entre y = 0,42 y 3,36 | 0,20 µm de pista y 0,22 µm de separación, dentro de la fila: se pueden apilar filas volteadas. Quedan dos libres (2,52 y 2,94) para que CLK no tenga vecinas |
+| Baldosa apilable: CLK, POR_B y CLR de borde a borde; CO a la altura de CI | counter17 repite el bit 17 veces y se conecta al pegar los bloques |
+| Etiquetas solo en los puertos | Las guías en 63/0 del floorplan se borraron al rutear; una red interna etiquetada en M1 la toma el LVS como puerto |
+| Sin DigiBnd (16/0) | El DRC da limpio sin ella. El manual de IHP la pide sobre la lógica de su librería: se puede agregar como un solo rectángulo sobre la macro digital terminada |
+
+**Problemas y soluciones**
+
+| Problema | Cómo se detectó | Solución |
+|---|---|---|
+| x2 fuera de la grilla de 5 nm (x = −6,241; y = 0,002) | `check_placement.py`: 5 errores | x2 en (−6,24; 0): TOTAL 0 |
+| Tramo de CO al borde con menos del área mínima de M3 | DRC oficial: M3.d | Alargarlo a 0,72 µm |
+| LVS en mismatch con la conectividad correcta | El netlist extraído coincidía red por red | Usar el netlist exportado en modo LVS (`one_bit_lvs.spice`): el de simulación escribe los MOS como `XM` |
+| CLK acoplaba 2,4 fF a Q (rebote de ≈ 50 mV) | Formas de onda del PEX; DRC y LVS no lo ven | CLK en una pista sin vecinas. La primera solución, poner POR_B entre Q y CLK, trasladaba el problema a POR_B (§7.9) |
+| Q cruza casi todo el bloque (≈ 22 µm) | Floorplan | Se acepta: el flip-flop queda en un extremo; va entera por M3 |
+
+**Verificación:** DRC oficial con antena 0 errores (densidad sin revisar), también armada en counter17; LVS oficial en match contra `one_bit_lvs.spice`; `check_placement.py` TOTAL 0.
 
 **Esquemático frente a PEX** (magic, R y C). Secuencia de 102 ns con cuenta, retención, borrado síncrono y reset asíncrono; 10 fF en Q, Q_N y CO; mos tt, ss y ff × −40, 27 y 85 °C × 1,08, 1,2 y 1,32 V. Función correcta en las 54 corridas.
 
@@ -854,7 +874,9 @@ El peor CLK→Q es 405 ps y el peor CI→CO 161 ps (ss, −40 °C, 1,08 V): el a
 
 ![one_bit: retardo CLK→Q por esquina](../graphs/one_bit/pex/one_bit_tclkq.png)
 
-El resto (CLK→Q y CI→CO en el tiempo, retardo CI→CO y energía por esquina) está en `graphs/one_bit/pex/`. `one_bit_devices.py` sobrescribe el GDS y no se vuelve a correr; `one_bit_build.py` se niega a rutear sobre un GDS ya ruteado.
+El resto (CLK→Q y CI→CO en el tiempo, retardo CI→CO y energía por esquina) está en `graphs/one_bit/pex/`.
+
+**Para volver a rutear:** borrar las formas del top en 8/0, 19/0, 10/0, 29/0 y 30/0 (quedan la ubicación y las etiquetas) y correr `one_bit_build.py`, que no hace nada si hay algo en esas capas. Después hay que rehacer counter17 (§7.9), que contiene una copia. `one_bit_devices.py` pisa la ubicación: no volver a correrlo.
 
 ## 7.7 wd_por — kit de dispositivos
 
@@ -885,6 +907,77 @@ Los resistores de la v1.0 eran barras de hasta 675 µm. Plegarlos cambia los par
 | Umbrales del POR | −2,9…0 mV |
 
 Se reproduce con `verification/layout_prep/f0_resistores.py`, desde `design/top/schematic/simulation/`.
+
+## 7.9 counter17 — cerrado (27/12)
+
+`design/blocks/counter_bit/layout/counter17.gds`: 17 `one_bit` (x1–x17), la compuerta de T00 (x18, and2_1), la de T10 (x19, and3_2) y 7 celdas de relleno. Mide 48,00 × 34,02 µm (1633 µm², 96 % ocupado). Lo genera entero `verification/layout/counter17_build.py`.
+
+![counter17: ubicación y ruteo del top (M2 rojo, M3 verde)](figuras/layout_counter17.png)
+
+**Floorplan.** Con la misma área, lo que cambia es la forma y el cable que se agrega entre baldosas *(calc.)*:
+
+| Columnas × filas | Tamaño (µm) | Relación | Cable agregado |
+|---|---|---|---|
+| 1 × 18 | 24 × 68 | 2,8 | 378 µm |
+| **2 × 9 (elegido)** | **48 × 34** | **1,4** | **190 µm** |
+| 3 × 6 | 72 × 23 | 3,2 | 145 µm |
+| 6 × 3 | 144 × 11 | 12,7 | 348 µm |
+
+**Pines** (M2, texto 10/25 y pin 10/2): abajo VDD y VSS (dos de cada uno), CLK, CLR, POR_B y HI; arriba Q10_N, T00, T01 y T10, hacia donde iría wd_control.
+
+**Decisiones de floorplan y ruteo**
+
+| Decisión | Motivo |
+|---|---|
+| 2 columnas × 9 filas | Casi cuadrado, fácil de ubicar en el top. 3 × 6 ahorra 45 µm de cable pero queda alargado |
+| Serpentina: filas pares normales, impares giradas 180° | El acarreo sigue siempre al vecino y cambia de fila con un tramo de M2 de 1,7 o 5,9 µm. Las filas comparten los rieles VDD y VSS |
+| Compuertas de T00 y T10 en el hueco de la fila 8 | Quedan junto a los bits 11 a 16 que usan; el resto se completa con relleno para dar continuidad a pozos y rieles |
+| CLK, CLR y POR_B: una columna de M2 cada una | Una vía por fila hacia las pistas pasantes de `one_bit`: cada pista alimenta los dos bits de la fila |
+| CLK a 16 µm de CLR y POR_B, y en una pista M3 sin vecinas | POR_B es un reset asíncrono: el ruido de CLK sobre esa red puede borrar la cuenta |
+| Alimentación: 2 columnas de M2 de 1 µm por red, con 2 vías por riel | Rieles unidos cada 24 µm. Sobra para el consumo, y da redundancia si falla una vía |
+| Tomas por las pistas M3 libres de `one_bit` | No hace falta subir a M4, que queda libre para el top |
+| Pines en M2, no en M1 | Es la capa que llega a los bordes y la que usan los demás bloques cerrados |
+| Sin DigiBnd (16/0) | Igual que en `one_bit` (§7.6): se agrega sobre la macro terminada |
+
+**Problemas y soluciones**
+
+| Problema | Cómo se detectó | Solución |
+|---|---|---|
+| CLK bajaba POR_B unos 190 mV en cada flanco (47 fF entre las dos) | Suma de acoples del PEX y simulación con los drivers reales. Con fuentes ideales no se ve; DRC y LVS tampoco | Mover la pista M3 de CLK en `one_bit` (y = 2,52 → 3,36) y separar las columnas de M2: 9 fF y ≈ 65 mV |
+| El PEX no convergía («singular matrix») | ngspice; el nodo era el poly de una celda de relleno | 7 nodos sin camino de continua, uno por relleno: 1 GΩ a VSS solo en la copia que se simula |
+| Cada corrida del PEX tardaba más de 100 s | Tiempo por corrida | Quitar los ≈ 2800 capacitores de valor 0 que escribe magic y usar el solver KLU: ≈ 45 s |
+| Llegar a T00 o T10 contando son 10 240 o 102 400 ciclos | Estimación del tiempo de simulación | Precargar la cuenta con `.ic` en el latch esclavo de cada flip-flop y simular los 3 ciclos de interés |
+| Muesca de M2 entre el acarreo y la salida CO vecina | Chequeo de separación previo a la DRC | Unir las dos formas, que son la misma red |
+
+**Verificación:** DRC oficial con antena 0 errores (densidad sin revisar); LVS oficial en match contra `counter17_lvs.spice`; conectividad: 164 terminales y 59 redes sin diferencias; `check_placement.py` TOTAL 0.
+
+**Esquemático frente a PEX** (magic). 78 corridas, todas con la función correcta: reset, 18 cuentas, borrado síncrono y reset asíncrono; disparo de T01, T00 y T10 en 1024, 10 240 y 102 400; y el acarreo más largo (65 534 → 65 535), en las 27 combinaciones de tt, ss y ff × −40, 27 y 85 °C × 1,08, 1,2 y 1,32 V. Las demás pruebas van en 3 esquinas: ss/−40 °C/1,08 V, tt/27 °C/1,2 V y ff/85 °C/1,32 V.
+
+| Métrica | Esquemático (tt) | PEX (tt) | Δ entre condiciones | Peor caso PEX |
+|---|---|---|---|---|
+| CLK→Q0, subida | 206 ps | 237 ps | +15…+16 % | 375 ps |
+| CLK→CI del bit 16 (acarreo completo) | 1,80 ns | 2,26 ns | +24…+27 % | 3,63 ns |
+| CLK→Q16, subida | 213 ps | 249 ps | +16…+17 % | 394 ps |
+| CLK→T01 | 227 ps | 264 ps | +16…+17 % | 414 ps |
+| CLK→T00 | 329 ps | 389 ps | +18…+19 % | 623 ps |
+| CLK→T10 | 361 ps | 432 ps | +19…+20 % | 699 ps |
+| POR_B→Q1 | 265 ps | 302 ps | +13…+15 % | 484 ps |
+| Energía por ciclo de CLK | 0,45 pJ | 0,56 pJ | +22…+25 % | 0,72 pJ |
+
+- **Margen de tiempo:** el acarreo completo tarda 3,6 ns en el peor caso, frente a un período de 97 656 ns.
+- **Consumo dinámico** a 10,24 kHz: ≈ 5,8 nW *(calc.)*, despreciable. No incluye la fuga.
+- **Ruido de CLK en POR_B con los drivers del top** (`ruido_clk_por.py`): 64 mV en tt/27 °C/1,2 V y 67 mV en ff/−40 °C/1,32 V.
+- **Límite del extraído:** magic solo entregó resistencias en la red VSS, no en las señales. Con las del LEF (0,103 Ω/□ en M2 y M3, 20 Ω por vía) el camino más largo de CLK suma ≈ 90 Ω, unos 10 ps *(calc.)*.
+
+![counter17: cuenta, borrado y reset](../graphs/counter17/pex/counter17_func.png)
+
+![counter17: tomas T01, T00 y T10](../graphs/counter17/pex/counter17_taps.png)
+
+![counter17: acarreo completo por esquina](../graphs/counter17/pex/counter17_tcarry.png)
+
+El resto está en `graphs/counter17/pex/`.
+
+**Para cambiarlo:** editar `counter17_build.py` y correrlo; si el GDS se editó a mano, se detiene en vez de pisarlo. Contiene una copia de `one_bit`: si cambia la baldosa, hay que rehacerlo.
 
 # 8. Pads y salida (pendiente)
 
@@ -1002,6 +1095,7 @@ magic -dnull -noconsole -rcfile tech_nores/ihp-sg13g2.magicrc pex_<bloque>.tcl
 |---|---|---|
 | schmitt | `python3 run_pex_vs_sch.py` (36 corridas, 1–2 min) | `python3 analyze.py out resultados` |
 | one_bit | en `extract/`: `klayout -b -r flatten.py`, magic con `pex.tcl`, copiar `one_bit_pex.spice` un nivel arriba; después `python3 run_one_bit_pex_vs_sch.py --jobs 14` (54, ≈ 1,5 min) | en Windows: `tools\app\.venv\Scripts\python.exe verification\pex\one_bit\plot_one_bit.py` |
+| counter17 | igual que one_bit, con `extract/` de counter17; `python3 run_counter17_pex_vs_sch.py --jobs 14` (78, ≈ 15 min; se retoma si se corta) y `python3 ruido_clk_por.py` | en Windows: `tools\app\.venv\Scripts\python.exe verification\pex\counter17\plot_counter17.py` |
 | bias | `python3 run_pex_vs_sch.py --jobs 4` (18) | `python3 analyze_bias.py out resultados` |
 | comparator | `python3 run_pex_vs_sch.py --jobs 4 --tres` (12) | `python3 analyze_comp.py out resultados --tres` |
 | oscillator | `python3 run_osc_pex_vs_sch.py --solo tt`, después `--jobs 4` (7) | `python3 analyze_osc.py out resultados --graphs ../../../graphs/wd_oscillater/pex` |
@@ -1157,7 +1251,7 @@ La configuración se guarda en `celdas/<celda>.json`. Para ver redes internas en
 | 29–30/11 | schmitt, bias, comparadores y oscilador cerrados con DRC, LVS y PEX |
 | 03–04/12 | wd_clkmon rediseñado y ruteado; LVS oficial y PEX |
 | 15–16/12 | Netlists de clkmon; esquemáticos redibujados; presentaciones |
-| 27/12 | one_bit ruteado y verificado (DRC, LVS y PEX). Formato único de gráficos. Documentación unificada |
+| 27/12 | one_bit y counter17 ruteados y verificados (DRC, LVS y PEX). Formato único de gráficos. Documentación unificada |
 
 # 13. Glosario
 

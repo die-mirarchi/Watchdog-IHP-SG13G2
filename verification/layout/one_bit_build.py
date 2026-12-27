@@ -7,7 +7,7 @@ Se niega a correr si el top ya tiene ruteo, para no pisar ediciones hechas a man
 
 Criterio: baldosa apilable para counter17. CLK, POR_B y CLR son pistas M3 de borde a borde y CO/CI comparten
 altura (CO sale por el borde izquierdo, CI entra por el derecho): dos baldosas pegadas quedan conectadas.
-POR_B queda entre Q y CLK como blindaje (pegadas, CLK le metía 2,4 fF a Q).
+CLK va sola en la pista de arriba: pegada a Q le acoplaba 2,4 fF y pegada a POR_B, 47 fF en los 17 bits de counter17.
 M3 horizontal y M2 vertical; dos excepciones: D va en M1 y NCLR en un tramo corto de M2.
 """
 import sys
@@ -17,7 +17,7 @@ GDS = 'design/blocks/counter_bit/layout/one_bit.gds'
 M1, V1, M2, V2, M3 = (8, 0), (19, 0), (10, 0), (29, 0), (30, 0)
 W, VIA = 200, 190                                   # ancho de pista y lado de vía (nm)
 X0, X1 = -10080, 13920                              # bordes de la baldosa
-Y = dict(INC=420, CICO=840, CLR=1260, Q=1680, POR_B=2100, CLK=2520)      # centros de las pistas M3
+Y = dict(INC=420, CICO=840, CLR=1260, Q=1680, POR_B=2100, CLK=3360)      # centros de las pistas M3
 
 
 def main():
