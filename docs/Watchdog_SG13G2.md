@@ -23,7 +23,7 @@ Ningún resultado incluye Monte Carlo.
 | Tema | Estado |
 |---|---|
 | Esquemáticos | v1.0 cerrados y validados en simulación (16/11/2026); wd_clkmon rediseñado el 03/12 |
-| Layout cerrado (DRC, LVS y PEX) | schmitt, bias, comp_sup, comp_inf, wd_oscillater, wd_clkmon, one_bit, counter17, WDI_INPUT |
+| Layout cerrado (DRC, LVS y PEX) | schmitt, bias, comp_sup, comp_inf, wd_oscillater, wd_clkmon, one_bit, counter17, WDI_INPUT, wd_reset_sync |
 | Layout en curso | wd_por: kit de dispositivos |
 | Reloj | 96,99–99,00 µs en 45/45 esquinas (−0,68…+1,37 %) con R y C típicos |
 | Consumo | ≈ 9,2 µA (tt, 27 °C, 1,2 V); ≈ 6–15 µA en PVT. El oscilador es el 84 % |
@@ -41,7 +41,7 @@ Ningún resultado incluye Monte Carlo.
 | wd_oscillater | 45/45 + 8 de R/C | 229,3 × 135,9 µm | ✔ con antena | ✔ | ✔ ΔT +0,73…+0,98 % |
 | wd_clkmon | 94/94 | 37,44 × 30,50 µm | ✔ con antena, sin densidad | ✔ | ✔ 94/94; detección +1,8…+2,7 % |
 | wd_por | DC 45, transitorio 26, ripple 40 | kit de dispositivos | — | — | — |
-| wd_reset_sync | 18/18 + lógica | pendiente | — | — | — |
+| wd_reset_sync | 18/18 + lógica | 37,92 × 18,90 µm | ✔ con antena, sin densidad | ✔ | ✔ 34 flancos en 27/27; caída +3…+4 % |
 | WDI_INPUT | 18/18 + lógica | 42,24 × 3,78 µm | ✔ con antena, sin densidad | ✔ | ✔ retardos +11…+15 %; energía +24…+27 % |
 | one_bit | 27/27 tt, ss y ff | 24,0 × 3,78 µm | ✔ con antena, sin densidad | ✔ | ✔ retardo +6…+22 %; energía +20…+21 % |
 | counter17 | Icarus + ngspice 9/9 tt y ss | 48,00 × 34,02 µm | ✔ con antena, sin densidad | ✔ | ✔ acarreo +29…+32 % |
@@ -55,19 +55,19 @@ Ningún resultado incluye Monte Carlo.
 
 1. **Tolerancia de tiempos.** El repositorio usa −22/+26 % sin trim como criterio, pero todavía no está cerrado como especificación. Con parásitos el peor caso apilado llegaría a ≈ +26,6 % *(calc., §4.1)*. Opción A: trim de R_T o C_T (cuesta área, pines y lógica). Opción B: especificar mínimo y máximo con margen, por ejemplo −22/+28 %.
 2. **Brown-out.** Es la única falla del top (52/53): una caída a 0,40 V no reinicia en ff/85 °C/R wcs. Propuesta: especificar «el POR reinicia antes de que falle la lógica» (§4.6). Hay que decidirlo antes del layout de wd_por.
-3. **Layout digital.** El plan original es una macro con LibreLane/OpenROAD; `one_bit`, counter17 y WDI_INPUT se hicieron a mano (27/12). Definir si wd_control y wd_reset_sync siguen así o por la macro.
+3. **Layout digital.** El plan original es una macro con LibreLane/OpenROAD; los bloques cerrados se hicieron a mano (27/12). Definir si wd_control sigue así o por la macro.
 
 **Verificación**
 
 4. **Densidad de metal** de los bloques cerrados desde el 27/12: se revisa en el top, con el relleno.
-5. **Re-exportar netlists**: el 16/12 se redibujaron wd_por, wd_watchdog, wd_control, wd_oscillater y los comparadores. A simple vista la conectividad es la misma; falta exportar y confirmar que los netlists no cambian. WDI_INPUT y wd_clkmon ya se confirmaron (27/12, sin cambios).
+5. **Re-exportar netlists**: el 16/12 se redibujaron wd_por, wd_watchdog, wd_control, wd_oscillater y los comparadores. A simple vista la conectividad es la misma; falta exportar y confirmar que los netlists no cambian. WDI_INPUT, wd_reset_sync y wd_clkmon ya se confirmaron (27/12, sin cambios).
 6. **PEX de los bloques del 29–30/11**: repetir `check_ext_caps.py` (§9.5) sobre su extracción. Sus netlists tienen capacidad a VSS en las señales, así que no muestran el error de magic, pero no se compararon red por red.
 7. **Monte Carlo**: oscilador (σ_T ≈ 0,5 % esperado), comparadores con bias, schmitt, wd_por (σ ≈ 4 mV) y wd_clkmon (margen de 8 % sobre 200 µs).
 8. Rampas lentas de VDD con la lógica a nivel transistor en esquinas extremas.
 
 **Layout**
 
-9. wd_por (§7.7), resto de la lógica digital (wd_control, wd_reset_sync), floorplan del top (F2) e integración (F4) con DRC, LVS, PEX y verificación post-layout.
+9. wd_por (§7.7), wd_control y wd_digital, floorplan del top (F2) e integración (F4) con DRC, LVS, PEX y verificación post-layout.
 10. Anillo de pads (§8).
 
 **Documentación**
@@ -635,7 +635,7 @@ Se regeneran con `verification/testbenches/pvt_tt_ss/` (ajustar `PDK`, `REPO` y 
 | F0 | Resistores plegables sin cambiar R | Hecho, confirmado en DRC y LVS |
 | F1 | Celdas fundamentales: schmitt, bias, comparadores | Hecho |
 | F2 | Floorplan del top: áreas, pines según los pads, alimentación, separación analógico/digital | Pendiente |
-| F3 | Bloques con DRC, LVS y PEX | Analógicos cerrados salvo wd_por; en digital faltan wd_control y wd_reset_sync |
+| F3 | Bloques con DRC, LVS y PEX | Analógicos cerrados salvo wd_por; en digital faltan wd_control y wd_digital |
 | F4 | Integración del top y verificación post-layout | Pendiente |
 
 ## 7.1 schmitt — cerrado (29/11)
@@ -1044,6 +1044,74 @@ Con el flanco de WDI_IN justo en el límite (ss, 200 ps antes de CLK), META tard
 
 El resto está en `graphs/WDI_INPUT/pex/`. **Para cambiarlo:** editar `wdi_input_build.py` y correrlo; si el GDS se editó a mano, se detiene en vez de pisarlo.
 
+## 7.11 wd_reset_sync — cerrado (27/12)
+
+`design/blocks/por/layout/wd_reset_sync.gds`: 5 `one_bit` (x4–x8), 3 `dfrbp_1` (x1, x2, x10), and2_1, or2_1, tielo y 11 celdas de relleno. Mide 37,92 × 18,90 µm (717 µm², 89 % ocupado). Lo genera entero `verification/layout/wd_reset_sync_build.py`.
+
+![wd_reset_sync: ubicación y ruteo (M2 rojo, M3 verde; en claro, el metal interno de one_bit)](figuras/layout_wd_reset_sync.png)
+
+**Floorplan.** Las celdas suman 168,5 µm de fila:
+
+| Filas × ancho | Área | Comentario |
+|---|---|---|
+| **5 × 37,92 µm (elegido)** | **717 µm²** | Una fila por bit, con un flip-flop o las compuertas al lado |
+| 4 × 48 µm | 726 µm² | Mismo ancho que counter17, pero el acarreo va en serpentina |
+| 8 × 24 µm | 726 µm² | Tres filas quedan casi vacías |
+| 7 × 27,84 µm | 737 µm² | — |
+
+**Pines** (M2, texto 10/25 y pin 10/2): abajo VDD y VSS (dos de cada uno), POR_RAW_N y CLK; arriba POR_B, hacia los bloques que resetea.
+
+**Decisiones de floorplan y ruteo**
+
+| Decisión | Motivo |
+|---|---|
+| Los 5 bits en una columna, filas impares volteadas en y | CO y CI de bits vecinos quedan del mismo lado: el acarreo salta 1,6 µm en M3 |
+| Orden de la columna izquierda, de abajo hacia arriba: x1, x2, x3 con x11, x10, x9 | El de menor cableado entre las combinaciones de filas y espejados: 49 µm *(calc.)*. net1 es un solo tramo recto de M2 |
+| CLK y POR_RAW_N siguen por las pistas M3 de `one_bit` | Una vía por fila alimenta el bit y el flip-flop |
+| Troncos de CLK y POR_RAW_N a 33 µm | POR_RAW_N es el reset asíncrono de todo el bloque (§7.9). Quedan 3,2 fF entre las dos |
+| D de x1 a VDD con M2 sobre el riel | Evita una celda tiehi; es lo que indica el esquemático |
+| Dos pares de columnas de alimentación de 1 µm, con 2 vías por riel | Uno por columna de celdas; da redundancia |
+| Sin DigiBnd (16/0) | Se agrega sobre la macro terminada (§7.6) |
+
+**Problemas y soluciones**
+
+| Problema | Cómo se detectó | Solución |
+|---|---|---|
+| El acarreo que llega a cada fila chocaba con el CO propio, en la misma columna de M2 | Al planear las pistas | Llegar por una pista M3 libre (y = 2,94 o 0,30, según el riel compartido) y bajar sobre la entrada de x5 |
+| Pines A y B de or2_1 en la misma columna | Medición de los pines | C4 entra por abajo y POR_B sale por arriba, en dos tramos de M2 |
+| El PEX no convergía («timestep too small») | ngspice | 11 nodos de poly de los rellenos sin camino de continua: 1 GΩ a VSS solo en la copia que se simula |
+| La prueba de reinicio daba «mal» en ss/−40 °C | Comparación con el modelo | Error del banco: miraba 0,5 ns después de la caída y el borrado tarda hasta 0,6 ns. Ahora mira a 1,5 ns, todavía con el reset activo |
+
+**Verificación:** DRC oficial con antena 0 errores (densidad sin revisar); LVS oficial en match contra `wd_reset_sync_lvs.spice`; `check_placement.py` TOTAL 0; netlist re-exportado del `.sch` sin cambios.
+
+**Qué se simuló y por qué.** La función es liberar POR_B recién con el reloj andando y bajarlo enseguida si cae la alimentación. CLK de 5 ns, porque el retardo se mide en flancos; POR_B con 300 fF, la carga estimada en el top (counter17, WDI_INPUT y wd_control). SYNC, EN, C4 y la cuenta se comparan ciclo a ciclo con un modelo. 116 corridas, todas correctas, en esquemático y PEX:
+
+| Prueba | Condiciones | Resultado |
+|---|---|---|
+| Liberación: flancos hasta POR_B = 1 | 27 (tt, ss y ff × −40, 27 y 85 °C × 1,08, 1,2 y 1,32 V) | **34 en todas**: 3,22–3,32 ms con el reloj nominal *(calc.)* |
+| Caída de POR_RAW_N con CLK detenido | Las mismas 27 | POR_B baja sin reloj |
+| Caída de 2 ns en medio de la cuenta | 3 esquinas | La cuenta vuelve a 0 y tarda otros 34 flancos |
+| Liberación entre −100 y +100 ps del flanco de CLK | 3 esquinas × 9 | 34 flancos, o 35 si sube justo antes de un flanco y ese no alcanza a tomarla; una sola subida, sin pulsos falsos |
+| Ruido de CLK en POR_RAW_N, con los drivers del top | tt y ff/−40 °C/1,32 V (PEX) | Baja 48 y 52 mV: no llega a resetear |
+
+| Métrica | Esquemático (tt) | PEX (tt) | Δ en las 27 condiciones | Peor caso PEX |
+|---|---|---|---|---|
+| POR_RAW_N→POR_B, bajada | 0,91 ns | 0,94 ns | +3…+4 % | 1,52 ns |
+| CLK→POR_B, subida | 1,01 ns | 1,04 ns | +3 % | 1,63 ns |
+| CLK→C4 (acarreo de 5 bits) | 0,71 ns | 0,90 ns | +26…+29 % | 1,44 ns |
+| Energía por ciclo, contando | 291 fJ | 379 fJ | +29…+31 % | 490 fJ |
+| Energía por ciclo, ya liberado | 155 fJ | 198 fJ | +27…+29 % | 247 fJ |
+
+El peor acarreo es despreciable frente a los 97 656 ns del período. POR_B sale de un solo `dfrbp_1`: con 300 fF baja del 90 al 10 % en 1,3 ns (tt) y 2,1 ns en el peor caso, sin consecuencias a esta frecuencia.
+
+![wd_reset_sync: liberación en 34 flancos y caída con el reloj detenido](../graphs/wd_reset_sync/pex/reset_sync_release.png)
+
+![wd_reset_sync: una caída durante la cuenta la reinicia](../graphs/wd_reset_sync/pex/reset_sync_restart.png)
+
+![wd_reset_sync: caída asíncrona de POR_B](../graphs/wd_reset_sync/pex/reset_sync_assert.png)
+
+El resto (flancos según la fase, retardo y energía por esquina) está en `graphs/wd_reset_sync/pex/`. **Para cambiarlo:** editar `wd_reset_sync_build.py` y correrlo; si el GDS se editó a mano, se detiene en vez de pisarlo. Contiene una copia de `one_bit`: si cambia la baldosa, hay que rehacerlo.
+
 # 8. Pads y salida (pendiente)
 
 El top es el núcleo de 1,2 V sin anillo de E/S. Previsto para el chip:
@@ -1132,7 +1200,7 @@ Netlist en **modo LVS de xschem** (Simulation → «LVS netlist: Top level is a 
 | comp_sup, comp_inf | `comparator/schematic/comp_*_lvs.spice` | `--combine_devices` |
 | wd_oscillater | `oscillator/schematic/simulation/wd_oscillater.spice` | `--run_mode=deep --combine_devices --purge_devices` |
 | wd_clkmon | `clkmon/schematic/simulation/wd_clkmon.spice` | `--run_mode=deep --combine_devices` |
-| WDI_INPUT | `wd_input/schematic/WDI_INPUT_lvs.spice` | `--run_mode=deep` |
+| WDI_INPUT, wd_reset_sync | `wd_input/schematic/WDI_INPUT_lvs.spice`, `por/schematic/wd_reset_sync_lvs.spice` | `--run_mode=deep` |
 
 ```bash
 python3 $PDK_ROOT/ihp-sg13g2/libs.tech/klayout/tech/lvs/run_lvs.py \
@@ -1171,6 +1239,7 @@ magic -dnull -noconsole -rcfile tech_nores/ihp-sg13g2.magicrc pex_<bloque>.tcl
 | schmitt | `python3 run_pex_vs_sch.py` (36 corridas, 1–2 min) | `python3 analyze.py out resultados` |
 | one_bit | en `extract/`: `klayout -b -r flatten.py`, magic con `pex.tcl`, copiar `one_bit_pex.spice` un nivel arriba; después `python3 run_one_bit_pex_vs_sch.py --jobs 14` (54, ≈ 1,5 min) | en Windows: `tools\app\.venv\Scripts\python.exe verification\pex\one_bit\plot_one_bit.py` |
 | counter17 | igual que one_bit, con `extract/` de counter17; `python3 run_counter17_pex_vs_sch.py --jobs 14` (78, ≈ 15 min; se retoma si se corta) y `python3 ruido_clk_por.py` | en Windows: `tools\app\.venv\Scripts\python.exe verification\pex\counter17\plot_counter17.py` |
+| wd_reset_sync | igual que one_bit, con `wd_reset_sync/extract/`; `python3 run_reset_sync_pex_vs_sch.py --jobs 14` (116, ≈ 15 min; se retoma si se corta) | en Windows: `tools\app\.venv\Scripts\python.exe verification\pex\wd_reset_sync\plot_reset_sync.py` |
 | bias | `python3 run_pex_vs_sch.py --jobs 4` (18) | `python3 analyze_bias.py out resultados` |
 | comparator | `python3 run_pex_vs_sch.py --jobs 4 --tres` (12) | `python3 analyze_comp.py out resultados --tres` |
 | oscillator | `python3 run_osc_pex_vs_sch.py --solo tt`, después `--jobs 4` (7) | `python3 analyze_osc.py out resultados --graphs ../../../graphs/wd_oscillater/pex` |
@@ -1328,7 +1397,7 @@ La configuración se guarda en `celdas/<celda>.json`. Para ver redes internas en
 | 29–30/11 | schmitt, bias, comparadores y oscilador cerrados con DRC, LVS y PEX |
 | 03–04/12 | wd_clkmon rediseñado y ruteado; LVS oficial y PEX |
 | 15–16/12 | Netlists de clkmon; esquemáticos redibujados; presentaciones |
-| 27/12 | one_bit, counter17 y WDI_INPUT ruteados y verificados; wd_clkmon cerrado con DRC oficial, PVT en ngspice y PEX. Formato único de gráficos. Documentación unificada |
+| 27/12 | one_bit, counter17, WDI_INPUT y wd_reset_sync ruteados y verificados; wd_clkmon cerrado con DRC oficial, PVT en ngspice y PEX. Formato único de gráficos. Documentación unificada |
 
 # 13. Glosario
 

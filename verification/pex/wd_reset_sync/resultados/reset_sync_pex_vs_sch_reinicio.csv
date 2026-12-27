@@ -1,0 +1,7 @@
+netlist,mos,T_C,VDD_V,flancos,sin_pulsos,funcion
+sch,ss,-40,1.08,34,True,OK
+sch,tt,27,1.2,34,True,OK
+sch,ff,85,1.32,34,True,OK
+pex,ss,-40,1.08,34,True,OK
+pex,tt,27,1.2,34,True,OK
+pex,ff,85,1.32,34,True,OK
