@@ -23,8 +23,8 @@ Ningún resultado incluye Monte Carlo.
 | Tema | Estado |
 |---|---|
 | Esquemáticos | v1.0 cerrados y validados en simulación (16/11/2026); wd_clkmon rediseñado el 03/12 |
-| Layout cerrado (DRC, LVS y PEX) | schmitt, bias, comp_sup, comp_inf, wd_oscillater |
-| Layout en curso | wd_clkmon: ruteado, LVS oficial y PEX OK; falta el DRC oficial. wd_por: kit de dispositivos. one_bit: celdas colocadas para floorplan y ruteo manual (27/12) |
+| Layout cerrado (DRC, LVS y PEX) | schmitt, bias, comp_sup, comp_inf, wd_oscillater, one_bit |
+| Layout en curso | wd_clkmon: ruteado, LVS oficial y PEX OK; falta el DRC oficial. wd_por: kit de dispositivos. |
 | Reloj | 96,99–99,00 µs en 45/45 esquinas (−0,68…+1,37 %) con R y C típicos |
 | Consumo | ≈ 9,2 µA (tt, 27 °C, 1,2 V); ≈ 6–15 µA en PVT. El oscilador es el 84 % |
 | POR | Sube 0,49–1,02 V, baja 0,39–0,81 V |
@@ -43,7 +43,8 @@ Ningún resultado incluye Monte Carlo.
 | wd_por | DC 45, transitorio 26, ripple 40 | kit de dispositivos | — | — | — |
 | wd_reset_sync | 18/18 + lógica | pendiente | — | — | — |
 | WDI_INPUT | 18/18 + lógica | pendiente | — | — | — |
-| counter17 + wd_control | Icarus + ngspice 9/9 tt y ss | one_bit iniciado | — | — | — |
+| one_bit | 27/27 tt, ss y ff | 24,0 × 3,78 µm | ✔ con antena, sin densidad | ✔ | ✔ retardo +6…+19 %; energía +18…+19 % |
+| counter17 + wd_control | Icarus + ngspice 9/9 tt y ss | 1 de 17 baldosas (one_bit) | — | — | — |
 | wd_watchdog (top) | lógica 38/38; analógico 52/53 | pendiente | — | — | — |
 | Pads y salida | solo cuentas y R_on | pendiente | — | — | — |
 
@@ -53,7 +54,7 @@ Ningún resultado incluye Monte Carlo.
 
 1. **Tolerancia de tiempos.** El repositorio usa −22/+26 % sin trim como criterio, pero todavía no está cerrado como especificación. Con parásitos el peor caso apilado llegaría a ≈ +26,6 % *(calc., §4.1)*. Opción A: trim de R_T o C_T (cuesta área, pines y lógica). Opción B: especificar mínimo y máximo con margen, por ejemplo −22/+28 %.
 2. **Brown-out.** Es la única falla del top (52/53): una caída a 0,40 V no reinicia en ff/85 °C/R wcs. Propuesta: especificar «el POR reinicia antes de que falle la lógica» (§4.6). Hay que decidirlo antes del layout de wd_por.
-3. **Layout digital.** El plan original es una macro con LibreLane/OpenROAD; el 27/12 se empezó `one_bit` a mano. Definir si el resto sigue a mano o por la macro.
+3. **Layout digital.** El plan original es una macro con LibreLane/OpenROAD; `one_bit` se hizo a mano como baldosa apilable (27/12). Definir si counter17 y el resto siguen así o por la macro.
 
 **Verificación**
 
@@ -613,6 +614,8 @@ Desde `design/top/schematic/simulation/`, dentro del contenedor. Antes, exportar
 
 ## 6.3 Gráficos por celda
 
+**Formato único** (27/12) para todo gráfico nuevo: el de la sección Results de la presentación, en `scripts/plot/wd_style.py`. Times, marco completo, marcas hacia adentro, sin grilla ni título, textos en inglés; esquemático en rojo con rombos y PEX en azul rayado con cuadrados huecos; salida PDF vectorial. Los anteriores al 27/12 conservan su formato.
+
 `graphs/<celda>/<tt|ss>/` superpone 9 condiciones (T × VDD, R y C típicos). Color = temperatura: azul −40, verde 27, naranja 85 °C. Trazo = VDD: rayado 1,08, continuo 1,2, punteado 1,32 V.
 
 | Celda | Gráficos | Resultado (tt y ss, 18/18) |
@@ -811,9 +814,9 @@ La detección sube por la C parásita de A y B (≈ 10,7 fF cada una, simétrica
 
 ![wd_clkmon: esquemático frente a PEX](../graphs/wd_clkmon/pex/clkmon_pex_vs_sch.png)
 
-## 7.6 one_bit — celdas colocadas (27/12)
+## 7.6 one_bit — cerrado (27/12)
 
-`design/blocks/counter_bit/layout/one_bit.gds` tiene las 5 celdas en fila provisoria, sin floorplan ni ruteo. Unidas miden ≈ 24 × 3,78 µm.
+`design/blocks/counter_bit/layout/one_bit.gds`: 5 celdas `sg13g2_stdcell` en una fila de 24,0 × 3,78 µm, en el orden `x5 (espejada) · x3 · x4 · x2 · x1`. Solo quedan etiquetas en los puertos (M1, 8/25 con pin 8/2).
 
 | Inst. | Celda | Conexiones |
 |---|---|---|
@@ -823,7 +826,35 @@ La detección sube por la C parásita de A y B (≈ 10,7 fF cada una, simétrica
 | x4 | inv_1 | Y = NCLR, A = CLR |
 | x5 | and2_1 | X = CO, A = CI, B = Q |
 
-`verification/layout/one_bit_devices.py` sobrescribe el GDS: no volver a correrlo después de editarlo a mano.
+**Ruteo** (`verification/layout/one_bit_build.py`): M2 vertical desde los pines y M3 horizontal; D es un puente de M1 y NCLR un tramo corto de M2.
+
+| Pista M3 (y, µm) | 0,42 | 0,84 | 1,26 | 1,68 | 2,10 | 2,52 |
+|---|---|---|---|---|---|---|
+| Red | INC | CI y CO | CLR | Q | POR_B | CLK |
+
+- **Baldosa:** CLK, POR_B y CLR cruzan de borde a borde, y CO (borde izquierdo) queda a la altura de CI (borde derecho): dos bloques pegados quedan conectados.
+- **Blindaje:** POR_B separa Q de CLK. Pegadas, CLK le acoplaba 2,4 fF a Q (rebote de ≈ 50 mV); así son 0,05 fF.
+
+**Verificación:** DRC oficial con antena 0 errores (densidad sin revisar), también con 2 × 2 baldosas; LVS oficial en match contra `one_bit_lvs.spice`; `check_placement.py` TOTAL 0.
+
+**Esquemático frente a PEX** (magic, R y C). Secuencia de 102 ns con cuenta, retención, borrado síncrono y reset asíncrono; 10 fF en Q, Q_N y CO; mos tt, ss y ff × −40, 27 y 85 °C × 1,08, 1,2 y 1,32 V. Función correcta en las 54 corridas.
+
+| Métrica (tt, 27 °C, 1,2 V) | Esquemático | PEX | Δ en las 27 condiciones |
+|---|---|---|---|
+| CLK→Q, subida | 226 ps | 257 ps | +13…+14 % |
+| CLK→Q, bajada | 201 ps | 237 ps | +16…+19 % |
+| CI→CO, subida | 98 ps | 104 ps | +6 % |
+| CI→CO, bajada | 84 ps | 89 ps | +6 % |
+| POR_B→Q | 277 ps | 311 ps | +12…+13 % |
+| Energía por ciclo | 97 fJ | 115 fJ | +18…+19 % |
+
+El peor CLK→Q es 405 ps y el peor CI→CO 161 ps (ss, −40 °C, 1,08 V): el acarreo de 17 bits suma pocos ns frente a un reloj de 97,656 µs *(calc.)*.
+
+![one_bit: esquemático frente a PEX](../graphs/one_bit/pex/one_bit_func.png)
+
+![one_bit: retardo CLK→Q por esquina](../graphs/one_bit/pex/one_bit_tclkq.png)
+
+El resto (CLK→Q y CI→CO en el tiempo, retardo CI→CO y energía por esquina) está en `graphs/one_bit/pex/`. `one_bit_devices.py` sobrescribe el GDS y no se vuelve a correr; `one_bit_build.py` se niega a rutear sobre un GDS ya ruteado.
 
 ## 7.7 wd_por — kit de dispositivos
 
@@ -958,7 +989,7 @@ lvs_format="R@name @pinlist @value \\$SUB=@body \\$[@model\\\\] w=@w l=@l_lvs ps
 3. **Extraer** con magic ≥ 8.3.573: `ext2spice lvs`, `cthresh 0`, `extresist on`.
 4. **Reemplazar los resistores plegados** por la PCell (`prep_pex*.py`): magic los extrae como tira recta.
 5. **Unir VDD y VSS**: las R de alimentación traban la convergencia y su efecto es < 1 mV. `--rails-rc` las conserva.
-6. **Simular y analizar**, con no más de 4 ngspice en paralelo. Medir el ruido numérico con otro paso máximo.
+6. **Simular y analizar**, con no más de 4 ngspice en paralelo, o uno por núcleo si el banco fija `set num_threads=1` (sin eso los hilos compiten y las corridas se traban). Medir el ruido numérico con otro paso máximo.
 
 ```bash
 cd verification/pex/<bloque>/extract
@@ -970,6 +1001,7 @@ magic -dnull -noconsole -rcfile tech_nores/ihp-sg13g2.magicrc pex_<bloque>.tcl
 | Bloque | Simular | Analizar |
 |---|---|---|
 | schmitt | `python3 run_pex_vs_sch.py` (36 corridas, 1–2 min) | `python3 analyze.py out resultados` |
+| one_bit | en `extract/`: `klayout -b -r flatten.py`, magic con `pex.tcl`, copiar `one_bit_pex.spice` un nivel arriba; después `python3 run_one_bit_pex_vs_sch.py --jobs 14` (54, ≈ 1,5 min) | en Windows: `tools\app\.venv\Scripts\python.exe verification\pex\one_bit\plot_one_bit.py` |
 | bias | `python3 run_pex_vs_sch.py --jobs 4` (18) | `python3 analyze_bias.py out resultados` |
 | comparator | `python3 run_pex_vs_sch.py --jobs 4 --tres` (12) | `python3 analyze_comp.py out resultados --tres` |
 | oscillator | `python3 run_osc_pex_vs_sch.py --solo tt`, después `--jobs 4` (7) | `python3 analyze_osc.py out resultados --graphs ../../../graphs/wd_oscillater/pex` |
@@ -1125,7 +1157,7 @@ La configuración se guarda en `celdas/<celda>.json`. Para ver redes internas en
 | 29–30/11 | schmitt, bias, comparadores y oscilador cerrados con DRC, LVS y PEX |
 | 03–04/12 | wd_clkmon rediseñado y ruteado; LVS oficial y PEX |
 | 15–16/12 | Netlists de clkmon; esquemáticos redibujados; presentaciones |
-| 27/12 | one_bit: celdas colocadas. Documentación unificada |
+| 27/12 | one_bit ruteado y verificado (DRC, LVS y PEX). Formato único de gráficos. Documentación unificada |
 
 # 13. Glosario
 
@@ -1152,7 +1184,7 @@ La configuración se guarda en `celdas/<celda>.json`. Para ver redes internas en
 - [Analog Layout Guide (TVIP, Northeastern / UC Berkeley)](https://neu-ucb-tvip.github.io/tvip-analog-workspace/Analog_Layout_Guide)
 - [D. Graham, Analog layout (WVU EE551)](https://community.wvu.edu/~dwgraham/classes/ee551/slides/analog_layout.pdf)
 - [B. Boser, EE240B Layout (UC Berkeley)](https://www2-bsac.eecs.berkeley.edu/~boser/courses/240B/lectures/M14%20Layout.pdf)
-- [A. Niknejad y B. Boser, EECS 240 Device Matching](https://rfic.eecs.berkeley.edu/ee240sp06/pdf/topic17.pdf), basado en A. Hastings, *The Art of Analog Layout*
+- [A. Niknejad y B. Boser, EECS 240 Lecture 2: CMOS, passive devices](https://rfic.eecs.berkeley.edu/courses/ee240sp06/pdf/lect2.pdf); cita a A. Hastings, *The Art of Analog Layout*
 - Cadence: [Current Mirrors in Analog Layout](https://community.cadence.com/cadence_blogs_8/b/cic/posts/current-mirrors-in-analog-layout), [More Current Mirrors](https://community.cadence.com/cadence_blogs_8/b/cic/posts/more-current-mirrors-in-analog-layout), [Not Just Transistors](https://community.cadence.com/cadence_blogs_8/b/cic/posts/analog-layout-not-just-transistors)
 - [Layout-dependent effects in analog design (eeNews Europe)](https://www.eenewseurope.com/en/layout-dependent-effects-in-analog-design)
 - [GF180MCU: guías de diseño analógico](https://gf180mcu-pdk.readthedocs.io/en/latest/physical_verification/design_manual/drm_05_4.html) y [SkyWater: extracción de parásitos](https://skywater-pdk.readthedocs.io/en/main/_sources/rules/rcx.rst.txt)
