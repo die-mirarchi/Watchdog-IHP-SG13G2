@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Analiza out/cm_*.txt (run_clkmon_pex_vs_sch.py) -> resultados/clkmon_pex_vs_sch_{metricas,resumen}.csv y el PNG.
+"""Analiza out/cm_*.txt (run_clkmon_pex_vs_sch.py) -> resultados/clkmon_pex_vs_sch_{metricas,resumen}.csv y las figuras.
 Métricas (los flancos de CLK salen del mismo generador que el banco):
   det0 / det1: detección con CLK detenido en 0 (desde 1,5 ms) y en 1 (desde 7,5 ms): desde el último flanco hasta que
               CLK_LOST cruza VDD/2 en subida.
@@ -15,7 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from run_clkmon_pex_vs_sch import clk_edges, CASOS
 OUT = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith('--') else os.path.join(HERE, 'out')
 RES = sys.argv[2] if len(sys.argv) > 2 and not sys.argv[2].startswith('--') else os.path.join(HERE, 'resultados')
-GR = sys.argv[sys.argv.index('--graphs') + 1] if '--graphs' in sys.argv else None
+GR = sys.argv[sys.argv.index('--graphs') + 1] if '--graphs' in sys.argv else os.path.join(HERE, '..', '..', '..', 'graphs', 'wd_clkmon', 'pex')
 os.makedirs(RES, exist_ok=True)
 CASO = {'ss': 'lento (ss, R/C wcs, −40 °C, 1,08 V)', 'tt': 'típico (tt, 27 °C, 1,2 V)', 'ff': 'rápido (ff, R/C bcs, 85 °C, 1,32 V)'}
 E = np.array(clk_edges())
@@ -83,22 +83,30 @@ for c in CASOS:
               f"({100*(p['det1_us']/s['det1_us']-1):+.2f} %) | VA,VB máx {s['VAmax_mV']:.1f},{s['VBmax_mV']:.1f}/{p['VAmax_mV']:.1f},{p['VBmax_mV']:.1f} mV | "
               f"VG {s['VG_V']*1e3:.1f}/{p['VG_V']*1e3:.1f} mV | IDD {s['IDD_nA']:.1f}/{p['IDD_nA']:.1f} nA | funcional sch {s['funcional']} pex {p['funcional']}")
     else: print(c, 'incompleto:', [(r['tag'], r.get('nota')) for r in rows if r['caso'] == c and not r['ok']])
-import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
-cs = [c for c in CASOS if get('sch', c) and get('pex', c)]
-if cs:
-    fig, ax = plt.subplots(2, len(cs), figsize=(4.4 * len(cs), 6.4), squeeze=False)
-    for j, c in enumerate(cs):
-        for net, col, ls in (('sch', '#2b2b2b', '-'), ('pex', '#d1495b', '--')):
-            r = get(net, c); d = load(f"{OUT}/{r['tag']}.txt"); t = d['time'] * 1e3
-            ax[0, j].plot(t, d['vx1a'], color=col, ls=ls, lw=1.0, label=f'{net}: V(A)')
-            ax[0, j].plot(t, d['vx1b'], color=col, ls=ls, lw=1.0, alpha=0.45, label=f'{net}: V(B)')
-            ax[0, j].plot(t, d['vclk_lost'], color=col, ls=':', lw=0.9)
-            k = (t > LAST1 * 1e3 - 0.1) & (t < LAST1 * 1e3 + 1.25 * r['det0_us'] / 1e3)
-            ax[1, j].plot(t[k], d['vx1a'][k], color=col, ls=ls, lw=1.1, label=f"{net}: det0 = {r['det0_us']:.0f} µs")
-            ax[1, j].plot(t[k], d['vclk_lost'][k], color=col, ls=':', lw=0.9)
-        ax[0, j].set(title=CASO[c], xlabel='t (ms)', ylabel='V (V)'); ax[0, j].legend(fontsize=7, loc='upper right')
-        ax[1, j].set(title='CLK detenido en 0: V(A) y CLK_LOST', xlabel='t (ms)', ylabel='V (V)'); ax[1, j].legend(fontsize=7)
-    fig.suptitle(f'wd_clkmon · esquemático vs PEX · ruido numérico de la detección {ruido:.3f} %', x=0.01, ha='left', fontweight='bold')
-    fig.tight_layout(); png = f'{RES}/clkmon_pex_vs_sch.png'; fig.savefig(png, dpi=130)
-    if GR: os.makedirs(GR, exist_ok=True); fig.savefig(f'{GR}/clkmon_pex_vs_sch.png', dpi=130)
-    print('gráfico:', png)
+# Figuras con el formato de la sección Results de «entrevista» (PDF y PNG)
+sys.path.insert(0, os.path.join(HERE, '..', '..', '..', 'scripts', 'plot'))
+import wd_style as wd
+if all(get(n, c) for n in ('sch', 'pex') for c in CASOS):
+    cs = ('ss', 'tt', 'ff')
+    f, a = wd.fig()
+    wd.corners(a, [get('sch', c)['det0_us'] for c in cs], [get('pex', c)['det0_us'] for c in cs],
+               ['ss, R/C max\n−40 °C, 1.08 V', 'tt, R/C typ\n27 °C, 1.2 V', 'ff, R/C min\n85 °C, 1.32 V'], 'Detection time (µs)')
+    wd.save(f, GR, 'clkmon_det')
+    s, p = (load(f"{OUT}/{get(n, 'tt')['tag']}.txt") for n in ('sch', 'pex'))
+    f, a = wd.fig()
+    t0, t1 = 1.2, 2.4
+    ck = [(0.0, 0.0)] + [(e * 1e3, i % 2) for i, e in enumerate(E, 1) if e < 1.5e-3]
+    lv = [y for x, y in ck if x <= t0][-1]
+    ck = [(t0, lv)] + [q for q in ck if q[0] > t0] + [(t1, ck[-1][1])]
+    a.step([x for x, _ in ck], [1.48 + 0.25 * y for _, y in ck], where='post', color=wd.GRAY, lw=0.9)
+    ms, mp = win(s['time'], t0 * 1e-3, t1 * 1e-3), win(p['time'], t0 * 1e-3, t1 * 1e-3)
+    wd.pair(a, s['time'][ms] * 1e3, s['vx1a'][ms], p['time'][mp] * 1e3, p['vx1a'][mp], 10)
+    a.plot(s['time'][ms] * 1e3, s['vclk_lost'][ms], color=wd.RED)
+    a.plot(p['time'][mp] * 1e3, p['vclk_lost'][mp], color=wd.BLUE, ls='--')
+    a.axvline(1.5, color='k', ls=':', lw=0.7)
+    a.text(1.56, 1.6, 'CLK', color=wd.GRAY, va='center', fontsize=8)
+    a.text(2.38, 1.25, 'CLK_LOST', ha='right', fontsize=8)
+    a.text(1.97, 0.45, r'V$_A$', fontsize=8)
+    a.set(xlim=(t0, t1), ylim=(-0.05, 1.82), xlabel='Time (ms)', ylabel='Voltage (V)')
+    a.legend(loc='upper left', bbox_to_anchor=(0, 0.75))
+    wd.save(f, GR, 'clkmon_wave')

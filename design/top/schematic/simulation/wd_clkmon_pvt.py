@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # wd_clkmon_pvt.py -- wd_clkmon a nivel transistor en PVT (ngspice + PSP/OSDI), sobre el netlist exportado del top.
 # Uso (desde esta carpeta, con PDK_ROOT definido): python3 wd_clkmon_pvt.py [wd_watchdog.spice] [NPROC=4 en el entorno]
+#   Tambien acepta el extraido: python3 wd_clkmon_pvt.py ../../../../verification/pex/clkmon/wd_clkmon_pex.spice
 # CLK ideal de T = 123 us (el periodo mas lento posible, peor caso de falsa deteccion):
 #   0-1,5 ms corre; 1,5-6 ms detenido en 0; 6-7,5 ms corre; 7,5-12 ms detenido en 1; 12-13 ms corre.
 # PASS: CLK_LOST = 0 con reloj, = 1 detenido, vuelve a 0 con el primer flanco; deteccion (desde el ultimo flanco) 185-2500 us.
@@ -65,6 +66,9 @@ VCK CLK 0 PWL({pw})
 x1 CLK CLK_LOST VDD VSS wd_clkmon
 .option method=gear maxord=2 reltol={rt}
 .control
+set num_threads=1
+pre_osdi {P}/libs.tech/ngspice/osdi/psp103.osdi
+pre_osdi {P}/libs.tech/ngspice/osdi/r3_cmc.osdi
 let vm={v}/2
 tran 0.5u 13m 0 {tm}
 meas tran fa1 MAX v(clk_lost) FROM=0.2m TO=1.5m

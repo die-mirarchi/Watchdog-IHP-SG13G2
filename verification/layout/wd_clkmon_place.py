@@ -97,6 +97,10 @@ ym0 = ytop - 4.80 - 0.24 - 0.70 - 3.31
 put(MP0, xm0, ym0, 'MP0')
 bar(xm0, ym0 - 1.00, xm0 + 2.68, ym0 - 0.70, False, True)
 box(NW, xm0 - 0.31, ym0 - 1.31, xm0 + 2.99, ym0 + 3.31)
+# Un solo pozo para MP0, xsb y xsa (los tres a VDD): sin ranuras entre pozos ni escalones junto a los taps (NW.d)
+nwr = Ro - 3.78 - 0.24                                # borde interior del NWell de xsa
+box(NW, Lo + 1.75, ym0 + 3.31, nwr, ytop - 4.80 - 0.24)
+box(NW, xm0 + 2.99, ytop - 9.60 - 0.24, nwr, ytop - 4.80 - 0.24)
 # ================= descargas hv a la derecha: MN1 abajo (junto a xsa: A, y a xi2: CLKP),
 # MN2 arriba (junto a xi1: CLKN, y del lado de xsb: B); intercambiadas respecto del arreglo original
 xh = Ro + 0.22 + 0.80 + 0.52                          # bbox rotado del nmosHV: −0,82…0,52 en x
@@ -112,6 +116,8 @@ def vs(bl, tl): return pc('via_stack', {'b_layer': bl, 't_layer': tl, 'vn_column
 def vs2(bl, tl, nc, nr): return pc('via_stack', {'b_layer': bl, 't_layer': tl, 'vn_columns': nc, 'vn_rows': nr})
 V12, V13, V23 = vs('Metal1', 'Metal2'), vs('Metal1', 'Metal3'), vs('Metal2', 'Metal3')
 VG3 = pc('via_stack', {'b_layer': 'GatPoly', 't_layer': 'Metal3', 'vn_columns': 2, 'vn_rows': 1})   # G: contacto doble
+def pad2(x, y, d=0):                                  # M2 de 0,30 x 0,50 µm para una pila M1-M3 (M2.d); d: hacia arriba o abajo
+    box(M2L, x - 0.15, y - 0.25 + d * 0.15, x + 0.15, y + 0.25 + d * 0.15)
 def via(cell, x, y): top.insert(pya.DCellInstArray(cell.cell_index(), pya.DTrans(pya.DVector(g(x), g(y)))))
 # Unidad 0,15/10 en (x0, y0): contactos S/D centrados en x0 + 0,15 y x0 + 10,59, y0 + 0,15 (M1 de 0,16 × 0,26);
 # poly de x0 + 0,37 a x0 + 10,37 y de y0 − 0,105 a y0 + 0,405.
@@ -235,36 +241,36 @@ via(V23H, rbR.center().x, yG3); v2(rbR.center().x, yG3, rbR.center().y)
 box(M1L, rbR.center().x - 0.35, rbR.bottom, rbR.center().x + 0.35, rbR.top + 0.04); via(V12H, rbR.center().x, rbR.center().y)
 # --- MP0: S y barra ntap al riel VDD de la lógica
 for yy in (mp0[-1].bottom + 0.40, mp0[-1].top - 0.40): h1(xS0 - 0.08, xvr, yy, 0.30)
-box(M1L, mp0[-1].left, ym0 - 0.70, mp0[-1].right, mp0[-1].bottom + 0.1)
+box(M1L, mp0[-1].left, ym0 - 0.70, mp0[-1].left + 0.23, mp0[-1].bottom + 0.25)
 # --- A: M3 y = 19,00 → CA (pila M3→TM1), xsa.IN (M2 x = 33,47) y MN1 (D = terminal de abajo)
 xAi, xMN = pIA.x, mn1b.center().x
-h3(xR1 - 0.15 - 0.70, xMN, yA)
+h3(xR1 - 0.15 - 0.70, xMN + 0.145, yA, 0.30)
 via(V23, xAi, yA); v2(xAi, yA, pIA.y); via(V12, xAi, pIA.y)
 pd = term_pad(mn1b); via(V23, xMN, yA); v2(xMN, yA, pd.y); via(V12, xMN, pd.y)
 # --- B: M3 y = 19,53 → CB (pila M3→TM1), M2 x = xsb.IN hasta xsb.IN y MN2 (D = terminal de arriba, M3 y = 28,055)
 xBi = pIB.x; pdB = term_pad(mn2t)
-h3(XOUT, xBi, yv); via(V23, xBi, yv); v2(xBi, yv, pdB.y); via(V12, xBi, pIB.y)
-via(V23, xBi, pdB.y); h3(xBi, xMN, pdB.y); via(V13, xMN, pdB.y)
+h3(XOUT, xBi + 0.145, yv, 0.30); via(V23, xBi, yv); v2(xBi, yv, pdB.y); via(V12, xBi, pIB.y)
+via(V23, xBi, pdB.y); h3(xBi, xMN, pdB.y); via(V13, xMN, pdB.y); pad2(xMN, pdB.y, 1)
 # --- placas superiores: pila M3→TM1 fuera del Metal5 (≥ 0,6 µm) y toma TM1 vertical hasta la placa
 for xt, yt in ((12.00, yA + 0.05), (20.70, yv)):      # tomas TM1 dentro del borde de la placa (TM1.a)
     via(V3T, xt, yt); box(M4L, xt - 0.20, yt - 0.20, xt + 0.20, yt + 0.20)
     box(TM1L, xt - 0.82, m5T - 1.20, xt + 0.82, yt + 0.82)
 # --- SA: xsa.OUT → M3 → M2 x = 32,20 → M3 → xn.A
 xSA = 32.20
-via(V13, pSA.x, pSA.y); h3(pSA.x, xSA, pSA.y); via(V23, xSA, pSA.y); v2(xSA, pSA.y, pnA.y)
-via(V23, xSA, pnA.y); h3(xSA, pnA.x, pnA.y); via(V13, pnA.x, pnA.y)
+via(V13, pSA.x, pSA.y); pad2(pSA.x, pSA.y); h3(pSA.x, xSA, pSA.y); via(V23, xSA, pSA.y); v2(xSA, pSA.y, pnA.y)
+via(V23, xSA, pnA.y); h3(xSA, pnA.x, pnA.y); via(V13, pnA.x, pnA.y); pad2(pnA.x, pnA.y)
 # --- SB: xsb.OUT → M3 → M2 (x = 30,45) → M3 → xn.B
 xSB = 30.45
-via(V13, pSB.x, pSB.y); h3(pSB.x, xSB, pSB.y); via(V23, xSB, pSB.y); v2(xSB, pSB.y, pnB.y)
-via(V23, xSB, pnB.y); h3(xSB, pnB.x, pnB.y); via(V13, pnB.x, pnB.y)
+via(V13, pSB.x, pSB.y); pad2(pSB.x, pSB.y); h3(pSB.x, xSB, pSB.y); via(V23, xSB, pSB.y); v2(xSB, pSB.y, pnB.y)
+via(V23, xSB, pnB.y); h3(xSB, pnB.x, pnB.y); via(V13, pnB.x, pnB.y); pad2(pnB.x, pnB.y)
 # --- CLKN: xi1.Y ↔ xi2.A ↔ compuerta de MN2 (M2 x = 33,55)
 xCN = 33.55; g2 = gate_contact(mn2g)
 via(V12, xCN, pY1.center().y); v2(xCN, pY1.center().y, pA2.y); via(V23, xCN, pA2.y)
-h3(pA2.x, xCN, pA2.y); via(V13, pA2.x, pA2.y)
-via(V23, xCN, g2.y); h3(xCN, g2.x, g2.y); via(V13, g2.x, g2.y)
+h3(pA2.x, xCN, pA2.y); via(V13, pA2.x, pA2.y); pad2(pA2.x, pA2.y, -1)
+via(V23, xCN, g2.y); h3(xCN, g2.x, g2.y); via(V13, g2.x, g2.y); pad2(g2.x, g2.y, -1)
 # --- CLKP: xi2.Y → M3 → M2 → compuerta de MN1
 xCP = 32.875; g1 = gate_contact(mn1g); yCP = pY2.center().y
-via(V13, xCP, yCP); h3(xCP, g1.x, yCP); via(V23, g1.x, yCP); v2(g1.x, yCP, g1.y); via(V12, g1.x, g1.y)
+via(V13, xCP, yCP); pad2(xCP, yCP, 1); h3(xCP, g1.x, yCP); via(V23, g1.x, yCP); v2(g1.x, yCP, g1.y); via(V12, g1.x, g1.y)
 # --- VSS: fuentes de MN1/MN2 al anillo derecho; rieles VSS de las filas al anillo superior; placas inferiores y RB
 for b in (mn1t, mn2b): box(M1L, b.left, b.center().y - 0.13, W - T, b.center().y + 0.13)
 for xr in (Lo, Ro): box(M1L, xr - 0.22, ytop - 0.10, xr + 0.22, H - T)

@@ -63,6 +63,7 @@ VSS VSS 0 0
 VCK CLK 0 PWL({clk_pwl(v)})
 X1 CLK CLK_LOST VDD VSS wd_clkmon
 .control
+set num_threads=1
 set wr_singlescale
 set wr_vecnames
 tran 0.5u {TEND * 1e3:g}m 0 {tmax}
