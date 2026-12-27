@@ -1,12 +1,12 @@
 # Kit de dispositivos de wd_por (sin ruteo): todas las instancias del .sch, listas para ordenar y rutear a mano.
 # Uso (desde la raíz del repo): python3 verification/layout/wd_por_devices.py design/blocks/por/layout/wd_por.gds
 #   o: klayout -b -r verification/layout/wd_por_devices.py -rd out=design/blocks/por/layout/wd_por.gds   (PDK_ROOT: /foss/pdks)
-# Resistores largos en unidades rectas según la decisión 0001 (LVS suma en serie las de igual w, ps y b):
+# Resistores largos en unidades rectas según docs/Watchdog_SG13G2.md §7.8 (LVS suma en serie las de igual w, ps y b):
 #   R1 (VDD–VD)   rhigh 0,5/320 → 10 × 32 µm     R2 (VD–VSS)  rhigh 0,5/385 → 11 × 35 µm
 #   R4 (VDD–X)    rhigh 0,5/675 → 27 × 25 µm     R3 (VOKB–DELAY) rhigh 0,5/65, barra recta
 #   Cada arreglo lleva un dummy de la misma unidad en cada extremo (terminales a una sola red → LVS con --purge_devices).
 #   Paso de 1,40 µm: SalBlock/EXTBlock separados ≥ 0,5 µm (Sal.b 0,42, EXTB.b 0,31) sin rellenos; para bajarlo a 1,2 µm
-#   rellenar los huecos como en el bias (flujo_y_lecciones.md §4).
+#   rellenar los huecos como en el bias (docs/Watchdog_SG13G2.md §9.3).
 # M1 nmos 0,3/9,9 · M3 pmos 2/0,13 · C1 cmim 64×64 · x1 schmitt (WD_schmitt) · x2 and2_1 · x3 buf_1.
 # Cada instancia lleva su nombre del esquemático como propiedad 1; las unidades, R1.1…R1.10, etc., y los dummies R1.D…
 # Sin taps ni anillos (DRC esperado solo LU.* hasta agregarlos).

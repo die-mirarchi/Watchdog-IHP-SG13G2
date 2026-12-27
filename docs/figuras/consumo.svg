@@ -1,0 +1,26 @@
+<svg width="760" height="190" xmlns="http://www.w3.org/2000/svg" class="chart" viewBox="0 0 760 190" role="img" aria-label="Consumo por bloque" font-family="IBM Plex Sans,system-ui,sans-serif"><style>svg{--bg:#f7f6f2;--card:#ffffff;--ink:#1d2329;--muted:#5c6670;--line:#dcd9d0;--acc:#0b6e99;--wire:#1b2a3a;--gfill:#ffffff;--net:#0b6e99;--rail:#a1452b;--size:#6b4fa0;--hi:#b3261e;--hibg:#fbe9e7;--md:#8a5a00;--mdbg:#fdf3dc;--lo:#2f6b3a;--lobg:#e6f2e7;--pr:#a1452b;--prbg:#fbe8e1;--vr:#2f6b3a;--vrbg:#e6f2e7;--ca:#0b6e99;--cabg:#e2f0f7;--hy:#6b4fa0;--hybg:#efe9f7;--code:#f1efe8;--padf:#f3e3d8;--grbg:#eceae4;color:#1d2329;font-family:"Segoe UI",Arial,sans-serif;background:#fff}.chart{width:100%;height:auto;display:block;--s1:#257de0;--s2:#f47230;--s3:#00b894;--neu:#7a828a}:root:not([data-theme="light"]) .chart{--s1:#338ced;--s2:#e76624;--s3:#00a888;--neu:#8e979f}:root[data-theme="dark"] .chart{--s1:#338ced;--s2:#e76624;--s3:#00a888;--neu:#8e979f}.chart .ch-grid{stroke:var(--line);stroke-width:1}.chart .ch-axis{stroke:var(--muted);stroke-width:1}.chart .ch-ref{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4}.chart .ch-band{fill:var(--muted);opacity:.12}.chart .ch-arrow{fill:var(--muted)}.chart text{fill:var(--ink)}.chart .ch-tick{font-size:11px;fill:var(--muted)}.chart .ch-lab{font-size:12px;fill:var(--muted)}.chart .ch-note{font-size:11px;fill:var(--muted)}.chart .ch-leg{font-size:12px;fill:var(--ink)}.chart .ch-val{font-size:11.5px;fill:var(--ink);font-variant-numeric:tabular-nums}.chart .ch-line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.chart .ch-line.s1{stroke:var(--s1)}.chart .ch-line.s2{stroke:var(--s2)}.chart .ch-line.s3{stroke:var(--s3)}.chart .ch-line.ch-neutral{stroke:var(--neu)}.chart .ch-dot{stroke:var(--card);stroke-width:1.5}.chart .ch-dot.s1,.chart .ch-bar.s1{fill:var(--s1)}.chart .ch-dot.s2,.chart .ch-bar.s2{fill:var(--s2)}.chart .ch-dot.s3{fill:var(--s3)}.chart .ch-dot.ch-neutral{fill:var(--neu)}</style>
+<line class="ch-axis" x1="290.0" x2="590.0" y1="150.0" y2="150.0"/>
+<line class="ch-axis" x1="290.0" x2="290.0" y1="150.0" y2="154.0"/>
+<text class="ch-tick" x="290.0" y="166.0" text-anchor="middle">0</text>
+<line class="ch-axis" x1="365.0" x2="365.0" y1="150.0" y2="154.0"/>
+<text class="ch-tick" x="365.0" y="166.0" text-anchor="middle">2</text>
+<line class="ch-axis" x1="440.0" x2="440.0" y1="150.0" y2="154.0"/>
+<text class="ch-tick" x="440.0" y="166.0" text-anchor="middle">4</text>
+<line class="ch-axis" x1="515.0" x2="515.0" y1="150.0" y2="154.0"/>
+<text class="ch-tick" x="515.0" y="166.0" text-anchor="middle">6</text>
+<line class="ch-axis" x1="590.0" x2="590.0" y1="150.0" y2="154.0"/>
+<text class="ch-tick" x="590.0" y="166.0" text-anchor="middle">8</text>
+<text class="ch-lab" x="440.0" y="182.0" text-anchor="middle">corriente de VDD en tt, 27 °C, 1,2 V (µA)</text>
+<rect class="ch-bar s1" x="290.0" y="21.0" width="289.1" height="20" rx="3"><title>Oscilador (bias, 2 comparadores, divisor, RC): 7,710 µA (PVT 5,33–10,53 µA)</title></rect>
+<text class="ch-tick" x="282" y="35.0" text-anchor="end">Oscilador (bias, 2 comparadores, divisor, RC)</text>
+<text class="ch-val" x="585.1" y="35.0">7,71 µA · PVT 5,33–10,53</text>
+<rect class="ch-bar s1" x="290.0" y="55.0" width="42.0" height="20" rx="3"><title>wd_por: 1,120 µA (PVT 0,70–1,85 µA)</title></rect>
+<text class="ch-tick" x="282" y="69.0" text-anchor="end">wd_por</text>
+<text class="ch-val" x="338.0" y="69.0">1,12 µA · PVT 0,70–1,85</text>
+<rect class="ch-bar s1" x="290.0" y="89.0" width="14.1" height="20" rx="3"><title>wd_clkmon (03/12): 0,376 µA (PVT 0,20–0,73 µA)</title></rect>
+<text class="ch-tick" x="282" y="103.0" text-anchor="end">wd_clkmon</text>
+<text class="ch-val" x="310.1" y="103.0">0,376 µA · PVT 0,20–0,73</text>
+<rect class="ch-bar s1" x="290.0" y="123.0" width="2.0" height="20" rx="3"><title>Lógica (fuga + dinámica): 0,020 µA (PVT hasta ≈ 1,2 (fuga ff/85 °C/1,32 V) µA)</title></rect>
+<text class="ch-tick" x="282" y="137.0" text-anchor="end">Lógica (fuga + dinámica)</text>
+<text class="ch-val" x="296.8" y="137.0">0,020 µA · PVT hasta ≈ 1,2 (fuga ff/85 °C/1,32 V)</text>
+</svg>

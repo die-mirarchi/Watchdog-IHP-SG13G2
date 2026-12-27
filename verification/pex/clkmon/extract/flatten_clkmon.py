@@ -11,7 +11,7 @@ except ImportError:
     import klayout.db as pya
 try: SRC, DST = src, dst                                  # klayout -zz -r ... -rd src=... -rd dst=...
 except NameError: SRC, DST = sys.argv[1], sys.argv[2]
-# (nombre, capa de metal, capa de texto, x, y) en µm: sobre pistas del nivel superior (ver docs/layout/wd_clkmon_layout.md §3.2)
+# (nombre, capa de metal, capa de texto, x, y) en µm: sobre pistas del nivel superior (ver docs/Watchdog_SG13G2.md §7.5)
 PROBES = [('A', (30, 0), (30, 25), 24.00, 19.00),       # M3 de A (y = 19,00) hacia MN1/xsa
           ('B', (30, 0), (30, 25), 24.00, 19.53),       # M3 de B (y = 19,53) hacia xsb/MN2
           ('G', (30, 0), (30, 25), 20.00, 28.62),       # M3 de las compuertas del espejo

@@ -1,0 +1,103 @@
+<svg width="1000" height="460" class="sch wide" viewBox="0 0 1000 460" role="img" aria-label="wd_watchdog (top, wd_watchdog.sch)" xmlns="http://www.w3.org/2000/svg"><style>svg{--bg:#f7f6f2;--card:#ffffff;--ink:#1d2329;--muted:#5c6670;--line:#dcd9d0;--acc:#0b6e99;--wire:#1b2a3a;--gfill:#ffffff;--net:#0b6e99;--rail:#a1452b;--size:#6b4fa0;--hi:#b3261e;--hibg:#fbe9e7;--md:#8a5a00;--mdbg:#fdf3dc;--lo:#2f6b3a;--lobg:#e6f2e7;--pr:#a1452b;--prbg:#fbe8e1;--vr:#2f6b3a;--vrbg:#e6f2e7;--ca:#0b6e99;--cabg:#e2f0f7;--hy:#6b4fa0;--hybg:#efe9f7;--code:#f1efe8;--padf:#f3e3d8;--grbg:#eceae4;color:#1d2329;font-family:"Segoe UI",Arial,sans-serif;background:#fff}/* esquemáticos dibujados (svg.sch) */
+svg.sch{width:100%;height:auto;display:block;font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}.figure svg.sch{max-width:820px;margin:0 auto}.figure svg.sch.wide{max-width:100%}svg.sch .w{fill:none;stroke:var(--wire,#1b2a3a);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}svg.sch .rail{stroke-width:2.4}svg.sch .plate{stroke-width:2.6}svg.sch .g{fill:var(--gfill,#fff);stroke:var(--wire,#1b2a3a);stroke-width:1.6}svg.sch .bub{fill:var(--gfill,#fff);stroke:var(--wire,#1b2a3a);stroke-width:1.4}svg.sch .ar{fill:var(--wire,#1b2a3a)}svg.sch .dot{fill:var(--wire,#1b2a3a)}svg.sch .lb{font-size:11px;fill:var(--ink,#1a1a1a)}svg.sch .net{font-size:12px;font-weight:600;fill:var(--net,#0b6e99)}svg.sch .rl{font-size:11px;font-weight:600;fill:var(--rail,#a1452b)}svg.sch .dn{font-size:11.5px;font-weight:600;fill:var(--ink,#1a1a1a)}svg.sch .sz{font-size:10.5px;fill:var(--size,#6b4fa0)}svg.sch .pm{font-size:13px;fill:var(--ink,#1a1a1a)}svg.sch .nt{font-size:10.5px;fill:var(--muted,#5c6670)}svg.sch .blk{fill:var(--gfill)}svg.sch .pad{fill:var(--padf,#f3e3d8)}svg.sch .hl{fill:var(--cabg);stroke:var(--ca);stroke-width:1.2;stroke-dasharray:6 4}svg.sch .hlt{font-size:12px;font-weight:600;fill:var(--ca)}svg.sch .ax{stroke:var(--line)}svg.sch .dsh{stroke-dasharray:4 4;stroke:var(--muted)}</style>
+<rect class="g blk" x="110" y="40" width="130" height="60" rx="4"/>
+<text class="dn" x="175.0" y="34.0" text-anchor="middle">x3</text>
+<text class="sz" x="175.0" y="114.0" text-anchor="middle">wd_por</text>
+<text class="lb" x="234.0" y="74.0" text-anchor="end">POR_DET_N</text>
+<rect class="g blk" x="110" y="150" width="130" height="60" rx="4"/>
+<text class="dn" x="175.0" y="144.0" text-anchor="middle">x1</text>
+<text class="sz" x="175.0" y="224.0" text-anchor="middle">wd_oscillater</text>
+<text class="lb" x="234.0" y="184.0" text-anchor="end">CLK</text>
+<text class="lb" x="140.0" y="76.0" text-anchor="middle">POR v3</text>
+<text class="lb" x="160.0" y="186.0" text-anchor="middle">RC 10,24 kHz</text>
+<rect class="g blk" x="290" y="150" width="110" height="60" rx="4"/>
+<text class="dn" x="345.0" y="144.0" text-anchor="middle">x6</text>
+<text class="sz" x="345.0" y="224.0" text-anchor="middle">wd_clkmon</text>
+<text class="lb" x="296.0" y="184.0" text-anchor="start">CLK</text>
+<text class="lb" x="394.0" y="184.0" text-anchor="end">CLK_LOST</text>
+<polyline class="w" points="240.0,180.0 290.0,180.0"/>
+<circle class="dot" cx="265.0" cy="180.0" r="2.8"/>
+<polyline class="w" points="265.0,180.0 265.0,232.0"/>
+<circle class="bub" cx="265.0" cy="232.0" r="2.2"/>
+<text class="net" x="259.0" y="236.0" text-anchor="end">CLK</text>
+<polygon class="g" points="420,167.0 420,193.0 444,180"/>
+<circle class="bub" cx="447.6" cy="180" r="3.6"/>
+<text class="dn" x="434.0" y="161.0" text-anchor="middle">x8</text>
+<text class="sz" x="434.0" y="206.0" text-anchor="middle">inv_1</text>
+<polyline class="w" points="400.0,180.0 420.0,180.0"/>
+<path class="g" d="M520,64.0 L540,64.0 A21.0,21.0 0 0 1 540,106.0 L520,106.0 Z"/>
+<text class="dn" x="540.0" y="58.0" text-anchor="middle">x9</text>
+<text class="sz" x="540.0" y="119.0" text-anchor="middle">and2_1</text>
+<polyline class="w" points="240.0,70.0 480.0,70.0 480.0,74.5 520.0,74.5"/>
+<polyline class="w" points="451.2,180.0 495.0,180.0 495.0,95.5 520.0,95.5"/>
+<text class="net" x="465.0" y="174.0" text-anchor="middle">CLK_OK</text>
+<text class="net" x="360.0" y="64.0" text-anchor="middle">POR_DET_N</text>
+<rect class="g blk" x="640" y="60" width="140" height="70" rx="4"/>
+<text class="dn" x="710.0" y="54.0" text-anchor="middle">x2</text>
+<text class="sz" x="710.0" y="144.0" text-anchor="middle">wd_reset_sync</text>
+<text class="lb" x="646.0" y="89.0" text-anchor="start">POR_RAW_N</text>
+<polyline class="w" points="640.0,107.0 647.0,112.0 640.0,117.0"/>
+<text class="lb" x="650.0" y="116.0" text-anchor="start">CLK</text>
+<text class="lb" x="774.0" y="99.0" text-anchor="end">POR_B</text>
+<polyline class="w" points="561.0,85.0 640.0,85.0"/>
+<text class="net" x="602.0" y="79.0" text-anchor="middle">POR_RAW_N</text>
+<polyline class="w" points="640.0,112.0 612.0,112.0"/>
+<circle class="bub" cx="612.0" cy="112.0" r="2.2"/>
+<text class="net" x="606.0" y="116.0" text-anchor="end">CLK</text>
+<polyline class="w" points="780.0,95.0 830.0,95.0"/>
+<circle class="bub" cx="830.0" cy="95.0" r="2.2"/>
+<text class="net" x="836.0" y="99.0" text-anchor="start">POR_B</text>
+<text class="nt" x="642.0" y="160.0" text-anchor="start">POR_B → todos los FF y los latches de configuración</text>
+<rect class="g blk" x="430" y="236" width="120" height="84" rx="4"/>
+<text class="dn" x="490.0" y="230.0" text-anchor="middle">x4</text>
+<text class="sz" x="490.0" y="334.0" text-anchor="middle">WDI_INPUT</text>
+<text class="lb" x="436.0" y="260.0" text-anchor="start">WDI_IN</text>
+<polyline class="w" points="430.0,273.0 437.0,278.0 430.0,283.0"/>
+<text class="lb" x="440.0" y="282.0" text-anchor="start">CLK</text>
+<text class="lb" x="436.0" y="304.0" text-anchor="start">POR_B</text>
+<text class="lb" x="544.0" y="282.0" text-anchor="end">WDI_EDGE</text>
+<polyline class="w" points="430.0,278.0 400.0,278.0"/>
+<circle class="bub" cx="400.0" cy="278.0" r="2.2"/>
+<text class="net" x="394.0" y="282.0" text-anchor="end">CLK</text>
+<polyline class="w" points="430.0,300.0 400.0,300.0"/>
+<circle class="bub" cx="400.0" cy="300.0" r="2.2"/>
+<text class="net" x="394.0" y="304.0" text-anchor="end">POR_B</text>
+<rect class="g blk" x="640" y="180" width="170" height="220" rx="4"/>
+<text class="dn" x="725.0" y="174.0" text-anchor="middle">x5</text>
+<text class="sz" x="725.0" y="414.0" text-anchor="middle">wd_digital (wd_control + counter17 + tiehi)</text>
+<polyline class="w" points="640.0,200.0 647.0,205.0 640.0,210.0"/>
+<text class="lb" x="650.0" y="209.0" text-anchor="start">CLK</text>
+<text class="lb" x="646.0" y="239.0" text-anchor="start">POR_B</text>
+<text class="lb" x="646.0" y="282.0" text-anchor="start">WDI_EDGE</text>
+<text class="lb" x="646.0" y="349.0" text-anchor="start">SET1</text>
+<text class="lb" x="646.0" y="379.0" text-anchor="start">SET0</text>
+<text class="lb" x="804.0" y="214.0" text-anchor="end">RESET</text>
+<text class="lb" x="804.0" y="254.0" text-anchor="end">BOOT</text>
+<text class="lb" x="804.0" y="284.0" text-anchor="end">ACTIVE</text>
+<polyline class="w" points="640.0,205.0 610.0,205.0"/>
+<circle class="bub" cx="610.0" cy="205.0" r="2.2"/>
+<text class="net" x="604.0" y="209.0" text-anchor="end">CLK</text>
+<polyline class="w" points="640.0,235.0 610.0,235.0"/>
+<circle class="bub" cx="610.0" cy="235.0" r="2.2"/>
+<text class="net" x="604.0" y="239.0" text-anchor="end">POR_B</text>
+<polyline class="w" points="550.0,278.0 640.0,278.0"/>
+<polygon class="g pad" points="80,249 100,249 110,256 100,263 80,263"/>
+<text class="net" x="76.0" y="260.0" text-anchor="end">WDI_IN</text>
+<polyline class="w" points="110.0,256.0 430.0,256.0"/>
+<polygon class="g pad" points="80,338 100,338 110,345 100,352 80,352"/>
+<text class="net" x="76.0" y="349.0" text-anchor="end">SET1</text>
+<polyline class="w" points="110.0,345.0 640.0,345.0"/>
+<polygon class="g pad" points="80,368 100,368 110,375 100,382 80,382"/>
+<text class="net" x="76.0" y="379.0" text-anchor="end">SET0</text>
+<polyline class="w" points="110.0,375.0 640.0,375.0"/>
+<polyline class="w" points="810.0,210.0 890.0,210.0"/>
+<polygon class="g pad" points="890,203 910,203 920,210 910,217 890,217"/>
+<text class="net" x="926.0" y="214.0" text-anchor="start">RESET_OUT</text>
+<polyline class="w" points="810.0,250.0 840.0,250.0"/>
+<circle class="bub" cx="840.0" cy="250.0" r="2.2"/>
+<text class="net" x="846.0" y="254.0" text-anchor="start">BOOT (sin pin)</text>
+<polyline class="w" points="810.0,280.0 840.0,280.0"/>
+<circle class="bub" cx="840.0" cy="280.0" r="2.2"/>
+<text class="net" x="846.0" y="284.0" text-anchor="start">ACTIVE (sin pin)</text>
+<text class="nt" x="20.0" y="448.0" text-anchor="start">POR_RAW_N = POR_DET_N·¬CLK_LOST: la pérdida de reloj reinicia el watchdog sin activar RESET_OUT. RESET_OUT = RESET (salida de un FF).</text>
+</svg>

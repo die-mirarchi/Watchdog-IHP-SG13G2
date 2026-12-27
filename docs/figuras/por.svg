@@ -1,0 +1,80 @@
+<svg width="1000" height="400" class="sch wide" viewBox="0 0 1000 400" role="img" aria-label="wd_por (wd_por.sch)" xmlns="http://www.w3.org/2000/svg"><style>svg{--bg:#f7f6f2;--card:#ffffff;--ink:#1d2329;--muted:#5c6670;--line:#dcd9d0;--acc:#0b6e99;--wire:#1b2a3a;--gfill:#ffffff;--net:#0b6e99;--rail:#a1452b;--size:#6b4fa0;--hi:#b3261e;--hibg:#fbe9e7;--md:#8a5a00;--mdbg:#fdf3dc;--lo:#2f6b3a;--lobg:#e6f2e7;--pr:#a1452b;--prbg:#fbe8e1;--vr:#2f6b3a;--vrbg:#e6f2e7;--ca:#0b6e99;--cabg:#e2f0f7;--hy:#6b4fa0;--hybg:#efe9f7;--code:#f1efe8;--padf:#f3e3d8;--grbg:#eceae4;color:#1d2329;font-family:"Segoe UI",Arial,sans-serif;background:#fff}/* esquemáticos dibujados (svg.sch) */
+svg.sch{width:100%;height:auto;display:block;font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}.figure svg.sch{max-width:820px;margin:0 auto}.figure svg.sch.wide{max-width:100%}svg.sch .w{fill:none;stroke:var(--wire,#1b2a3a);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}svg.sch .rail{stroke-width:2.4}svg.sch .plate{stroke-width:2.6}svg.sch .g{fill:var(--gfill,#fff);stroke:var(--wire,#1b2a3a);stroke-width:1.6}svg.sch .bub{fill:var(--gfill,#fff);stroke:var(--wire,#1b2a3a);stroke-width:1.4}svg.sch .ar{fill:var(--wire,#1b2a3a)}svg.sch .dot{fill:var(--wire,#1b2a3a)}svg.sch .lb{font-size:11px;fill:var(--ink,#1a1a1a)}svg.sch .net{font-size:12px;font-weight:600;fill:var(--net,#0b6e99)}svg.sch .rl{font-size:11px;font-weight:600;fill:var(--rail,#a1452b)}svg.sch .dn{font-size:11.5px;font-weight:600;fill:var(--ink,#1a1a1a)}svg.sch .sz{font-size:10.5px;fill:var(--size,#6b4fa0)}svg.sch .pm{font-size:13px;fill:var(--ink,#1a1a1a)}svg.sch .nt{font-size:10.5px;fill:var(--muted,#5c6670)}svg.sch .blk{fill:var(--gfill)}svg.sch .pad{fill:var(--padf,#f3e3d8)}svg.sch .hl{fill:var(--cabg);stroke:var(--ca);stroke-width:1.2;stroke-dasharray:6 4}svg.sch .hlt{font-size:12px;font-weight:600;fill:var(--ca)}svg.sch .ax{stroke:var(--line)}svg.sch .dsh{stroke-dasharray:4 4;stroke:var(--muted)}</style>
+<polyline class="w rail" points="140.0,40.0 720.0,40.0"/>
+<text class="rl" x="430.0" y="30.0" text-anchor="middle">VDD</text>
+<polyline class="w" points="170.0,40.0 170.0,74.0"/>
+<polyline class="w" points="170,74.0 177,80.0 163,86.0 177,92.0 163,98.0 177,104.0 163,110.0 170,116.0"/>
+<polyline class="w" points="170.0,116.0 170.0,150.0"/>
+<text class="dn" x="158.0" y="91.0" text-anchor="end">XR1</text>
+<text class="sz" x="158.0" y="105.0" text-anchor="end">rhigh 0,5/320</text>
+<polyline class="w" points="170.0,150.0 170.0,189.0"/>
+<polyline class="w" points="170,189.0 177,195.0 163,201.0 177,207.0 163,213.0 177,219.0 163,225.0 170,231.0"/>
+<polyline class="w" points="170.0,231.0 170.0,270.0"/>
+<text class="dn" x="158.0" y="206.0" text-anchor="end">XR2</text>
+<text class="sz" x="158.0" y="220.0" text-anchor="end">rhigh 0,5/385</text>
+<polyline class="w" points="170.0,270.0 170.0,278.0"/>
+<polyline class="w rail" points="160.0,278.0 180.0,278.0"/>
+<circle class="dot" cx="170.0" cy="150.0" r="2.8"/>
+<text class="net" x="178.0" y="146.0" text-anchor="start">VD</text>
+<polyline class="w" points="330.0,40.0 330.0,79.0"/>
+<polyline class="w" points="330,79.0 337,85.0 323,91.0 337,97.0 323,103.0 337,109.0 323,115.0 330,121.0"/>
+<polyline class="w" points="330.0,121.0 330.0,160.0"/>
+<text class="dn" x="318.0" y="96.0" text-anchor="end">XR4</text>
+<text class="sz" x="318.0" y="110.0" text-anchor="end">rhigh 0,5/675</text>
+<circle class="dot" cx="330.0" cy="160.0" r="2.8"/>
+<text class="net" x="338.0" y="156.0" text-anchor="start">X</text>
+<polyline class="w" points="330.0,160.0 330.0,190.0"/>
+<polyline class="w" points="330.0,190.0 330.0,200.0"/>
+<polyline class="w plate" points="316.0,200.0 316.0,240.0"/>
+<polyline class="w" points="330.0,200.0 322.0,200.0 322.0,240.0 330.0,240.0"/>
+<polyline class="w" points="330.0,240.0 330.0,270.0"/>
+<polyline class="w" points="330.0,270.0 330.0,278.0"/>
+<polyline class="w rail" points="320.0,278.0 340.0,278.0"/>
+<polyline class="w" points="170.0,150.0 250.0,150.0 250.0,220.0 316.0,220.0"/>
+<text class="sz" x="300.0" y="260.0" text-anchor="end">XM1 0,3/9,9</text>
+<text class="dn" x="340.0" y="225.0" text-anchor="start">XM1</text>
+<polyline class="w" points="330.0,160.0 400.0,160.0"/>
+<polygon class="g" points="400,140 400,180 436,160"/>
+<circle class="bub" cx="440.0" cy="160.0" r="3.6"/>
+<text class="dn" x="418.0" y="133.0" text-anchor="middle">x1 schmitt</text>
+<path class="w" d="M408,166 L414,166 L414,154 L422,154" />
+<polyline class="w" points="444.0,160.0 520.0,160.0"/>
+<circle class="dot" cx="480.0" cy="160.0" r="2.8"/>
+<text class="net" x="470.0" y="154.0" text-anchor="middle">VOK</text>
+<polyline class="w" points="480.0,160.0 480.0,100.0 520.0,100.0"/>
+<polygon class="g" points="520,84 520,116 548,100"/>
+<text class="dn" x="534.0" y="78.0" text-anchor="middle">x3 buf_1</text>
+<polyline class="w" points="548.0,100.0 570.0,100.0"/>
+<text class="net" x="566.0" y="120.0" text-anchor="middle">VOKB</text>
+<polyline class="w" points="570.0,100.0 590.0,100.0"/>
+<polyline class="w" points="590,100 596,106 602,94 608,106 614,94 620,106 626,94 632,100"/>
+<polyline class="w" points="632.0,100.0 680.0,100.0"/>
+<text class="sz" x="611.0" y="80.0" text-anchor="middle">XR3 rhigh 0,5/65</text>
+<circle class="dot" cx="680.0" cy="100.0" r="2.8"/>
+<text class="net" x="688.0" y="94.0" text-anchor="start">DELAY</text>
+<polyline class="w" points="680.0,100.0 680.0,180.0"/>
+<polyline class="w plate" points="666.0,180.0 694.0,180.0"/>
+<polyline class="w plate" points="666.0,188.0 694.0,188.0"/>
+<polyline class="w" points="680.0,188.0 680.0,210.0"/>
+<polyline class="w" points="680.0,210.0 680.0,218.0"/>
+<polyline class="w rail" points="670.0,218.0 690.0,218.0"/>
+<text class="sz" x="668.0" y="210.0" text-anchor="end">XC1 MIM 64×64</text>
+<text class="sz" x="668.0" y="224.0" text-anchor="end">6,15 pF</text>
+<polyline class="w" points="680.0,100.0 680.0,70.0"/>
+<polyline class="w" points="680.0,70.0 690.0,70.0 690.0,50.0 680.0,50.0 680.0,40.0"/>
+<polyline class="w plate" points="696.0,48.0 696.0,72.0"/>
+<polyline class="w" points="696.0,60.0 720.0,60.0 720.0,40.0"/>
+<text class="sz" x="730.0" y="64.0" text-anchor="start">XM3 pmos 2/0,13 (S, G, B = VDD)</text>
+<path class="g" d="M780,140 L800,140 A23.0,23.0 0 0 1 800,186 L780,186 Z"/>
+<text class="dn" x="801.5" y="134.0" text-anchor="middle">x2</text>
+<text class="sz" x="801.5" y="199.0" text-anchor="middle">and2_1</text>
+<polyline class="w" points="680.0,140.0 750.0,140.0 750.0,153.0 780.0,153.0"/>
+<circle class="dot" cx="680.0" cy="140.0" r="2.8"/>
+<polyline class="w" points="520.0,160.0 520.0,230.0 770.0,230.0 770.0,173.0 780.0,173.0"/>
+<polyline class="w" points="823.0,163.0 870.0,163.0"/>
+<polygon class="g pad" points="870,156.0 890,156.0 900,163.0 890,170.0 870,170.0"/>
+<text class="net" x="906.0" y="167.0" text-anchor="start">POR_RAW_N</text>
+<text class="nt" x="20.0" y="330.0" text-anchor="start">VD = k·VDD con k = XR2/(XR1+XR2) = 0,546. X baja cuando XM1 absorbe más que I(XR4) ≈ (VDD − VX)/XR4: V_DD,umbral ≈ V_GS(XM1)/k.</text>
+<text class="nt" x="20.0" y="348.0" text-anchor="start">x1 (Schmitt) da la histéresis; el RC XR3–XC1 carga desde VOKB = buf(VOK): POR_RAW_N = VOK·DELAY sube 0,6–1,4 µs después de VOK.</text>
+<text class="nt" x="20.0" y="366.0" text-anchor="start">XM3 vacía DELAY si VDD cae.</text>
+</svg>

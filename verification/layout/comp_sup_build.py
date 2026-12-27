@@ -1,6 +1,6 @@
 # Layout ruteado de comp_sup (M1/M2). PCells SG13_dev + schmitt como celda de librería (WD_schmitt).
 # Uso: python3 comp_sup_build.py <salida.gds> [schmitt.gds]
-# Criterios (docs/layout/buenas_practicas_analogico.md):
+# Criterios (docs/Watchdog_SG13G2.md §9.7):
 #  - Par de entrada XM4 (VP) / XM5 (VN), 20/2 ng=4: centroide común 1D A A B B B B A A en UNA difusión, fuente común (net2)
 #    compartida; dedos de 5/2 µm; dummies de poly L = 2 µm en los extremos.
 #  - XM6 (cola) / XM7 (fuente 2.ª etapa), 2/4 sin partir (misma unidad que M1 de bias): fuente VSS compartida, poly dummies.

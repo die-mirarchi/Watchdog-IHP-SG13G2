@@ -1,0 +1,48 @@
+<svg width="760" height="345" xmlns="http://www.w3.org/2000/svg" class="chart" viewBox="0 0 760 345" role="img" aria-label="Período con las esquinas de proceso de R y C" font-family="IBM Plex Sans,system-ui,sans-serif"><style>svg{--bg:#f7f6f2;--card:#ffffff;--ink:#1d2329;--muted:#5c6670;--line:#dcd9d0;--acc:#0b6e99;--wire:#1b2a3a;--gfill:#ffffff;--net:#0b6e99;--rail:#a1452b;--size:#6b4fa0;--hi:#b3261e;--hibg:#fbe9e7;--md:#8a5a00;--mdbg:#fdf3dc;--lo:#2f6b3a;--lobg:#e6f2e7;--pr:#a1452b;--prbg:#fbe8e1;--vr:#2f6b3a;--vrbg:#e6f2e7;--ca:#0b6e99;--cabg:#e2f0f7;--hy:#6b4fa0;--hybg:#efe9f7;--code:#f1efe8;--padf:#f3e3d8;--grbg:#eceae4;color:#1d2329;font-family:"Segoe UI",Arial,sans-serif;background:#fff}.chart{width:100%;height:auto;display:block;--s1:#257de0;--s2:#f47230;--s3:#00b894;--neu:#7a828a}:root:not([data-theme="light"]) .chart{--s1:#338ced;--s2:#e76624;--s3:#00a888;--neu:#8e979f}:root[data-theme="dark"] .chart{--s1:#338ced;--s2:#e76624;--s3:#00a888;--neu:#8e979f}.chart .ch-grid{stroke:var(--line);stroke-width:1}.chart .ch-axis{stroke:var(--muted);stroke-width:1}.chart .ch-ref{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4}.chart .ch-band{fill:var(--muted);opacity:.12}.chart .ch-arrow{fill:var(--muted)}.chart text{fill:var(--ink)}.chart .ch-tick{font-size:11px;fill:var(--muted)}.chart .ch-lab{font-size:12px;fill:var(--muted)}.chart .ch-note{font-size:11px;fill:var(--muted)}.chart .ch-leg{font-size:12px;fill:var(--ink)}.chart .ch-val{font-size:11.5px;fill:var(--ink);font-variant-numeric:tabular-nums}.chart .ch-line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.chart .ch-line.s1{stroke:var(--s1)}.chart .ch-line.s2{stroke:var(--s2)}.chart .ch-line.s3{stroke:var(--s3)}.chart .ch-line.ch-neutral{stroke:var(--neu)}.chart .ch-dot{stroke:var(--card);stroke-width:1.5}.chart .ch-dot.s1,.chart .ch-bar.s1{fill:var(--s1)}.chart .ch-dot.s2,.chart .ch-bar.s2{fill:var(--s2)}.chart .ch-dot.s3{fill:var(--s3)}.chart .ch-dot.ch-neutral{fill:var(--neu)}</style>
+<line class="ch-axis" x1="230.0" x2="590.0" y1="300.0" y2="300.0"/>
+<line class="ch-axis" x1="230.0" x2="230.0" y1="300.0" y2="304.0"/>
+<text class="ch-tick" x="230.0" y="316.0" text-anchor="middle">−30</text>
+<line class="ch-axis" x1="290.0" x2="290.0" y1="300.0" y2="304.0"/>
+<text class="ch-tick" x="290.0" y="316.0" text-anchor="middle">−20</text>
+<line class="ch-axis" x1="350.0" x2="350.0" y1="300.0" y2="304.0"/>
+<text class="ch-tick" x="350.0" y="316.0" text-anchor="middle">−10</text>
+<line class="ch-axis" x1="410.0" x2="410.0" y1="300.0" y2="304.0"/>
+<text class="ch-tick" x="410.0" y="316.0" text-anchor="middle">0</text>
+<line class="ch-axis" x1="470.0" x2="470.0" y1="300.0" y2="304.0"/>
+<text class="ch-tick" x="470.0" y="316.0" text-anchor="middle">10</text>
+<line class="ch-axis" x1="530.0" x2="530.0" y1="300.0" y2="304.0"/>
+<text class="ch-tick" x="530.0" y="316.0" text-anchor="middle">20</text>
+<line class="ch-axis" x1="590.0" x2="590.0" y1="300.0" y2="304.0"/>
+<text class="ch-tick" x="590.0" y="316.0" text-anchor="middle">30</text>
+<text class="ch-lab" x="410.0" y="332.0" text-anchor="middle">error de T respecto de 97,656 µs (%)</text>
+<rect class="ch-band" x="290.0" y="30" width="240.0" height="270"/>
+<text class="ch-note" x="410.0" y="22.0" text-anchor="middle">banda gris: ±20 % (especificación original)</text>
+<rect class="ch-bar s1" x="410.0" y="36.0" width="1.8" height="18" rx="3"><title>R y C típicos: T = 97,95 µs (0,3 %)</title></rect>
+<text class="ch-tick" x="222" y="49.0" text-anchor="end">R y C típicos</text>
+<text class="ch-val" x="602.0" y="49.0">97,95 µs · +0,3 %</text>
+<rect class="ch-bar s1" x="410.0" y="66.0" width="59.4" height="18" rx="3"><title>solo C wcs: T = 107,32 µs (9,9 %)</title></rect>
+<text class="ch-tick" x="222" y="79.0" text-anchor="end">solo C wcs</text>
+<text class="ch-val" x="602.0" y="79.0">107,32 µs · +9,9 %</text>
+<rect class="ch-bar s1" x="353.9" y="96.0" width="56.1" height="18" rx="3"><title>solo C bcs: T = 88,52 µs (−9,4 %)</title></rect>
+<text class="ch-tick" x="222" y="109.0" text-anchor="end">solo C bcs</text>
+<text class="ch-val" x="602.0" y="109.0">88,52 µs · −9,4 %</text>
+<rect class="ch-bar s1" x="410.0" y="126.0" width="82.7" height="18" rx="3"><title>solo R wcs: T = 111,11 µs (13,8 %)</title></rect>
+<text class="ch-tick" x="222" y="139.0" text-anchor="end">solo R wcs</text>
+<text class="ch-val" x="602.0" y="139.0">111,11 µs · +13,8 %</text>
+<rect class="ch-bar s1" x="335.8" y="156.0" width="74.2" height="18" rx="3"><title>solo R bcs: T = 85,58 µs (−12,4 %)</title></rect>
+<text class="ch-tick" x="222" y="169.0" text-anchor="end">solo R bcs</text>
+<text class="ch-val" x="602.0" y="169.0">85,58 µs · −12,4 %</text>
+<rect class="ch-bar s2" x="410.0" y="186.0" width="147.8" height="18" rx="3"><title>R + C wcs: T = 121,71 µs (24,6 %)</title></rect>
+<text class="ch-tick" x="222" y="199.0" text-anchor="end">R + C wcs</text>
+<text class="ch-val" x="602.0" y="199.0">121,71 µs · +24,6 %</text>
+<rect class="ch-bar s2" x="285.1" y="216.0" width="124.9" height="18" rx="3"><title>R + C bcs: T = 77,33 µs (−20,8 %)</title></rect>
+<text class="ch-tick" x="222" y="229.0" text-anchor="end">R + C bcs</text>
+<text class="ch-val" x="602.0" y="229.0">77,33 µs · −20,8 %</text>
+<rect class="ch-bar s2" x="410.0" y="246.0" width="153.5" height="18" rx="3"><title>R + C wcs · ss/85 °C/1,08 V: T = 122,64 µs (25,6 %)</title></rect>
+<text class="ch-tick" x="222" y="259.0" text-anchor="end">R + C wcs · ss/85 °C/1,08 V</text>
+<text class="ch-val" x="602.0" y="259.0">122,64 µs · +25,6 %</text>
+<rect class="ch-bar s2" x="281.2" y="276.0" width="128.8" height="18" rx="3"><title>R + C bcs · ff/−40 °C/1,32 V: T = 76,69 µs (−21,5 %)</title></rect>
+<text class="ch-tick" x="222" y="289.0" text-anchor="end">R + C bcs · ff/−40 °C/1,32 V</text>
+<text class="ch-val" x="602.0" y="289.0">76,69 µs · −21,5 %</text>
+<line class="ch-ref" x1="410.0" x2="410.0" y1="30.0" y2="300.0"/>
+</svg>

@@ -1,6 +1,6 @@
 # Layout ruteado de comp_inf (Metal1/Metal2). PCells SG13_dev + schmitt como celda de librería (WD_schmitt).
 # Uso: python3 comp_inf_build.py <salida.gds> [schmitt.gds]
-# Criterios (docs/layout/buenas_practicas_analogico.md), espejo de comp_sup:
+# Criterios (docs/Watchdog_SG13G2.md §9.7), espejo de comp_sup:
 #  - Par PMOS XM7 (VP) / XM8 (VN), 20/1 ng=4: centroide común A A B B B B A A en una difusión, fuente común net3,
 #    dummies de poly L = 1 µm; dentro de un NWell rectangular con anillo ntap (canal - borde de NWell >= 2 µm).
 #  - XM1 (cola) / XM2 (fuente 2.ª etapa), pmos 4/4 sin partir (unidad de M2 del bias, sin dummies como en el bias),

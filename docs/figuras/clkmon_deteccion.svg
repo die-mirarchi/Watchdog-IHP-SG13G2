@@ -1,0 +1,100 @@
+<svg width="760" height="300" xmlns="http://www.w3.org/2000/svg" class="chart" viewBox="0 0 760 300" role="img" aria-label="Tiempo de detección de wd_clkmon" font-family="IBM Plex Sans,system-ui,sans-serif"><style>svg{--bg:#f7f6f2;--card:#ffffff;--ink:#1d2329;--muted:#5c6670;--line:#dcd9d0;--acc:#0b6e99;--wire:#1b2a3a;--gfill:#ffffff;--net:#0b6e99;--rail:#a1452b;--size:#6b4fa0;--hi:#b3261e;--hibg:#fbe9e7;--md:#8a5a00;--mdbg:#fdf3dc;--lo:#2f6b3a;--lobg:#e6f2e7;--pr:#a1452b;--prbg:#fbe8e1;--vr:#2f6b3a;--vrbg:#e6f2e7;--ca:#0b6e99;--cabg:#e2f0f7;--hy:#6b4fa0;--hybg:#efe9f7;--code:#f1efe8;--padf:#f3e3d8;--grbg:#eceae4;color:#1d2329;font-family:"Segoe UI",Arial,sans-serif;background:#fff}.chart{width:100%;height:auto;display:block;--s1:#257de0;--s2:#f47230;--s3:#00b894;--neu:#7a828a}:root:not([data-theme="light"]) .chart{--s1:#338ced;--s2:#e76624;--s3:#00a888;--neu:#8e979f}:root[data-theme="dark"] .chart{--s1:#338ced;--s2:#e76624;--s3:#00a888;--neu:#8e979f}.chart .ch-grid{stroke:var(--line);stroke-width:1}.chart .ch-axis{stroke:var(--muted);stroke-width:1}.chart .ch-ref{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4}.chart .ch-band{fill:var(--muted);opacity:.12}.chart .ch-arrow{fill:var(--muted)}.chart text{fill:var(--ink)}.chart .ch-tick{font-size:11px;fill:var(--muted)}.chart .ch-lab{font-size:12px;fill:var(--muted)}.chart .ch-note{font-size:11px;fill:var(--muted)}.chart .ch-leg{font-size:12px;fill:var(--ink)}.chart .ch-val{font-size:11.5px;fill:var(--ink);font-variant-numeric:tabular-nums}.chart .ch-line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.chart .ch-line.s1{stroke:var(--s1)}.chart .ch-line.s2{stroke:var(--s2)}.chart .ch-line.s3{stroke:var(--s3)}.chart .ch-line.ch-neutral{stroke:var(--neu)}.chart .ch-dot{stroke:var(--card);stroke-width:1.5}.chart .ch-dot.s1,.chart .ch-bar.s1{fill:var(--s1)}.chart .ch-dot.s2,.chart .ch-bar.s2{fill:var(--s2)}.chart .ch-dot.s3{fill:var(--s3)}.chart .ch-dot.ch-neutral{fill:var(--neu)}</style>
+<line class="ch-grid" x1="62.0" x2="732.0" y1="240.0" y2="240.0"/>
+<text class="ch-tick" x="56.0" y="243.5" text-anchor="end">0</text>
+<line class="ch-grid" x1="62.0" x2="732.0" y1="198.3" y2="198.3"/>
+<text class="ch-tick" x="56.0" y="201.8" text-anchor="end">500</text>
+<line class="ch-grid" x1="62.0" x2="732.0" y1="156.7" y2="156.7"/>
+<text class="ch-tick" x="56.0" y="160.2" text-anchor="end">1000</text>
+<line class="ch-grid" x1="62.0" x2="732.0" y1="115.0" y2="115.0"/>
+<text class="ch-tick" x="56.0" y="118.5" text-anchor="end">1500</text>
+<line class="ch-grid" x1="62.0" x2="732.0" y1="73.3" y2="73.3"/>
+<text class="ch-tick" x="56.0" y="76.8" text-anchor="end">2000</text>
+<line class="ch-grid" x1="62.0" x2="732.0" y1="31.6" y2="31.6"/>
+<text class="ch-tick" x="56.0" y="35.1" text-anchor="end">2500</text>
+<line class="ch-axis" x1="62.0" x2="732.0" y1="240.0" y2="240.0"/>
+<text class="ch-lab" transform="translate(22.0,140.0) rotate(-90)" text-anchor="middle">detección (µs)</text>
+<rect class="ch-band" x="62.0" y="223.3" width="670.0" height="16.7"/>
+<text class="ch-note" x="68.0" y="237.6">zona prohibida: &lt; 200 µs (objetivo de diseño; el banco exige &gt; 185 µs)</text>
+<line class="ch-ref" x1="62.0" x2="732.0" y1="31.6" y2="31.6"/>
+<text class="ch-note" x="728.0" y="27.6" text-anchor="end">límite del banco: 2500 µs</text>
+<line class="ch-line s1" x1="74.9" x2="74.9" y1="192.7" y2="166.3" stroke-width="1.4" opacity="0.6"><title>tt · -40 °C · 1,08 V · R bcs–wcs: 568–884 µs</title></line>
+<path class="ch-dot s1" d="M74.9,174.6 L80.1,184.0 L69.7,184.0Z"><title>tt · -40 °C · 1,08 V · R typ: detección 713 µs; V máx con reloj 60 mV; 268 nA</title></path>
+<line class="ch-line s1" x1="92.1" x2="92.1" y1="198.2" y2="174.7" stroke-width="1.4" opacity="0.6"><title>tt · -40 °C · 1,32 V · R bcs–wcs: 502–783 µs</title></line>
+<rect class="ch-dot s1" x="87.9" y="183.1" width="8.4" height="8.4" rx="1.5"><title>tt · -40 °C · 1,32 V · R typ: detección 632 µs; V máx con reloj 82 mV; 359 nA</title></rect>
+<line class="ch-line s3" x1="109.3" x2="109.3" y1="197.4" y2="174.1" stroke-width="1.4" opacity="0.6"><title>tt · 27 °C · 1,08 V · R bcs–wcs: 511–791 µs</title></line>
+<path class="ch-dot s3" d="M109.3,180.7 L114.5,190.1 L104.1,190.1Z"><title>tt · 27 °C · 1,08 V · R typ: detección 640 µs; V máx con reloj 66 mV; 323 nA</title></path>
+<line class="ch-line s3" x1="126.4" x2="126.4" y1="202.2" y2="181.4" stroke-width="1.4" opacity="0.6"><title>tt · 27 °C · 1,32 V · R bcs–wcs: 454–703 µs</title></line>
+<rect class="ch-dot s3" x="122.2" y="188.4" width="8.4" height="8.4" rx="1.5"><title>tt · 27 °C · 1,32 V · R typ: detección 569 µs; V máx con reloj 91 mV; 429 nA</title></rect>
+<line class="ch-line s2" x1="143.6" x2="143.6" y1="202.1" y2="181.7" stroke-width="1.4" opacity="0.6"><title>tt · 85 °C · 1,08 V · R bcs–wcs: 455–699 µs</title></line>
+<path class="ch-dot s2" d="M143.6,186.7 L148.8,196.1 L138.4,196.1Z"><title>tt · 85 °C · 1,08 V · R typ: detección 567 µs; V máx con reloj 74 mV; 387 nA</title></path>
+<line class="ch-line s2" x1="160.8" x2="160.8" y1="206.1" y2="187.8" stroke-width="1.4" opacity="0.6"><title>tt · 85 °C · 1,32 V · R bcs–wcs: 407–626 µs</title></line>
+<rect class="ch-dot s2" x="156.6" y="193.5" width="8.4" height="8.4" rx="1.5"><title>tt · 85 °C · 1,32 V · R typ: detección 508 µs; V máx con reloj 101 mV; 507 nA</title></rect>
+<text class="ch-tick" x="117.8" y="258.0" text-anchor="middle">tt</text>
+<line class="ch-line s1" x1="186.6" x2="186.6" y1="151.6" y2="92.3" stroke-width="1.4" opacity="0.6"><title>ss · -40 °C · 1,08 V · R bcs–wcs: 1061–1772 µs</title></line>
+<path class="ch-dot s1" d="M186.6,118.7 L191.8,128.1 L181.4,128.1Z"><title>ss · -40 °C · 1,08 V · R typ: detección 1383 µs; V máx con reloj 31 mV; 250 nA</title></path>
+<line class="ch-line s1" x1="203.8" x2="203.8" y1="166.5" y2="116.5" stroke-width="1.4" opacity="0.6"><title>ss · -40 °C · 1,32 V · R bcs–wcs: 882–1482 µs</title></line>
+<rect class="ch-dot s1" x="199.6" y="139.7" width="8.4" height="8.4" rx="1.5"><title>ss · -40 °C · 1,32 V · R typ: detección 1153 µs; V máx con reloj 45 mV; 341 nA</title></rect>
+<line class="ch-line s3" x1="221.0" x2="221.0" y1="169.2" y2="124.3" stroke-width="1.4" opacity="0.6"><title>ss · 27 °C · 1,08 V · R bcs–wcs: 849–1388 µs</title></line>
+<path class="ch-dot s3" d="M221.0,142.8 L226.2,152.2 L215.8,152.2Z"><title>ss · 27 °C · 1,08 V · R typ: detección 1094 µs; V máx con reloj 39 mV; 302 nA</title></path>
+<line class="ch-line s3" x1="238.1" x2="238.1" y1="179.8" y2="141.1" stroke-width="1.4" opacity="0.6"><title>ss · 27 °C · 1,32 V · R bcs–wcs: 722–1186 µs</title></line>
+<rect class="ch-dot s3" x="233.9" y="158.1" width="8.4" height="8.4" rx="1.5"><title>ss · 27 °C · 1,32 V · R typ: detección 932 µs; V máx con reloj 55 mV; 407 nA</title></rect>
+<line class="ch-line s2" x1="255.3" x2="255.3" y1="181.4" y2="145.6" stroke-width="1.4" opacity="0.6"><title>ss · 85 °C · 1,08 V · R bcs–wcs: 703–1133 µs</title></line>
+<path class="ch-dot s2" d="M255.3,159.1 L260.5,168.5 L250.1,168.5Z"><title>ss · 85 °C · 1,08 V · R typ: detección 899 µs; V máx con reloj 46 mV; 360 nA</title></path>
+<line class="ch-line s2" x1="272.5" x2="272.5" y1="189.4" y2="158.1" stroke-width="1.4" opacity="0.6"><title>ss · 85 °C · 1,32 V · R bcs–wcs: 607–983 µs</title></line>
+<rect class="ch-dot s2" x="268.3" y="171.0" width="8.4" height="8.4" rx="1.5"><title>ss · 85 °C · 1,32 V · R typ: detección 778 µs; V máx con reloj 65 mV; 479 nA</title></rect>
+<text class="ch-tick" x="229.5" y="258.0" text-anchor="middle">ss</text>
+<line class="ch-line s1" x1="298.3" x2="298.3" y1="218.1" y2="209.1" stroke-width="1.4" opacity="0.6"><title>ff · -40 °C · 1,08 V · R bcs–wcs: 263–371 µs</title></line>
+<path class="ch-dot s1" d="M298.3,207.8 L303.5,217.2 L293.1,217.2Z"><title>ff · -40 °C · 1,08 V · R typ: detección 314 µs; V máx con reloj 135 mV; 288 nA</title></path>
+<line class="ch-line s1" x1="315.5" x2="315.5" y1="219.3" y2="210.7" stroke-width="1.4" opacity="0.6"><title>ff · -40 °C · 1,32 V · R bcs–wcs: 248–351 µs</title></line>
+<rect class="ch-dot s1" x="311.3" y="211.0" width="8.4" height="8.4" rx="1.5"><title>ff · -40 °C · 1,32 V · R typ: detección 297 µs; V máx con reloj 173 mV; 380 nA</title></rect>
+<line class="ch-line s3" x1="332.7" x2="332.7" y1="217.8" y2="208.4" stroke-width="1.4" opacity="0.6"><title>ff · 27 °C · 1,08 V · R bcs–wcs: 266–379 µs</title></line>
+<path class="ch-dot s3" d="M332.7,207.4 L337.9,216.8 L327.5,216.8Z"><title>ff · 27 °C · 1,08 V · R typ: detección 319 µs; V máx con reloj 133 mV; 349 nA</title></path>
+<line class="ch-line s3" x1="349.8" x2="349.8" y1="219.2" y2="210.5" stroke-width="1.4" opacity="0.6"><title>ff · 27 °C · 1,32 V · R bcs–wcs: 249–354 µs</title></line>
+<rect class="ch-dot s3" x="345.6" y="210.9" width="8.4" height="8.4" rx="1.5"><title>ff · 27 °C · 1,32 V · R typ: detección 299 µs; V máx con reloj 173 mV; 457 nA</title></rect>
+<line class="ch-line s2" x1="367.0" x2="367.0" y1="218.7" y2="209.4" stroke-width="1.4" opacity="0.6"><title>ff · 85 °C · 1,08 V · R bcs–wcs: 256–367 µs</title></line>
+<path class="ch-dot s2" d="M367.0,208.3 L372.2,217.7 L361.8,217.7Z"><title>ff · 85 °C · 1,08 V · R typ: detección 308 µs; V máx con reloj 137 mV; 434 nA</title></path>
+<line class="ch-line s2" x1="384.2" x2="384.2" y1="220.1" y2="211.5" stroke-width="1.4" opacity="0.6"><title>ff · 85 °C · 1,32 V · R bcs–wcs: 239–342 µs</title></line>
+<rect class="ch-dot s2" x="380.0" y="211.8" width="8.4" height="8.4" rx="1.5"><title>ff · 85 °C · 1,32 V · R typ: detección 288 µs; V máx con reloj 181 mV; 569 nA</title></rect>
+<text class="ch-tick" x="341.2" y="258.0" text-anchor="middle">ff</text>
+<line class="ch-line s1" x1="410.0" x2="410.0" y1="207.3" y2="191.7" stroke-width="1.4" opacity="0.6"><title>sf · -40 °C · 1,08 V · R bcs–wcs: 392–579 µs</title></line>
+<path class="ch-dot s1" d="M410.0,194.1 L415.2,203.5 L404.8,203.5Z"><title>sf · -40 °C · 1,08 V · R typ: detección 479 µs; V máx con reloj 92 mV; 277 nA</title></path>
+<line class="ch-line s1" x1="427.2" x2="427.2" y1="210.2" y2="195.9" stroke-width="1.4" opacity="0.6"><title>sf · -40 °C · 1,32 V · R bcs–wcs: 358–529 µs</title></line>
+<rect class="ch-dot s1" style="fill:none;stroke:currentColor" x="423.0" y="198.8" width="8.4" height="8.4" rx="1.5"><title>sf · -40 °C · 1,32 V · R typ: sin convergencia en VACASK (vecinos R bcs/wcs: 358/529 µs)</title></rect>
+<line class="ch-line s3" x1="444.4" x2="444.4" y1="208.5" y2="193.2" stroke-width="1.4" opacity="0.6"><title>sf · 27 °C · 1,08 V · R bcs–wcs: 378–561 µs</title></line>
+<path class="ch-dot s3" d="M444.4,195.3 L449.6,204.7 L439.2,204.7Z"><title>sf · 27 °C · 1,08 V · R typ: detección 464 µs; V máx con reloj 95 mV; 335 nA</title></path>
+<line class="ch-line s3" x1="461.5" x2="461.5" y1="211.3" y2="197.5" stroke-width="1.4" opacity="0.6"><title>sf · 27 °C · 1,32 V · R bcs–wcs: 344–510 µs</title></line>
+<rect class="ch-dot s3" x="457.3" y="200.7" width="8.4" height="8.4" rx="1.5"><title>sf · 27 °C · 1,32 V · R typ: detección 421 µs; V máx con reloj 126 mV; 440 nA</title></rect>
+<line class="ch-line s2" x1="478.7" x2="478.7" y1="210.7" y2="196.5" stroke-width="1.4" opacity="0.6"><title>sf · 85 °C · 1,08 V · R bcs–wcs: 352–522 µs</title></line>
+<path class="ch-dot s2" d="M478.7,198.1 L483.9,207.5 L473.5,207.5Z"><title>sf · 85 °C · 1,08 V · R typ: detección 431 µs; V máx con reloj 102 mV; 403 nA</title></path>
+<line class="ch-line s2" x1="495.9" x2="495.9" y1="213.2" y2="200.4" stroke-width="1.4" opacity="0.6"><title>sf · 85 °C · 1,32 V · R bcs–wcs: 321–475 µs</title></line>
+<rect class="ch-dot s2" x="491.7" y="203.0" width="8.4" height="8.4" rx="1.5"><title>sf · 85 °C · 1,32 V · R typ: detección 393 µs; V máx con reloj 136 mV; 524 nA</title></rect>
+<text class="ch-tick" x="453.0" y="258.0" text-anchor="middle">sf</text>
+<line class="ch-line s1" x1="521.7" x2="521.7" y1="178.6" y2="141.0" stroke-width="1.4" opacity="0.6"><title>fs · -40 °C · 1,08 V · R bcs–wcs: 737–1188 µs</title></line>
+<path class="ch-dot s1" d="M521.7,155.4 L526.9,164.8 L516.5,164.8Z"><title>fs · -40 °C · 1,08 V · R typ: detección 943 µs; V máx con reloj 43 mV; 259 nA</title></path>
+<line class="ch-line s1" x1="538.9" x2="538.9" y1="186.8" y2="154.0" stroke-width="1.4" opacity="0.6"><title>fs · -40 °C · 1,32 V · R bcs–wcs: 638–1032 µs</title></line>
+<rect class="ch-dot s1" x="534.7" y="167.7" width="8.4" height="8.4" rx="1.5"><title>fs · -40 °C · 1,32 V · R typ: detección 817 µs; V máx con reloj 61 mV; 350 nA</title></rect>
+<line class="ch-line s3" x1="556.1" x2="556.1" y1="187.7" y2="156.8" stroke-width="1.4" opacity="0.6"><title>fs · 27 °C · 1,08 V · R bcs–wcs: 628–998 µs</title></line>
+<path class="ch-dot s3" d="M556.1,167.5 L561.3,176.9 L550.9,176.9Z"><title>fs · 27 °C · 1,08 V · R typ: detección 798 µs; V máx con reloj 51 mV; 313 nA</title></path>
+<line class="ch-line s3" x1="573.2" x2="573.2" y1="194.2" y2="167.0" stroke-width="1.4" opacity="0.6"><title>fs · 27 °C · 1,32 V · R bcs–wcs: 550–876 µs</title></line>
+<rect class="ch-dot s3" x="569.0" y="177.5" width="8.4" height="8.4" rx="1.5"><title>fs · 27 °C · 1,32 V · R typ: detección 699 µs; V máx con reloj 71 mV; 418 nA</title></rect>
+<line class="ch-line s2" x1="590.4" x2="590.4" y1="194.9" y2="168.9" stroke-width="1.4" opacity="0.6"><title>fs · 85 °C · 1,08 V · R bcs–wcs: 541–853 µs</title></line>
+<path class="ch-dot s2" d="M590.4,177.0 L595.6,186.4 L585.2,186.4Z"><title>fs · 85 °C · 1,08 V · R typ: detección 684 µs; V máx con reloj 59 mV; 375 nA</title></path>
+<line class="ch-line s2" x1="607.6" x2="607.6" y1="200.1" y2="177.1" stroke-width="1.4" opacity="0.6"><title>fs · 85 °C · 1,32 V · R bcs–wcs: 479–755 µs</title></line>
+<rect class="ch-dot s2" x="603.4" y="185.4" width="8.4" height="8.4" rx="1.5"><title>fs · 85 °C · 1,32 V · R typ: detección 605 µs; V máx con reloj 82 mV; 495 nA</title></rect>
+<text class="ch-tick" x="564.6" y="258.0" text-anchor="middle">fs</text>
+<path class="ch-dot s1" d="M633.4,71.9 L638.6,81.3 L628.2,81.3Z"><title>ss · -40 °C · 1,08 V · wcs + res_wcs: detección 1945 µs; V máx con reloj 22 mV; 202 nA</title></path>
+<path class="ch-dot s2" d="M655.7,130.3 L660.9,139.7 L650.5,139.7Z"><title>ss · 85 °C · 1,08 V · wcs + res_wcs: detección 1244 µs; V máx con reloj 34 mV; 293 nA</title></path>
+<rect class="ch-dot s1" x="673.9" y="217.1" width="8.4" height="8.4" rx="1.5"><title>ff · -40 °C · 1,32 V · bcs + res_bcs: detección 224 µs; V máx con reloj 227 mV; 478 nA</title></rect>
+<rect class="ch-dot s2" x="696.2" y="217.8" width="8.4" height="8.4" rx="1.5"><title>ff · 85 °C · 1,32 V · bcs + res_bcs: detección 216 µs; V máx con reloj 236 mV; 729 nA</title></rect>
+<text class="ch-tick" x="676.4" y="258.0" text-anchor="middle">MIM + R peor</text>
+<text class="ch-lab" x="397.0" y="276.0" text-anchor="middle">esquina (marcador = R típica; barra = R bcs–wcs; CLK de 123 µs detenido)</text><circle class="ch-dot s1" cx="72.0" cy="18" r="4.5"/>
+<text class="ch-leg" x="80" y="22">−40 °C</text>
+<circle class="ch-dot s3" cx="140.0" cy="18" r="4.5"/>
+<text class="ch-leg" x="150.0" y="22">27 °C</text>
+<circle class="ch-dot s2" cx="205.0" cy="18" r="4.5"/>
+<text class="ch-leg" x="215.0" y="22">85 °C</text>
+<path class="ch-dot ch-neutral" d="M270.0,12 L275.5,22 L264.5,22Z"/>
+<text class="ch-leg" x="280.0" y="22">1,08 V</text>
+<rect class="ch-dot ch-neutral" x="337.0" y="13" width="10" height="10" rx="1.5"/>
+<text class="ch-leg" x="352.0" y="22">1,32 V</text>
+</svg>

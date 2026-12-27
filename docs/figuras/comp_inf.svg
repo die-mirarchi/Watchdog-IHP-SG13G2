@@ -1,0 +1,115 @@
+<svg width="820" height="520" class="sch" viewBox="0 0 820 520" role="img" aria-label="comp_inf implementado" xmlns="http://www.w3.org/2000/svg"><style>svg{--bg:#f7f6f2;--card:#ffffff;--ink:#1d2329;--muted:#5c6670;--line:#dcd9d0;--acc:#0b6e99;--wire:#1b2a3a;--gfill:#ffffff;--net:#0b6e99;--rail:#a1452b;--size:#6b4fa0;--hi:#b3261e;--hibg:#fbe9e7;--md:#8a5a00;--mdbg:#fdf3dc;--lo:#2f6b3a;--lobg:#e6f2e7;--pr:#a1452b;--prbg:#fbe8e1;--vr:#2f6b3a;--vrbg:#e6f2e7;--ca:#0b6e99;--cabg:#e2f0f7;--hy:#6b4fa0;--hybg:#efe9f7;--code:#f1efe8;--padf:#f3e3d8;--grbg:#eceae4;color:#1d2329;font-family:"Segoe UI",Arial,sans-serif;background:#fff}/* esquemáticos dibujados (svg.sch) */
+svg.sch{width:100%;height:auto;display:block;font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}.figure svg.sch{max-width:820px;margin:0 auto}.figure svg.sch.wide{max-width:100%}svg.sch .w{fill:none;stroke:var(--wire,#1b2a3a);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}svg.sch .rail{stroke-width:2.4}svg.sch .plate{stroke-width:2.6}svg.sch .g{fill:var(--gfill,#fff);stroke:var(--wire,#1b2a3a);stroke-width:1.6}svg.sch .bub{fill:var(--gfill,#fff);stroke:var(--wire,#1b2a3a);stroke-width:1.4}svg.sch .ar{fill:var(--wire,#1b2a3a)}svg.sch .dot{fill:var(--wire,#1b2a3a)}svg.sch .lb{font-size:11px;fill:var(--ink,#1a1a1a)}svg.sch .net{font-size:12px;font-weight:600;fill:var(--net,#0b6e99)}svg.sch .rl{font-size:11px;font-weight:600;fill:var(--rail,#a1452b)}svg.sch .dn{font-size:11.5px;font-weight:600;fill:var(--ink,#1a1a1a)}svg.sch .sz{font-size:10.5px;fill:var(--size,#6b4fa0)}svg.sch .pm{font-size:13px;fill:var(--ink,#1a1a1a)}svg.sch .nt{font-size:10.5px;fill:var(--muted,#5c6670)}svg.sch .blk{fill:var(--gfill)}svg.sch .pad{fill:var(--padf,#f3e3d8)}svg.sch .hl{fill:var(--cabg);stroke:var(--ca);stroke-width:1.2;stroke-dasharray:6 4}svg.sch .hlt{font-size:12px;font-weight:600;fill:var(--ca)}svg.sch .ax{stroke:var(--line)}svg.sch .dsh{stroke-dasharray:4 4;stroke:var(--muted)}</style>
+<rect x="480" y="52" width="150" height="390" rx="8" class="hl"/>
+<text class="hlt" x="555" y="470" text-anchor="middle">2ª etapa</text>
+<polyline class="w rail" points="438,40 462,40"/>
+<text class="rl" x="450" y="34" text-anchor="middle">VDD</text>
+<polyline class="w rail" points="280,40 535,40"/>
+<line class="w" x1="265" y1="72" x2="265" y2="108"/>
+<line class="w" x1="258" y1="76" x2="258" y2="104"/>
+<circle class="bub" cx="254" cy="90" r="4"/>
+<line class="w" x1="250" y1="90" x2="235" y2="90"/>
+<polyline class="w" points="265,76 280,76 280,55"/>
+<polyline class="w" points="265,104 280,104 280,125"/>
+<polygon class="ar" points="275,72 270,76 275,80"/>
+<text class="dn" x="287" y="78" text-anchor="start">XM1</text>
+<text class="sz" x="287" y="92" text-anchor="start">4/4</text>
+<polyline class="w" points="280,55 280,40"/>
+<polyline class="w" points="235,90 180,90"/>
+<text class="net" x="175" y="94" text-anchor="end">VBP</text>
+<polyline class="w" points="280,125 280,145"/>
+<circle class="dot" cx="280" cy="145" r="3"/>
+<text class="net" x="292" y="160" text-anchor="start">TAIL</text>
+<line class="w" x1="190" y1="182" x2="190" y2="218"/>
+<line class="w" x1="183" y1="186" x2="183" y2="214"/>
+<circle class="bub" cx="179" cy="200" r="4"/>
+<line class="w" x1="175" y1="200" x2="160" y2="200"/>
+<polyline class="w" points="190,186 205,186 205,165"/>
+<polyline class="w" points="190,214 205,214 205,235"/>
+<polygon class="ar" points="200,182 195,186 200,190"/>
+<text class="dn" x="150" y="172" text-anchor="end">XM7</text>
+<text class="sz" x="150" y="186" text-anchor="end">20/1 ng=4</text>
+<line class="w" x1="370" y1="182" x2="370" y2="218"/>
+<line class="w" x1="377" y1="186" x2="377" y2="214"/>
+<circle class="bub" cx="381" cy="200" r="4"/>
+<line class="w" x1="385" y1="200" x2="400" y2="200"/>
+<polyline class="w" points="370,186 355,186 355,165"/>
+<polyline class="w" points="370,214 355,214 355,235"/>
+<polygon class="ar" points="360,182 365,186 360,190"/>
+<text class="dn" x="410" y="228" text-anchor="start">XM8</text>
+<text class="sz" x="410" y="242" text-anchor="start">20/1 ng=4</text>
+<polyline class="w" points="205,165 205,145 355,145 355,165"/>
+<polyline class="w" points="160,200 110,200"/>
+<text class="net" x="105" y="204" text-anchor="end">VP = VL</text>
+<polyline class="w" points="400,200 420,200 420,170"/>
+<text class="net" x="420" y="162" text-anchor="middle">VN = VC</text>
+<line class="w" x1="220" y1="312" x2="220" y2="348"/>
+<line class="w" x1="227" y1="316" x2="227" y2="344"/>
+<line class="w" x1="227" y1="330" x2="250" y2="330"/>
+<polyline class="w" points="220,316 205,316 205,295"/>
+<polyline class="w" points="220,344 205,344 205,365"/>
+<polygon class="ar" points="211,340 206,344 211,348"/>
+<text class="dn" x="198" y="328" text-anchor="end">XM9</text>
+<text class="sz" x="198" y="342" text-anchor="end">1/8</text>
+<line class="w" x1="340" y1="312" x2="340" y2="348"/>
+<line class="w" x1="333" y1="316" x2="333" y2="344"/>
+<line class="w" x1="333" y1="330" x2="310" y2="330"/>
+<polyline class="w" points="340,316 355,316 355,295"/>
+<polyline class="w" points="340,344 355,344 355,365"/>
+<polygon class="ar" points="349,340 354,344 349,348"/>
+<text class="dn" x="362" y="328" text-anchor="start">XM10</text>
+<text class="sz" x="362" y="342" text-anchor="start">1/8</text>
+<polyline class="w" points="205,235 205,295"/>
+<polyline class="w" points="355,235 355,295"/>
+<polyline class="w" points="250,330 310,330"/>
+<polyline class="w" points="270,330 270,275 205,275"/>
+<circle class="dot" cx="270" cy="330" r="3"/>
+<circle class="dot" cx="205" cy="275" r="3"/>
+<polyline class="w" points="205,365 205,400 355,400 355,365"/>
+<polyline class="w" points="280,400 280,406"/>
+<polyline class="w rail" points="268,406 292,406"/>
+<polyline class="w" points="273,410 287,410"/>
+<polyline class="w" points="277,414 283,414"/>
+<circle class="dot" cx="280" cy="400" r="3"/>
+<polyline class="w" points="205,270 160,270"/>
+<text class="net" x="150" y="274" text-anchor="end">DIO</text>
+<circle class="dot" cx="355" cy="260" r="3"/>
+<text class="net" x="300" y="252" text-anchor="start">OUT1</text>
+<line class="w" x1="520" y1="92" x2="520" y2="128"/>
+<line class="w" x1="513" y1="96" x2="513" y2="124"/>
+<circle class="bub" cx="509" cy="110" r="4"/>
+<line class="w" x1="505" y1="110" x2="490" y2="110"/>
+<polyline class="w" points="520,96 535,96 535,75"/>
+<polyline class="w" points="520,124 535,124 535,145"/>
+<polygon class="ar" points="530,92 525,96 530,100"/>
+<text class="dn" x="542" y="108" text-anchor="start">XM2</text>
+<text class="sz" x="542" y="122" text-anchor="start">4/4</text>
+<polyline class="w" points="535,75 535,40"/>
+<polyline class="w" points="490,110 465,110 465,90"/>
+<text class="net" x="465" y="84" text-anchor="middle">VBP</text>
+<line class="w" x1="520" y1="312" x2="520" y2="348"/>
+<line class="w" x1="513" y1="316" x2="513" y2="344"/>
+<line class="w" x1="513" y1="330" x2="490" y2="330"/>
+<polyline class="w" points="520,316 535,316 535,295"/>
+<polyline class="w" points="520,344 535,344 535,365"/>
+<polygon class="ar" points="529,340 534,344 529,348"/>
+<text class="dn" x="542" y="328" text-anchor="start">XM3</text>
+<text class="sz" x="542" y="342" text-anchor="start">2/8</text>
+<polyline class="w" points="535,145 535,295"/>
+<polyline class="w" points="355,260 460,260 460,330 490,330"/>
+<polyline class="w" points="535,365 535,400"/>
+<polyline class="w" points="535,400 535,406"/>
+<polyline class="w rail" points="523,406 547,406"/>
+<polyline class="w" points="528,410 542,410"/>
+<polyline class="w" points="532,414 538,414"/>
+<circle class="dot" cx="535" cy="220" r="3"/>
+<polyline class="w" points="535,220 660,220"/>
+<text class="net" x="545" y="212" text-anchor="start">OUT2</text>
+<polygon class="g" points="660,208 660,232 682,220"/>
+<circle class="bub" cx="686" cy="220" r="4"/>
+<text class="dn" x="668" y="204" text-anchor="middle">x1 schmitt</text>
+<path class="w" style="stroke-width:1" d="M663,224 h7 v-8 h-4 M666,224 v-8 h7"/>
+<polyline class="w" points="690,220 730,220"/>
+<text class="net" x="690" y="248" text-anchor="middle">OUT = SET</text>
+<text class="nt" x="20" y="500" text-anchor="start">I: XM1 = XM2 = 1 µA; par y carga 0,5 µA. Cancelación: (W/L)XM3 / (W/L)XM10 = I_XM3 / I_XM10 = 2 con L = 8 µm.</text>
+</svg>
