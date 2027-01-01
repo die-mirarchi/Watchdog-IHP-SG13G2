@@ -14,3 +14,5 @@ if [[ -f /usr/share/bash-completion/bash_completion ]]; then
 fi
 # Preserve the project configuration even when launching from a block folder.
 xschem() { command xschem --rcfile /workspace/xschemrc "$@"; }
+# KLayout con Penguin para SG13G2 (docs, 9.8). El original: WD_PENGUIN=0 klayout -e
+klayout() { bash /workspace/tools/penguin/klayout "$@"; }

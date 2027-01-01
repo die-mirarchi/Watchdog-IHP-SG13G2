@@ -1,6 +1,6 @@
 # Watchdog para microcontrolador en IHP SG13G2
 
-**Documento único del proyecto** · Tesis de Ingeniería Electrónica · Diego M. · Corte: 27/12/2026
+**Documento único del proyecto** · Tesis de Ingeniería Electrónica · Diego M. · Corte: 29/12/2026
 
 Reúne diseño, verificación, layout, flujo de trabajo y pendientes. Se edita este `.md`; el PDF se genera con `docs/build_pdf.py`. Solo contiene información vigente: las versiones anteriores están en el historial de git.
 
@@ -12,7 +12,7 @@ Reúne diseño, verificación, layout, flujo de trabajo y pendientes. Se edita e
 | PVT | 5 esquinas MOS (tt, ss, ff, sf, fs) × −40/27/85 °C × 1,08/1,2/1,32 V, con R y C típicos |
 | W/L | En µm |
 | *(calc.)* | Cuenta con parámetros del PDK, sin simular |
-| Simulador | ngspice + PSP103/r3_cmc por OSDI. wd_clkmon, además, con VACASK 0.3.4 y los mismos modelos |
+| Simulador | ngspice + PSP103/r3_cmc por OSDI. wd_clkmon y wd_oscillater, además, con VACASK y los mismos modelos |
 
 Ningún resultado incluye Monte Carlo.
 
@@ -23,8 +23,7 @@ Ningún resultado incluye Monte Carlo.
 | Tema | Estado |
 |---|---|
 | Esquemáticos | v1.0 cerrados y validados en simulación (16/11/2026); wd_clkmon rediseñado el 03/12 |
-| Layout cerrado (DRC, LVS y PEX) | schmitt, bias, comp_sup, comp_inf, wd_oscillater, wd_clkmon, one_bit, counter17, WDI_INPUT, wd_reset_sync |
-| Layout en curso | wd_por: kit de dispositivos |
+| Layout cerrado (DRC, LVS y PEX) | schmitt, bias, comp_sup, comp_inf, wd_oscillater, wd_clkmon, one_bit, counter17, WDI_INPUT, wd_reset_sync, wd_por |
 | Reloj | 96,99–99,00 µs en 45/45 esquinas (−0,68…+1,37 %) con R y C típicos |
 | Consumo | ≈ 9,2 µA (tt, 27 °C, 1,2 V); ≈ 6–15 µA en PVT. El oscilador es el 84 % |
 | POR | Sube 0,49–1,02 V, baja 0,39–0,81 V |
@@ -38,9 +37,9 @@ Ningún resultado incluye Monte Carlo.
 | bias | 18/18 | 56,9 × 46,1 µm | ✔ | ✔ | ✔ ΔVBN −0,2 mV; ΔI_DD −0,28 % |
 | comp_sup | 18/18 | 27,0 × 21,0 µm | ✔ | ✔ | ✔ retardo +13…+19 %; umbral ≤ +0,55 mV |
 | comp_inf | 18/18 | 25,7 × 22,9 µm | ✔ | ✔ | ✔ retardo +7…+20 %; umbral ≤ +0,10 mV |
-| wd_oscillater | 45/45 + 8 de R/C | 229,3 × 135,9 µm | ✔ con antena | ✔ | ✔ ΔT +0,73…+0,98 % |
+| wd_oscillater | 45/45 + 8 de R/C | 229,3 × 135,9 µm | ✔ con antena | ✔ | ✔ ΔT +0,73…+0,90 % |
 | wd_clkmon | 94/94 | 37,44 × 30,50 µm | ✔ con antena, sin densidad | ✔ | ✔ 94/94; detección +1,8…+2,7 % |
-| wd_por | DC 45, transitorio 26, ripple 40 | kit de dispositivos | — | — | — |
+| wd_por | DC 45, transitorio 26, ripple 40 | 67,9 × 65,4 µm | ✔ con antena, sin densidad | ✔ | ✔ umbrales ≤ 3,9 mV en 45/45; retardo +0,5…+1,7 % |
 | wd_reset_sync | 18/18 + lógica | 37,92 × 18,90 µm | ✔ con antena, sin densidad | ✔ | ✔ 34 flancos en 27/27; caída +3…+4 % |
 | WDI_INPUT | 18/18 + lógica | 42,24 × 3,78 µm | ✔ con antena, sin densidad | ✔ | ✔ retardos +11…+15 %; energía +24…+27 % |
 | one_bit | 27/27 tt, ss y ff | 24,0 × 3,78 µm | ✔ con antena, sin densidad | ✔ | ✔ retardo +6…+22 %; energía +20…+21 % |
@@ -54,25 +53,24 @@ Ningún resultado incluye Monte Carlo.
 **Decisiones**
 
 1. **Tolerancia de tiempos.** El repositorio usa −22/+26 % sin trim como criterio, pero todavía no está cerrado como especificación. Con parásitos el peor caso apilado llegaría a ≈ +26,6 % *(calc., §4.1)*. Opción A: trim de R_T o C_T (cuesta área, pines y lógica). Opción B: especificar mínimo y máximo con margen, por ejemplo −22/+28 %.
-2. **Brown-out.** Es la única falla del top (52/53): una caída a 0,40 V no reinicia en ff/85 °C/R wcs. Propuesta: especificar «el POR reinicia antes de que falle la lógica» (§4.6). Hay que decidirlo antes del layout de wd_por.
-3. **Layout digital.** El plan original es una macro con LibreLane/OpenROAD; los bloques cerrados se hicieron a mano (27/12). Definir si wd_control sigue así o por la macro.
+2. **Layout digital.** El plan original es una macro con LibreLane/OpenROAD; los bloques cerrados se hicieron a mano (27/12). Definir si wd_control sigue así o por la macro.
 
 **Verificación**
 
-4. **Densidad de metal** de los bloques cerrados desde el 27/12: se revisa en el top, con el relleno.
-5. **Re-exportar netlists**: el 16/12 se redibujaron wd_por, wd_watchdog, wd_control, wd_oscillater y los comparadores. A simple vista la conectividad es la misma; falta exportar y confirmar que los netlists no cambian. WDI_INPUT, wd_reset_sync y wd_clkmon ya se confirmaron (27/12, sin cambios).
-6. **PEX de los bloques del 29–30/11**: repetir `check_ext_caps.py` (§9.5) sobre su extracción. Sus netlists tienen capacidad a VSS en las señales, así que no muestran el error de magic, pero no se compararon red por red.
-7. **Monte Carlo**: oscilador (σ_T ≈ 0,5 % esperado), comparadores con bias, schmitt, wd_por (σ ≈ 4 mV) y wd_clkmon (margen de 8 % sobre 200 µs).
-8. Rampas lentas de VDD con la lógica a nivel transistor en esquinas extremas.
+3. **Densidad de metal** de los bloques cerrados desde el 27/12: se revisa en el top, con el relleno.
+4. **Re-exportar netlists**: el 16/12 se redibujaron wd_por, wd_watchdog, wd_control, wd_oscillater y los comparadores. A simple vista la conectividad es la misma; falta exportar y confirmar que los netlists no cambian. Ya se confirmaron, sin cambios de conectividad, WDI_INPUT, wd_reset_sync y wd_clkmon (27/12), wd_oscillater con sus comparadores (29/12) y wd_por (01/01).
+5. **PEX de los bloques del 29–30/11**: repetir `check_ext_caps.py` (§9.5) sobre su extracción; wd_oscillater ya se revisó (29/12). Sus netlists tienen capacidad a VSS en las señales, así que no muestran el error de magic, pero no se compararon red por red.
+6. **Monte Carlo**: oscilador (σ_T ≈ 0,5 % esperado), comparadores con bias, schmitt, wd_por (σ ≈ 4 mV) y wd_clkmon (margen de 8 % sobre 200 µs).
+7. Rampas lentas de VDD con la lógica a nivel transistor en esquinas extremas.
 
 **Layout**
 
-9. wd_por (§7.7), wd_control y wd_digital, floorplan del top (F2) e integración (F4) con DRC, LVS, PEX y verificación post-layout.
-10. Anillo de pads (§8).
+8. wd_control y wd_digital, floorplan del top (F2) e integración (F4) con DRC, LVS, PEX y verificación post-layout.
+9. Anillo de pads (§8).
 
 **Documentación**
 
-11. Capítulos de la tesis y datasheet de Overleaf.
+10. Capítulos de la tesis y datasheet de Overleaf.
 
 **Mejoras menores**: invertir C2 del bias (placa superior a VBP) pasa ≈ 7 fF de VBP de VSS a VDD; avisar a IHP de la convención de `l` del deck LVS en resistores doblados (§9.4).
 
@@ -104,6 +102,7 @@ El microcontrolador debe dar un flanco ascendente en `WDI_IN` antes de que venza
 | Pulso de reset | 100 ms (1025·T) | Sale directo de un flip-flop, sin glitches |
 | WDI_IN | Alto y bajo ≥ 1 ms | Alcanza con ≥ T máx ≈ 0,123 ms; latencia 1–2·T |
 | POR | Sube 0,49–1,02 V, baja 0,39–0,81 V | Histéresis 74–203 mV |
+| Brown-out | El POR reinicia antes de que la lógica deje de funcionar | No se garantiza un reset por encima de ese punto: el umbral de bajada llega a 0,39 V en ff (§4.6) |
 | Pérdida de reloj | 0,22–1,95 ms (0,22–2,00 ms con PEX) | No activa RESET_OUT |
 | Consumo | ≈ 9,2 µA (tt); ≈ 6–15 µA en PVT | Suma por bloque |
 | Dispositivos | CMOS lv, hv solo en wd_clkmon, rhigh, rppd, MIM | L ≤ 10 µm en todo MOS; sin HBT ni bandgap |
@@ -235,9 +234,9 @@ Ninguna geometría entra en ±20 % con R y C en esquina a la vez: C sola varía 
 |---|---|---|
 | Esquemático, R + C wcs (ss/85 °C/1,08 V): 122,64 µs | +25,6 % | +22,6 % |
 | Esquemático, R + C bcs (ff/−40 °C/1,32 V): 76,69 µs | −21,5 % | −23,3 % |
-| PEX, peor simulado (ss/−40 °C/1,08 V): 121,68 µs | +24,6 % | +21,7 % |
-| PEX, mejor simulado (ff/85 °C/1,32 V): 78,80 µs | −19,3 % | −21,2 % |
-| PEX estimado en ss/85 °C/1,08 V: ≈ 123,6 µs *(calc., +0,78 %)* | **≈ +26,6 %** | ≈ +23,6 % |
+| PEX, peor simulado (ss/−40 °C/1,08 V): 121,69 µs | +24,6 % | +21,7 % |
+| PEX, mejor simulado (ff/85 °C/1,32 V): 78,81 µs | −19,3 % | −21,2 % |
+| PEX estimado en ss/85 °C/1,08 V: ≈ 123,6 µs *(calc., +0,80 %)* | **≈ +26,6 %** | ≈ +23,6 % |
 
 > **Atención.** El «−21,2/+21,7 %» de los documentos anteriores está referido a 100 µs, no al período nominal, y sale de condiciones de T distintas de los extremos de esquemático. Los timeouts se definen con 1024·T = 100 ms, así que la referencia correcta es 97,656 µs. Con ella, el criterio de +26 % queda justo o se excede en el peor caso apilado con parásitos.
 
@@ -369,7 +368,7 @@ VDD↑ ≈ VGS(XM1)/k     k = 385/(320+385) = 0,546     τ = 192 kΩ · 6,15 pF 
 | sf | sí / sí / sí | sí / sí / aborto numérico | 0,57–0,72 V | ≥ 270 mV |
 | ss | **no** / sí / sí | sí / sí / sí | 0,67–0,81 V | ≥ 320 mV |
 
-El umbral del POR sigue al V_th del NMOS, igual que la lógica: es más alto en ss, justo donde la lógica necesita más tensión. **Propuesta**: especificar «el POR reinicia antes de que la lógica deje de funcionar» y no usar un POR con bandgap (12–28 µA, ×2–3 de consumo). El brown-out del microcontrolador es responsabilidad de su BOR.
+El umbral del POR sigue al V_th del NMOS, igual que la lógica: es más alto en ss, justo donde la lógica necesita más tensión. **Especificación aprobada (01/01/2027)**: «el POR reinicia antes de que la lógica deje de funcionar», sin POR con bandgap (12–28 µA, ×2–3 de consumo). La caída a 0,40 V que no reinicia en ff/85 °C/R wcs queda dentro de ella: ahí la lógica del ensayo sigue bien hasta 0,30 V. Falta repetirlo con la lógica completa extraída (F4). El brown-out del microcontrolador es responsabilidad de su BOR.
 
 ## 4.7 wd_clkmon — detector de pérdida de reloj
 
@@ -553,7 +552,7 @@ Simular todo el chip a nivel transistor en tiempo real no es viable (≈ 22 h pa
 | Nivel | Qué se simula | Resultado |
 |---|---|---|
 | Lógica (Icarus) | Netlist de xschem → Verilog con modelos de IHP; oscilador, POR y clkmon conductuales | 38/38 chequeos y 5 654 058 ciclos sin diferencias contra el modelo. El netlist con errores y 3/3 mutantes dan FAIL |
-| Analógico en PVT (ngspice) | Oscilador + POR a nivel transistor con CLK de 120 fF: 45 esquinas + 8 de R/C | 52/53. Falla la caída a 0,40 V en ff/85 °C/R wcs (umbral de bajada 0,389 V) |
+| Analógico en PVT (ngspice) | Oscilador + POR a nivel transistor con CLK de 120 fF: 45 esquinas + 8 de R/C | 52/53. La caída a 0,40 V en ff/85 °C/R wcs no reinicia (umbral de bajada 0,389 V): aceptada por la especificación de brown-out (§4.6) |
 | Transistor, tt | (a) oscilador + POR en tiempo real; (b) toda la lógica + POR con CLK de 50 MHz | (a) T = 97,79 µs, POR a 0,75 V; (b) 2488 ciclos, 0 diferencias |
 | Pérdida de reloj y configuración | `wd_watchdog_clkmon_tb.v` (5 casos), `upset_tb.v` (A, B) | PASS |
 
@@ -583,7 +582,7 @@ Las dos figuras son anteriores a la v1.0 (sincronizador de 2 flancos y R_T 1/338
 | — bias | ≈ 2,6 µA | 1352 µm² | 2621 µm² |
 | — comp_sup + comp_inf | ≈ 4,2 µA | — | 569 + 589 µm² |
 | — R_T·C_T | ≈ 0,2 µA | 16 384 µm² | |
-| wd_por | 1,1 µA (0,7–1,85) | 4096 µm² | pendiente |
+| wd_por | 1,1 µA (0,7–1,85) | 4096 µm² | 4437 µm² |
 | wd_clkmon | 0,38 µA (0,20–0,73) | 512 µm² | 1142 µm² |
 | Lógica | ≈ 20 nA; hasta ≈ 1,2 µA en ff/85 °C/1,32 V | — | pendiente |
 | **Total** | **≈ 9,2 µA (≈ 6–15)** | **≈ 26 000 µm²** | |
@@ -635,7 +634,7 @@ Se regeneran con `verification/testbenches/pvt_tt_ss/` (ajustar `PDK`, `REPO` y 
 | F0 | Resistores plegables sin cambiar R | Hecho, confirmado en DRC y LVS |
 | F1 | Celdas fundamentales: schmitt, bias, comparadores | Hecho |
 | F2 | Floorplan del top: áreas, pines según los pads, alimentación, separación analógico/digital | Pendiente |
-| F3 | Bloques con DRC, LVS y PEX | Analógicos cerrados salvo wd_por; en digital faltan wd_control y wd_digital |
+| F3 | Bloques con DRC, LVS y PEX | Analógicos cerrados; en digital faltan wd_control y wd_digital |
 | F4 | Integración del top y verificación post-layout | Pendiente |
 
 ## 7.1 schmitt — cerrado (29/11)
@@ -730,7 +729,7 @@ El retardo sube por los ≈ 8–10 fF de los nodos internos. El corrimiento de u
 
 ![Comparadores: esquemático frente a PEX](../graphs/comparator/pex/comp_pex_vs_sch.png)
 
-## 7.4 wd_oscillater — cerrado (30/11)
+## 7.4 wd_oscillater — cerrado (30/11; revisado el 29/12)
 
 ![wd_oscillater.gds](figuras/layout_oscilador.webp)
 
@@ -756,14 +755,25 @@ El retardo sube por los ≈ 8–10 fF de los nodos internos. El corrimiento de u
 
 | Métrica (esq. → PEX) | Peor (ss) | Típico (tt) | Mejor (ff) | Criterio |
 |---|---|---|---|---|
-| Período | 120,74 → 121,68 µs (+0,78 %) | 97,90 → 98,62 µs (+0,73 %) | 78,03 → 78,80 µs (+0,98 %) | ≤ 1 % |
-| Duty | 49,91 → 49,86 % | 49,73 → 49,77 % | 49,67 → 49,78 % | 45–55 % |
-| Arranque | 98,8 → 99,4 µs | 80,7 → 81,0 µs | 65,5 → 65,9 µs | ≤ 150 µs |
-| Sobrepaso sobre VH / bajo VL | 2,0/−2,6 → 2,5/−3,1 mV | 1,4/−3,0 → 2,2/−3,0 mV | 0,7/−3,1 → 2,0/−3,6 mV | ≤ 20 mV |
-| I_DD | 4,299 → 4,293 µA | 7,619 → 7,616 µA | 12,74 → 12,80 µA | ≤ 2 % |
-| Pulsos SET / RST (PEX) | 649 / 591 ns | 390 / 182 ns | 149 / 173 ns | ≥ 20 ns |
+| Período, una corrida | 120,72 → 121,69 µs (+0,80 %) | 97,89 → 98,66 µs (+0,78 %) | 78,03 → 78,81 µs (+1,01 %) | — |
+| **ΔT, promedio** | **+0,73 ± 0,02 %** | **+0,75 ± 0,02 %** | **+0,90 ± 0,04 %** | ≤ 1 % |
+| ΔT, VACASK | +0,71 % | +0,75 % | +0,84 % | ≤ 1 % |
+| Duty | 49,94 → 49,88 % | 49,77 → 49,80 % | 49,71 → 49,81 % | 45–55 % |
+| Arranque | 98,7 → 99,5 µs | 80,7 → 81,1 µs | 65,5 → 65,8 µs | ≤ 150 µs |
+| Sobrepaso sobre VH / bajo VL | 2,1/−2,4 → 2,5/−3,1 mV | 1,4/−3,0 → 2,1/−3,4 mV | 1,0/−2,8 → 2,2/−3,3 mV | ≤ 20 mV |
+| I_DD | 4,302 → 4,296 µA | 7,619 → 7,607 µA | 12,82 → 12,77 µA | ≤ 2 % |
+| Pulsos SET / RST (PEX) | 466 / 583 ns | 394 / 343 ns | 366 / 247 ns | ≥ 20 ns |
 
-VH y VL cambian < 0,02 mV. El ruido numérico de T es 0,0045 %. Cerca de la mitad de ΔT sale de los 111 fF agregados a VC (0,45 % de C_T); el resto, del mayor retardo de los comparadores.
+VH y VL cambian < 0,02 mV. Una corrida repite T con un desvío de ≈ 0,05 µs, así que el criterio se evalúa con el promedio de `dispersion_T.py` (3 a 8 corridas válidas por caso). Cerca de la mitad de ΔT sale de los 111 fF agregados a VC (0,45 % de C_T); el resto, del mayor retardo de los comparadores.
+
+**Metal5 de los MIM (M5.f).** Las placas de C1/C3 y de C5 quedaban a 0,32 µm con 21,2 µm enfrentados, y la regla pide 0,60 µm. La DRC oficial no lo ve (§9.8). Las dos son VSS y están unidas con Metal5 en (65,62; 103,00)–(86,82; 103,90) µm. El período no cambia: con el layout anterior ΔT da +0,74 % en tt y +0,90 % en ff.
+
+**Rebotes de CLK en simulación.** Con el `chgtol` de fábrica (1e-14 C) ngspice puede invertir el latch solo: CLK cambia sin SET ni RST y aparecen flancos falsos, también en el esquemático. No es del circuito: con paso de 15 ns la corrida PEX de ss da los flancos exactos. El banco usa `chgtol` 1e-16 a 1e-15 y descarta esas corridas (§9.5).
+
+**Control con VACASK (29/12).** Mismos netlists, casos y mediciones; los modelos coinciden con los de ngspice (14 dispositivos en DC y a 1 kHz, tres esquinas, diferencia ≤ 0,012 %). De 72 corridas terminan 60, todas con los flancos exactos y T repetible dentro de 0,004 µs. Confirma dos cosas:
+
+- Los rebotes son de ngspice. Ahí CHG conmuta antes que SET o RST en 179 de 229 flancos; en VACASK, en ninguno de 345.
+- Por ese adelanto, ngspice da T entre 0,15 y 0,22 % corto en esquemático y extraído. Período en VACASK: 120,89 → 121,74 µs (ss), 98,04 → 98,78 µs (tt) y 78,24 → 78,90 µs (ff). ΔT no cambia. El peor caso apilado de §4.1 pasa de ≈ +26,6 a ≈ +26,8 % *(calc.)*.
 
 ![Oscilador: esquemático frente a PEX](../graphs/wd_oscillater/pex/osc_pex_vs_sch.png)
 
@@ -889,11 +899,75 @@ El resto (CLK→Q y CI→CO en el tiempo, retardo CI→CO y energía por esquina
 
 **Para volver a rutear:** borrar las formas del top en 8/0, 19/0, 10/0, 29/0 y 30/0 (quedan la ubicación y las etiquetas) y correr `one_bit_build.py`, que no hace nada si hay algo en esas capas. Después hay que rehacer counter17 (§7.9), que contiene una copia. `one_bit_devices.py` pisa la ubicación: no volver a correrlo.
 
-## 7.7 wd_por — kit de dispositivos
+## 7.7 wd_por — cerrado y validado (01/01)
 
-![Kit de wd_por](figuras/layout_por_kit.png)
+`design/blocks/por/layout/wd_por.gds`, generado entero por `verification/layout/wd_por_build.py` (pisa el GDS: no volver a correrlo después de editarlo a mano). Mide 67,9 × 65,4 µm (4437 µm²) y lo fija C1: **todo va debajo de su placa inferior** (Metal5 a VSS, que blinda), salvo la bajada de DELAY.
 
-`design/blocks/por/layout/wd_por.gds`, generado por `verification/layout/wd_por_devices.py`. Espera la especificación de brown-out. Falta ordenar (R1 y R2 intercalados), agregar taps, rutear, DRC y LVS oficiales y volver a simular los umbrales con parásitos.
+![wd_por: ubicación y ruteo; a la derecha, el detalle de la lógica](figuras/layout_wd_por.png)
+
+**Cambios frente al floorplan del 31/12**
+
+| Cambio | Motivo |
+|---|---|
+| R4 de 27 × 25 a 30 × 22,5 µm (mismo largo total) | Libera alto: el canal entre las dos filas pasa de 0,96 a 3,5 µm. Con cantidad par, R4 empieza y termina arriba, en el canal |
+| R1 y R2 en dos grupos contiguos, sin intercalar | Intercaladas, los puentes de R1 cruzaban en M1 sobre el cuerpo de R2. A cambio se pierde la compensación de gradientes: 0,1 % entre grupos mueve el umbral ≈ 0,3 mV *(calc.)* |
+| x1 espejado y con IN a la altura del extremo de R4 | X es una recta de 7,5 µm con una sola bajada a M1 |
+| R3 encima de la lógica, con R3.2 alineado con la entrada de x2 | DELAY y VOKB son rectas de M2 |
+| Una barra ptap a la derecha de cada fila, espejo del anillo de la izquierda | Todos los dummies quedan a VSS por los dos extremos, en M1 horizontal y sin metal encima, y las dos puntas de cada fila ven lo mismo |
+
+**Ruteo** (M1 horizontal, M2 vertical, M3 horizontal)
+
+| Red | Recorrido |
+|---|---|
+| VDD | Una recta de M3 de 0,50 µm del pin a la izquierda, sobre el riel de la lógica; baja a R1.1 y R4.1 por una columna de M2 |
+| VSS | Anillo y barras ptap en M1; 12 pilas M1→M5 de 4 vías a la placa de C1; el riel de la lógica y la fuente de M1 llegan rectos al anillo y el pin sale al lado |
+| VD | Unión R1.10–R2.1 → M3 por el canal → compuerta de M1, con contactos y vías dobles |
+| X | R4.30 → M3 → IN de x1; una columna de M2 a M1 |
+| VOK / VOKB | M3 entre x1, x3 y x2 / columna de M2 a R3.1 |
+| DELAY | R3.2 → M2 → x2 y M3; M3 hasta fuera de la placa, pila a TM1 y puente de TM2, con dos TopVia2 por lado, a la placa superior de C1 |
+| Pines | VDD, POR_RAW_N y VSS en M3, borde derecho |
+
+- **Antena en C1**: unida en TopMetal1, la placa superior (3969 µm²) daba 20 684 veces el área de compuerta de x2, contra un máximo de 20 000 aun con difusión conectada (Ant.e). Se une recién en TopMetal2: mientras se graba la placa, la compuerta no está conectada. No cambia el esquemático y agrega ≈ 0,85 µm de ancho.
+- **Ortogonalidad**: todos los tramos respetan la dirección de su capa; las únicas excepciones son el anillo, las barras ptap y los pads de vías. Ningún metal del ruteo (M1–M4) pasa sobre el cuerpo de un resistor activo, y M1 y M2 no tocan compuertas activas.
+- **Vías**: de a pares en todas las redes, con el mismo encierro (0,055 µm) en todas las capas. Las pistas de señal miden 0,30 µm, igual que el pad, así que no quedan escalones; sobre los cabezales de resistor el Metal1 es de 0,26 µm, como el del PCell.
+- **R3 no lleva dummies**: fija solo el retardo, que no es crítico.
+
+**Ancho de pistas** (límites y resistencias del LEF del PDK: M1 1 mA/µm, M2–M5 2 mA/µm, 0,4 mA por vía; corriente pico en ff con rampas de 1 µs)
+
+| Red | Ancho | Largo en M3 | R de pista | Corriente pico | Límite de la pista |
+|---|---|---|---|---|---|
+| VDD | M3 0,50, M2 0,71 µm | 65,4 µm | 14 Ω | 84 µA (caída 1,2 mV) | 1 mA |
+| VSS | M3 1,0 µm, anillo M1 0,30, riel 0,44 µm | 2,9 µm | < 1 Ω en el pin | 84 µA | 300 µA por lado del anillo |
+| DELAY | 0,30 µm | 11,2 µm | 6 Ω | 8 µA | 600 µA |
+| POR_RAW_N | 0,30 µm | 10,5 µm | 4 Ω | según la carga del top | 600 µA |
+| VD, X, VOK, VOKB | 0,30 µm | 32, 7,5, 5,5 y 0 µm | ≤ 15 Ω | VD y X < 2 µA, VOKB ≤ 8 µA; VOK, menos que el pico total de VDD | 600 µA |
+
+Subir las señales de 0,20 a 0,30 µm agregó 0,1–0,6 fF por red. No conviene ensancharlas más: la corriente no lo pide y solo sumaría capacidad.
+- **En el top**: TM1 y TM2 asoman por la derecha entre y = 26,8 y 32,7 µm. Dejar 1,64 µm a otro TM1 y 2,0 µm a otro TM2.
+
+**Verificación** (herramientas oficiales, 01/01): DRC 0 errores con antena y sin densidad; LVS match contra `wd_por_lvs.spice`, recién exportado del `.sch`.
+
+**PEX frente a esquemático** (magic + VACASK, `verification/pex/wd_por`). Lento: ss, −40 °C, 1,08 V, R y C wcs. Típico: tt, 27 °C, 1,2 V. Rápido: ff, 85 °C, 1,32 V, R y C bcs.
+
+| Métrica | Lento, sch → PEX | Típico, sch → PEX | Rápido, sch → PEX |
+|---|---|---|---|
+| Umbral de subida (V) | 0,822 → 0,822 | 0,732 → 0,731 | 0,676 → 0,673 |
+| Umbral de bajada (V) | 0,703 → 0,699 | 0,610 → 0,609 | 0,518 → 0,516 |
+| Retardo de liberación (µs) | 1,344 → 1,351 | 0,886 → 0,894 | 0,628 → 0,638 |
+| Retardo tras un corte de 10 µs (µs) | 0,748 → 0,708 | 0,738 → 0,742 | 0,607 → 0,617 |
+| Aserción, 80 mV bajo el umbral (µs) | 0,617 → 0,710 | 0,280 → 0,310 | 0,116 → 0,102 |
+| I_DD (µA) | 0,696 → 0,694 | 1,118 → 1,114 | 1,849 → 1,839 |
+
+![Umbrales en las 45 esquinas](../graphs/wd_por/pex/por_vth_45.png)
+
+![Rampa de 1 µs, corte de 10 µs y caída por debajo del umbral](../graphs/wd_por/pex/por_transient.png)
+
+- **45 esquinas** (MOS × T × R): sube 0,490–1,014 V, baja 0,388–0,811 V, histéresis 82–203 mV; el PEX se aparta −3,9…+0,6 mV. El peor umbral de subida queda 66 mV por debajo de VDD mínima. El esquemático en VACASK repite los límites de umbral de ngspice (§4.6) dentro de 1 mV.
+- **Origen**: con el extraído sin capacidades, casi toda la diferencia de umbrales, retardo e I_DD en típico y rápido sigue estando: viene de partir los resistores. Los parásitos pesan en el caso lento (histéresis +4,3 mV, aserción +94 ns).
+- **Parásitos**: VD 6,3 fF, X 2,4 fF, DELAY 17 fF (0,3 % de C1). La placa agrega 8 fF repartidos entre todos los tramos. magic no extrajo R en las señales, y VDD y VSS se unieron como en los demás bloques (§9.5).
+- **Una caída a 0,35 V en ss/−40 °C** puede no bajar POR_RAW_N mientras dura, en los dos netlists; el pulso sale al volver VDD.
+
+El resto de los gráficos (histéresis, liberación, umbrales, retardo e I_DD por esquina) está en `graphs/wd_por/pex/`. El `.sch` tiene `tramos=10`, `11`, `2` y `30` en R1, R2, R3 y R4 para vincularlo en Penguin (§9.8). Para ver lo de abajo, ocultar Metal5, MIM, Vmim y TopMetal1.
 
 ## 7.8 Resistores para layout (decisión 0001)
 
@@ -903,8 +977,8 @@ Los resistores de la v1.0 eran barras de hasta 675 µm. Plegarlos cambia los par
 |---|---|---|---|
 | R_T (rppd, oscilador) | 1/104,70, b = 99 (antes 1/661, b = 15) | PCell ≈ 118 × 105 µm debajo de C_T | Sí: `l`, `b`; `l_lvs` y `ps_lvs` solo para LVS |
 | R1–R3 (rhigh, divisor) | 1/450 | 3 × 10 unidades de 45 µm intercaladas, con dummies | No |
-| R1 / R2 / R4 del POR | 0,5/320, /385, /675 | 10 × 32 / 11 × 35 / 27 × 25 µm con dummies | No |
-| R3 del POR | 0,5/65 | Barra recta | No |
+| R1 / R2 / R4 del POR | 0,5/320, /385, /675 | 10 × 32 / 11 × 35 / 30 × 22,5 µm con dummies | No |
+| R3 del POR | 0,5/65 | 2 × 32,5 µm, para entrar debajo de C1 | No |
 | R1 del bias | 0,5/237 | 8 × 29,625 µm | No |
 | RB de wd_clkmon | 0,5/14,5, b = 47 | PCell bajo los MIM | Sí: `l_lvs` = 15,67 µm, `ps_lvs` = 0,18 µm |
 
@@ -1184,7 +1258,7 @@ bash scripts/drc/verificar_bloque.sh design/blocks/clkmon/layout/wd_clkmon.gds w
 
 ## 9.4 LVS
 
-Netlist en **modo LVS de xschem** (Simulation → «LVS netlist: Top level is a .subckt»). El de simulación da «Can't find a schematic counterpart».
+Netlist en **modo LVS de xschem** (Simulation → «LVS netlist: Top level is a .subckt»). El de simulación da «Can't find a schematic counterpart». Guardarlo como `schematic/<celda>_lvs.spice`: el de `schematic/simulation/` se pisa cada vez que se simula.
 
 | Opción de `run_lvs.py` | Cuándo |
 |---|---|
@@ -1198,22 +1272,23 @@ Netlist en **modo LVS de xschem** (Simulation → «LVS netlist: Top level is a 
 | schmitt | `schmitt/schematic/schmitt_lvs.spice` | — |
 | bias | `bias/schematic/bias_lvs.spice` | `--purge_devices` |
 | comp_sup, comp_inf | `comparator/schematic/comp_*_lvs.spice` | `--combine_devices` |
-| wd_oscillater | `oscillator/schematic/simulation/wd_oscillater.spice` | `--run_mode=deep --combine_devices --purge_devices` |
+| wd_oscillater | `oscillator/schematic/wd_oscillater_lvs.spice` | `--run_mode=deep --combine_devices --purge_devices` |
 | wd_clkmon | `clkmon/schematic/simulation/wd_clkmon.spice` | `--run_mode=deep --combine_devices` |
+| wd_por | `por/schematic/wd_por_lvs.spice` | `--run_mode=deep --combine_devices --purge_devices` |
 | WDI_INPUT, wd_reset_sync | `wd_input/schematic/WDI_INPUT_lvs.spice`, `por/schematic/wd_reset_sync_lvs.spice` | `--run_mode=deep` |
 
 ```bash
 python3 $PDK_ROOT/ihp-sg13g2/libs.tech/klayout/tech/lvs/run_lvs.py \
   --layout=design/blocks/oscillator/layout/wd_oscillater.gds \
-  --netlist=design/blocks/oscillator/schematic/simulation/wd_oscillater.spice --topcell=wd_oscillater \
+  --netlist=design/blocks/oscillator/schematic/wd_oscillater_lvs.spice --topcell=wd_oscillater \
   --run_mode=deep --combine_devices --purge_devices --disable_tap_extraction
 ```
 
 - Resistores en serie con igual `w`, `ps`, `b` y `m` se suman en `l`: las unidades rectas no obligan a tocar el esquemático.
-- **Resistores doblados**: el deck extrae `l` = arista mínima + w y `ps` = 0,18 µm, y el símbolo no escribe `ps`. Se resuelve con un `lvs_format` de instancia. Para R_T, `l_lvs` = 106,875 µm; la simulación sigue con 104,70 µm. Si cambia la geometría, actualizar `l_lvs`. Alternativa: `scripts/lvs/lvs_netlist_fix.py`.
+- **Resistores doblados**: el deck extrae `l` = arista mínima + w y `ps` = 0,18 µm, y el símbolo no escribe `ps`. Se resuelve con un `lvs_format` de instancia. Para R_T, `l_lvs` = 107,175 µm; la simulación sigue con 104,70 µm. Si cambia la geometría, actualizar `l_lvs`. Alternativa: `scripts/lvs/lvs_netlist_fix.py`.
 
 ```
-l_lvs=106.875e-6
+l_lvs=107.175e-6
 ps_lvs=0.18e-6
 lvs_format="R@name @pinlist @value \\$SUB=@body \\$[@model\\\\] w=@w l=@l_lvs ps=@ps_lvs b=@b m=@m"
 ```
@@ -1225,7 +1300,7 @@ lvs_format="R@name @pinlist @value \\$SUB=@body \\$[@model\\\\] w=@w l=@l_lvs ps
 3. **Extraer** con magic ≥ 8.3.573: `ext2spice lvs`, `hierarchy off`, `subcircuit top on`, `cthresh 0`, `extresist on`. Sin `hierarchy off`, la 8.3.681 asigna la capacidad a sustrato a nodos equivocados: el total cierra pero las redes de señal quedan en 0. Comprobar siempre con `verification/pex/check_ext_caps.py <celda.ext> <netlist>`.
 4. **Reemplazar los resistores plegados** por la PCell (`prep_pex*.py`): magic los extrae como tira recta.
 5. **Unir VDD y VSS**: las R de alimentación traban la convergencia y su efecto es < 1 mV. `--rails-rc` las conserva.
-6. **Simular y analizar**, con no más de 4 ngspice en paralelo, o uno por núcleo si el banco fija `set num_threads=1` (sin eso los hilos compiten y las corridas se traban). Medir el ruido numérico con otro paso máximo.
+6. **Simular y analizar**, con no más de 4 ngspice en paralelo, o uno por núcleo si el banco fija `set num_threads=1` (sin eso los hilos compiten y las corridas se traban). Medir el ruido numérico con otro paso máximo. Con nodos de pocos fF, bajar `chgtol` a ≈ 1e-16: el valor de fábrica (1e-14 C) no controla su error.
 
 ```bash
 cd verification/pex/<bloque>/extract
@@ -1240,9 +1315,10 @@ magic -dnull -noconsole -rcfile tech_nores/ihp-sg13g2.magicrc pex_<bloque>.tcl
 | one_bit | en `extract/`: `klayout -b -r flatten.py`, magic con `pex.tcl`, copiar `one_bit_pex.spice` un nivel arriba; después `python3 run_one_bit_pex_vs_sch.py --jobs 14` (54, ≈ 1,5 min) | en Windows: `tools\app\.venv\Scripts\python.exe verification\pex\one_bit\plot_one_bit.py` |
 | counter17 | igual que one_bit, con `extract/` de counter17; `python3 run_counter17_pex_vs_sch.py --jobs 14` (78, ≈ 15 min; se retoma si se corta) y `python3 ruido_clk_por.py` | en Windows: `tools\app\.venv\Scripts\python.exe verification\pex\counter17\plot_counter17.py` |
 | wd_reset_sync | igual que one_bit, con `wd_reset_sync/extract/`; `python3 run_reset_sync_pex_vs_sch.py --jobs 14` (116, ≈ 15 min; se retoma si se corta) | en Windows: `tools\app\.venv\Scripts\python.exe verification\pex\wd_reset_sync\plot_reset_sync.py` |
+| wd_por (VACASK) | en `wd_por/extract/`: `make_tech_nores.sh`, `klayout -b -r flatten.py`, magic con `pex.tcl`; un nivel arriba `python3 prep_pex.py` y `python3 run_por_vacask.py` (132, ≈ 25 s) | en Windows: `tools\app\.venv\Scripts\python.exe verification\pex\wd_por\plot_por.py` |
 | bias | `python3 run_pex_vs_sch.py --jobs 4` (18) | `python3 analyze_bias.py out resultados` |
 | comparator | `python3 run_pex_vs_sch.py --jobs 4 --tres` (12) | `python3 analyze_comp.py out resultados --tres` |
-| oscillator | `python3 run_osc_pex_vs_sch.py --solo tt`, después `--jobs 4` (7) | `python3 analyze_osc.py out resultados --graphs ../../../graphs/wd_oscillater/pex` |
+| oscillator | `python3 run_osc_pex_vs_sch.py` (7, ≈ 3 min) y `python3 dispersion_T.py` (48, ≈ 1 min) | `python3 analyze_osc.py out resultados --graphs ../../../graphs/wd_oscillater/pex` |
 | clkmon | `python3 run_clkmon_pex_vs_sch.py --solo tt`, después `--jobs 4` (7) | en Windows: `tools\app\.venv\Scripts\python.exe verification\pex\clkmon\analyze_clkmon.py` |
 | clkmon, PVT del extraído | en `design/top/schematic/simulation/`: `NPROC=12 python3 wd_clkmon_pvt.py <repo>/verification/pex/clkmon/wd_clkmon_pex.spice` (94, ≈ 4 min) | imprime el veredicto |
 | WDI_INPUT | igual que one_bit, con `wdi_input/extract/`; `python3 run_wdi_input_pex_vs_sch.py --jobs 12` (108; se retoma si se corta) | en Windows: `tools\app\.venv\Scripts\python.exe verification\pex\wdi_input\plot_wdi_input.py` |
@@ -1252,6 +1328,7 @@ magic -dnull -noconsole -rcfile tech_nores/ihp-sg13g2.magicrc pex_<bloque>.tcl
 - Oscilador: rampa de VDD de 10 µs, CLK con 200 fF, paso de 0,1 µs (reintentos con 0,07 y 0,13), duración 10 µs + 3,3·T.
 - Criterios del oscilador: |ΔT| ≤ 1 %, |Δduty| ≤ 1 punto, |ΔI_DD| ≤ 2 %, |ΔVH|, |ΔVL| ≤ 1 mV.
 - Criterios de wd_clkmon: Δdetección ≤ 5 %, ΔV_A y ΔV_B ≤ +5 %, ΔV(G) ≤ 2 mV, ΔI_DD ≤ 2 %, detección 185–2500 µs. CLK de 123 µs detenido en 0 (1,5–6 ms) y en 1 (7,5–12 ms).
+- **VACASK, en el contenedor**: `python3 run_osc_vacask.py` en `verification/pex/oscillator` (72, ≈ 0,5 min) y `python3 run_por_vacask.py` en `verification/pex/wd_por`. Usan el PDK de la imagen; con `scripts/eda.sh` no funciona, porque monta el PDK del repo, que no trae los modelos de VACASK.
 - **VACASK, fuera del contenedor**: `pip install vacask`; convertir el PDK con `python3 -m vacask.sg13g2tovc` y correr `run_clkmon_pex_vs_sch_vacask.py --jobs 2` (≈ 15 s).
 - Advertencias esperables de magic: «device missing 1 terminal» en los dummies con los dos extremos a VSS.
 
@@ -1290,6 +1367,40 @@ magic -dnull -noconsole -rcfile tech_nores/ihp-sg13g2.magicrc pex_<bloque>.tcl
 | Relleno de metal | Bloquearlo sobre pares y espejos | Cambia el espesor local |
 | Taps | Dibujados con `via_stack`, anillo continuo de 0,30 µm | Equivalen a las PCells ptap1/ntap1 y no dejan muescas |
 
+## 9.8 Layout a mano con Penguin
+
+`klayout -e &` abre el KLayout del contenedor con **Penguin para SG13G2** (`tools/penguin`), adaptación propia de [klayout-penguin](https://github.com/PenguinEino/klayout-penguin) (GPL-3.0). `WD_PENGUIN=0 klayout -e &` abre el original; `klayout <gds>` sin `-e` también, en solo lectura. La interfaz está en inglés.
+
+**Flujo**
+
+1. **Schematic → Open .sch…**: trae los MOS, resistores, MIM y celdas estándar del esquemático como celdas del PDK, y los **bloques ya cerrados** como una sola celda, con líneas guía hacia lo que falta conectar. Un GDS existente se abre con File → Open; las ayudas arrancan solas (con más de 20 MB, Schematic → Attach).
+2. **Place**: elegir dispositivos y **Pick up**; quedan en el cursor. Dos MOS con la misma red se pegan compartiendo difusión.
+3. **Path, Box, Polygon**: el trazo se detiene en la separación mínima y se pega a ella. Un clic que viola una regla se rechaza y la barra inferior dice cuál. Mover o borrar nunca se bloquea: lo que viola queda en rojo.
+4. **Ring**: rodea lo seleccionado con un anillo P+ de sustrato, o con un pozo N y su anillo N+; pregunta la distancia (0,6 µm). Es una PCell: con `Q` se cambia el tamaño. Falta conectarlo a VSS o VDD.
+5. **Schematic → Export…** la primera vez y después File → Save. Junto al GDS queda `<bloque>.gds.penguin.json`, que guarda el enlace con el esquemático: va a git con el GDS.
+6. **DRC** y **LVS**: decks oficiales con las opciones de `verificar_bloque.sh`, más `--combine_devices --purge_devices` (dedos y dummies); el resultado abajo a la derecha y, al hacer clic, la lista de errores. Al guardar corren solos en segundo plano (se apaga en Tools → Penguin → Verify after saving). Informes en `.local/penguin/reports`.
+7. Si cambia el `.sch`: **Schematic → Update** muestra las diferencias y aplica las elegidas sin mover el resto. **Open in Xschem** enlaza las dos ventanas: elegir una red en una la resalta en la otra.
+
+| Dónde | Tecla | Acción |
+|---|---|---|
+| Path | `V` / `Shift+V` | Vía y cambio al metal de arriba / abajo |
+| Path, Box, Polygon | `Ctrl` apretado | Sin ajuste automático |
+| Path, Box, Polygon | `N` / `T` / `A` | Otra posición de ajuste / fijar referencia / ver zona prohibida |
+| Pick up | `R` / `F` / `Tab` | Rotar / espejar / otro dispositivo |
+| Select | `W` / `U` / `Shift+Del` | Elegir entre formas superpuestas / extender a la red / borrar el tramo entre terminales |
+
+- **Reglas en vivo**: metales, vías, contactos, GatPoly, Activ, NWell, pSD, óxido grueso y MIM, con los valores del JSON del deck oficial; también cortos y redes abiertas. L > 10 µm se rechaza al abrir el esquemático y se marca en todo MOS dibujado (L.max). **No ve** antena, latch-up, densidad, relleno, pines ni marcadores de resistores (Rhi, Rppd): el bloque lo sigue cerrando `verificar_bloque.sh`.
+- **Path a 45° en Metal1**: usar 0,21 µm de ancho; con 0,16 µm no cumple M1.g (≥ 0,20 µm).
+- **Bloques cerrados**: el GDS de `design/blocks/*/layout/<bloque>.gds` se usa si tiene etiquetas en todos sus pines y el `.sym` en `schematic/`. Si el GDS se vuelve a guardar, **Update** trae el nuevo; un bloque cerrado por primera vez aparece al reabrir KLayout. `WD_PENGUIN_BLOQUES=0` lo apaga y trae los transistores.
+- **Resistores en tramos**: con la propiedad `tramos=10` en el resistor del `.sch` entran 10 unidades rectas en serie (R1[1]…R1[10]) en vez de una barra. No cambia el netlist de simulación y el LVS suma los tramos. Pide b = 0, m = 1 y que `l`/tramos caiga en la grilla de 0,005 µm. Los dummies se agregan a mano. Los extremos no tienen polaridad: la guía une los más cercanos (en fila sale la serpentina) y se puede cablear cualquiera de los dos. El orden de los tramos sí cuenta: R1[1] va a la red del pin P y el último a la de M.
+- **Vincular un GDS que ya existe**: File → Open y **Schematic → Link layout to .sch…**. Reconoce cada instancia por el nombre de su propiedad 1 (lo escriben los `*_devices.py` y `wd_por_build.py`; `R1.3` es el tramo 3 de R1), la deja en su lugar y conserva los dummies. Los pines quedan a un costado, para ubicarlos. Sirve para kits como `wd_por`; `bias`, los comparadores, `schmitt` y el oscilador no guardan esos nombres.
+- **Se dibujan a mano**: taps sueltos y contactos de compuerta.
+- **Punto ciego del deck oficial**: M*n*.e y M*n*.f no saltan si *las dos* pistas son anchas, porque el chequeo apantalla los bordes. Penguin sí las marca.
+- **Preferencias propias** en `.local/home/.klayout-penguin`, copiadas de las del original la primera vez, con las formas nuevas en modo «Add» («Merge» impide poner vías). La rueda hace zoom y el botón derecho o central desplaza.
+- **Bibliotecas nativas**: cinco `.so` de KLayout 0.30.11 en `.local/penguin/lib` (fuera de git). En otra PC, o si cambia la imagen, compilarlas desde Ubuntu con `bash tools/penguin/native/compilar.sh`. Si faltan o no coinciden, se abre el original con un aviso.
+- **Con el KLayout original** sigue activo el DRC en vivo de `tools-config/klayout` (metales y vías; Tools → «DRC en vivo») y la vía con `V`.
+- **Validación** (30/12): ninguna marca falsa en los 10 bloques cerrados, leídos con sus etiquetas; 89/89 casos sembrados; 56 copias de bloques con un cambio al azar, 38 con error oficial, las 38 vistas en vivo y ninguna de más; `schmitt`, `one_bit` y `counter17` (con sus 17 `one_bit` como bloques cerrados) rearmados desde el esquemático dan DRC 0 y LVS match desde los botones; anillos de 1,2 y 3,3 V con DRC oficial 0. Todo con ratón y teclado simulados. Repetir con `bash tools/penguin/tests/correr.sh` (dentro del contenedor, ≈ 5 min) si cambia el PDK o KLayout.
+
 # 10. Entorno y herramientas
 
 ## 10.1 Contenedor de diseño
@@ -1301,7 +1412,7 @@ magic -dnull -noconsole -rcfile tech_nores/ihp-sg13g2.magicrc pex_<bloque>.tcl
 | Versiones | xschem 3.4.8RC, ngspice 47, KLayout 0.30.11, magic, Icarus |
 | Sistema | Podman en WSL2 Ubuntu 24.04, usuario `eamtastudent` |
 
-- **Abrir en Windows**: `scripts/windows/Iniciar-Watchdog.bat` (`--check` solo prueba). Dentro del contenedor: `xschem &` y `klayout -e &`. El proyecto queda en `/workspace`.
+- **Abrir en Windows**: `scripts/windows/Iniciar-Watchdog.bat` (`--check` solo prueba). Dentro del contenedor: `xschem &` y `klayout -e &` (con Penguin, §9.8). El proyecto queda en `/workspace`.
 - **Abrir en Linux**: `bash scripts/eda.sh xschem | klayout | shell | check`.
 - **Instalar** (≥ 30 GB libres): clonar y correr `bash setup.sh`. Baja la imagen y el PDK, compila los seis modelos OSDI y corre el diagnóstico (`build/environment-check/report.json`).
 - **Actualizar el PDK**: cambiar `IHP_PDK_COMMIT` en el lock y repetir `bash setup.sh`. No usar `latest`.
@@ -1365,6 +1476,7 @@ La configuración se guarda en `celdas/<celda>.json`. Para ver redes internas en
 | `verification/pvt_final/` | Datos crudos de los barridos finales |
 | `scripts/`, `tools-config/` | Lanzadores, librerías de KLayout, LVS, lógica; imagen y PDK fijados |
 | `tools/app/` | Simulador wd_sim |
+| `tools/penguin/` | Penguin para SG13G2: layout a mano (§9.8) |
 
 | Bloque | Carpeta |
 |---|---|
@@ -1385,6 +1497,7 @@ La configuración se guarda en `celdas/<celda>.json`. Para ver redes internas en
 | R_T ×2 y C_T ÷2 | ≈ 11 000 µm² menos, con el mismo T |
 | Divisor 1/450 en vez de 1/150 | −1,26 µA |
 | No se agregan: bias a la mitad, filtro en WDI, TMR, doble oscilador, doble POR ni POR con bandgap | Más modos de falla o más consumo sin mejorar la robustez |
+| Brown-out por especificación, sin cambiar wd_por (01/01/2027) | El POR reinicia ≥ 90 mV antes de que falle la lógica; un umbral fijo pediría bandgap |
 
 | Fecha | Hito |
 |---|---|
@@ -1398,6 +1511,7 @@ La configuración se guarda en `celdas/<celda>.json`. Para ver redes internas en
 | 03–04/12 | wd_clkmon rediseñado y ruteado; LVS oficial y PEX |
 | 15–16/12 | Netlists de clkmon; esquemáticos redibujados; presentaciones |
 | 27/12 | one_bit, counter17, WDI_INPUT y wd_reset_sync ruteados y verificados; wd_clkmon cerrado con DRC oficial, PVT en ngspice y PEX. Formato único de gráficos. Documentación unificada |
+| 01/01 | wd_por cerrado y validado: ruteo, DRC con antena, LVS y PEX en VACASK (45 esquinas) |
 
 # 13. Glosario
 

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<klayout-macro>
+ <description>DRC en vivo de metales y vías SG13G2 (código en ../python/wd_drc_vivo.py)</description>
+ <version/>
+ <category>pymacros</category>
+ <prolog/>
+ <epilog/>
+ <doc/>
+ <autorun>true</autorun>
+ <autorun-early>false</autorun-early>
+ <shortcut/>
+ <show-in-menu>false</show-in-menu>
+ <group-name/>
+ <menu-path/>
+ <interpreter>python</interpreter>
+ <dsl-interpreter-name/>
+ <text>from importlib.util import find_spec
+if find_spec('penguin') is None:      # tools/penguin trae su propio DRC en vivo, más completo
+    import wd_drc_vivo
+    wd_drc_vivo.iniciar()
+</text>
+</klayout-macro>

@@ -1,0 +1,7 @@
+caso,red,T_medio_us,desvio_us,corridas,rebotes,trabadas,dT_pct,error_dT_pct
+ss,sch,120.885,0.001,12,0,0,,
+ss,pex,121.737,0.004,12,0,0,+0.705,0.001
+tt,sch,98.043,0.001,8,0,4,,
+tt,pex,98.775,0.001,9,0,3,+0.746,0.001
+ff,sch,78.243,0.002,9,0,3,,
+ff,pex,78.903,0.002,9,0,3,+0.843,0.001

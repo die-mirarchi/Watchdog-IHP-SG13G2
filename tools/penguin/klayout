@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# KLayout del contenedor con Penguin para SG13G2. Mismos argumentos que klayout.
+# WD_PENGUIN=0 klayout ...  abre el KLayout original. También lo usan los modos sin ventana (-b, -z, -zz, -v, -h) y la
+# vista de solo lectura (sin -e).
+set -uo pipefail
+aqui=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
+repo=$(cd "$aqui/../.." && pwd)
+original() { exec klayout "$@"; }
+aviso() { echo "[penguin] $1 Se abre el KLayout original." >&2; }
+
+[[ ${WD_PENGUIN:-1} != 0 ]] || original "$@"
+editar=0
+for a in "$@"; do case "$a" in -b|-z|-zz|-v|-h|-ne) original "$@" ;; -e) editar=1 ;; esac; done
+[[ $editar == 1 ]] || original "$@"
+
+libs=${WD_PENGUIN_LIBS:-$repo/.local/penguin/lib}
+source "$aqui/native/version.sh"
+if ! compgen -G "$libs/libklayout_*.so.0" >/dev/null; then
+    aviso "Faltan las bibliotecas nativas: compilarlas una vez con tools/penguin/native/compilar.sh."; original "$@"
+fi
+version=$(klayout -v 2>/dev/null | awk '{print $2}')
+if [[ $version != "$KLAYOUT_VERSION" ]]; then
+    aviso "Las bibliotecas son para KLayout $KLAYOUT_VERSION y el contenedor trae $version."; original "$@"
+fi
+if [[ $(cat "$libs/parche.sha256" 2>/dev/null) != "$(sha256sum "$aqui/native/klayout-$KLAYOUT_VERSION-penguin.patch" | cut -d' ' -f1)" ]]; then
+    aviso "El parche cambió después de compilar: repetir tools/penguin/native/compilar.sh."; original "$@"
+fi
+if [[ ! -f ${PDK_ROOT:-/foss/pdks}/ihp-sg13g2/libs.tech/klayout/tech/drc/rule_decks/sg13g2_tech_default.json ]]; then
+    aviso "No están las reglas de IHP SG13G2 en PDK_ROOT=${PDK_ROOT:-/foss/pdks}."; original "$@"
+fi
+
+# Copia en el disco del contenedor: cargar desde /workspace (NTFS) es lento y ahí no hay enlaces simbólicos.
+kl=$(dirname "$(readlink -f "$(command -v klayout)")")
+propia=${TMPDIR:-/tmp}/wd-penguin-$(id -u)-$(cut -c1-12 "$libs/parche.sha256")
+if [[ ! -f $propia/listo ]]; then
+    nueva=$(mktemp -d "${TMPDIR:-/tmp}/wd-penguin.XXXXXX")
+    if cp "$libs"/libklayout_*.so.0 "$nueva/" && ln -s "$kl"/{db_plugins,lay_plugins,pymod} "$nueva/" && touch "$nueva/listo"; then
+        mv -T "$nueva" "$propia" 2>/dev/null || rm -rf "$nueva"   # Otro arranque pudo llegar primero.
+    fi
+    [[ -f $propia/listo ]] || { aviso "No se pudieron preparar las bibliotecas."; original "$@"; }
+fi
+
+# Preferencias propias, que parten de las actuales: el KLayout original queda como estaba.
+base=${KLAYOUT_HOME:-$HOME/.klayout}
+export KLAYOUT_HOME="$base-penguin"
+if [[ ! -d $KLAYOUT_HOME ]]; then
+    mkdir -p "$KLAYOUT_HOME"
+    # Con las formas nuevas en modo Merge, KLayout no puede poner una vía al dibujar un path.
+    [[ ! -f $base/klayoutrc ]] || sed 's|<combine-mode>[^<]*<|<combine-mode>add<|' "$base/klayoutrc" >"$KLAYOUT_HOME/klayoutrc"
+fi
+export KLAYOUT_PATH="${KLAYOUT_PATH:-$base}"
+[[ ":$KLAYOUT_PATH:" == *":$base:"* ]] || KLAYOUT_PATH="$base:$KLAYOUT_PATH"
+
+export WD_PENGUIN=1 PENGUIN_XSCHEMRC="$repo/xschemrc"
+# Los informes de los botones DRC y LVS: una carpeta por corrida, fuera de git.
+export PENGUIN_REPORTS="${PENGUIN_REPORTS:-$repo/.local/penguin/reports}"
+# Los decks oficiales corren en procesos aparte con el KLayout original.
+export PENGUIN_OUTER_LD_LIBRARY_PATH="${LD_LIBRARY_PATH:-}" PENGUIN_OUTER_KLAYOUT_PYTHONPATH="${KLAYOUT_PYTHONPATH:-}"
+export KLAYOUT_PYTHONPATH="$aqui/python${KLAYOUT_PYTHONPATH:+:$KLAYOUT_PYTHONPATH}"
+export LD_LIBRARY_PATH="$propia${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+exec klayout -rm "$aqui/start.py" "$@"

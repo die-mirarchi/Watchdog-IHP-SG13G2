@@ -25,7 +25,7 @@ case "$action" in
     xschem) [[ -n ${DISPLAY:-} ]] || { echo 'No hay DISPLAY. Abrir desde WSLg o una sesión gráfica Linux.' >&2; exit 1; }
         exec xschem --rcfile /workspace/xschemrc "$@" ;;
     klayout) [[ -n ${DISPLAY:-} ]] || { echo 'No hay DISPLAY. Abrir desde WSLg o una sesión gráfica Linux.' >&2; exit 1; }
-        exec klayout -e -nn "$PDKPATH/libs.tech/klayout/tech/sg13g2.lyt" "$@" ;;
+        exec bash /workspace/tools/penguin/klayout -e -nn "$PDKPATH/libs.tech/klayout/tech/sg13g2.lyt" "$@" ;;
     shell) exec bash --noprofile --rcfile /workspace/tools-config/bashrc "$@" ;;
     *) exec "$action" "$@" ;;
 esac

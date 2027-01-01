@@ -189,6 +189,8 @@ put(CDC, xdc, ydc)
 yrg = rdy1 - T / 2                                                # eje del lado superior del anillo del divisor
 box(M5L, 5.0, yrg - 0.15, 55.0, ydc - 0.6 + 0.1)
 for k in range(6): put(V15H, 7.0 + k * 9.2, yrg); pad((M2L, M3L, M4L), 7.0 + k * 9.2, yrg, 0.70, 0.30)
+# M5.f: la placa M5 de C1 (borde yc1 + 20,6) queda a 0,32 µm de la de C5 y harían falta 0,60; las dos son VSS y se unen
+box(M5L, xcm - 0.6, yc1 + 20.6 - 0.28, xcm + 20.6, ydc - 0.6 + 0.3)
 ytdc = ydc - 1.68
 v2(t0, yVDDd, ytdc, WP); put(V23V, t0, ytdc); put(V3T, t0, ytdc); pad((M4L,), t0, ytdc, 0.40, 0.40)
 box(TM1, t0 - 0.82, ytdc - 0.82, t0 + 0.82, ydc + 1.2)

@@ -10,3 +10,5 @@
 *.gds binary
 *.oas binary
 *.bat text eol=crlf
+# El shell del contenedor no acepta CRLF.
+tools-config/bashrc text eol=lf

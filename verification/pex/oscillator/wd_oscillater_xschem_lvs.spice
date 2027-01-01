@@ -11,7 +11,7 @@ x4 NCHG SET CHG VDD VSS sg13g2_nor2_1
 x5 CHG RST NCHG VDD VSS sg13g2_nor2_1
 x6 DRIVE CHG VDD VSS sg13g2_buf_1
 x7 CLK CHG VDD VSS sg13g2_buf_4
-RR4 VC DRIVE 2.738MEG $SUB=VSS $[rppd] w=1e-6 l=106.875e-6 ps=0.18e-6 b=99
+RR4 VC DRIVE 2.738MEG $SUB=VSS $[rppd] w=1e-6 l=107.175e-6 ps=0.18e-6 b=99
 CC1 VH VSS cap_cmim w=20.0e-6 l=20.0e-6
 CC3 VL VSS cap_cmim w=20.0e-6 l=20.0e-6
 CC4 VC VSS cap_cmim w=64.0e-6 l=64.0e-6 m=4

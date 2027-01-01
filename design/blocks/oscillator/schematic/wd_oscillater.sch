@@ -118,7 +118,7 @@ b=99
  m=1
   mm_ok=1
 value="expr_eng(  ( 70.0e-6 / @w + 260.0 * ( (@b + 1)* @l + ( 1.081*( @w + 6.0e-9 ) + 0.18e-6 )*@b ) / ( @w + 6.0e-9 ) ) / @m  )"
-l_lvs=106.875e-6
+l_lvs=107.175e-6
 ps_lvs=0.18e-6
 lvs_format="R@name @pinlist @value \\$SUB=@body \\$[@model\\\\] w=@w l=@l_lvs ps=@ps_lvs b=@b m=@m"
 }

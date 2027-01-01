@@ -23,19 +23,21 @@ ATAJOS = [
     # (descripcion, atajo, caminos candidatos del menu)
     ("Alinear bordes (Align Tool de IIC-JKU)", "A", ["edit_menu.mode_menu.Align"]),
     ("Seleccionar",            "Shift+S", ["edit_menu.mode_menu.select"]),
-    ("Mover rapido (Move Quickly de IIC-JKU)", "M", ["edit_menu.mode_menu.Move_quickly", "edit_menu.mode_menu.Move_Quickly"]),
+    ("Mover rapido (Move Quickly de IIC-JKU)", "M", ["edit_menu.mode_menu.Move", "edit_menu.mode_menu.Move_quickly", "edit_menu.mode_menu.Move_Quickly"]),
     ("Mover (KLayout)",        "Shift+M", ["edit_menu.mode_menu.move"]),
     ("Estirar borde (partial)","S",       ["edit_menu.mode_menu.partial"]),
     ("Rectangulo",             "B",       ["edit_menu.mode_menu.box"]),
     ("Path",                   "P",       ["edit_menu.mode_menu.path"]),
     ("Poligono",               "G",       ["edit_menu.mode_menu.polygon"]),
+    ("Via y subir de metal (al dibujar un path)", "V", ["@secrets.via_up"]),
+    ("Via y bajar de metal",   "Shift+V", ["@secrets.via_down"]),
     ("Pin (Pin Tool de IIC-JKU)", "Shift+P", ["edit_menu.mode_menu.Pin", "edit_menu.mode_menu.Pin_tool", "edit_menu.mode_menu.Pin_Tool"]),
     ("Instancia",              "I",       ["edit_menu.mode_menu.instance"]),
     ("Texto / etiqueta",       "L",       ["edit_menu.mode_menu.text"]),
     ("Regla",                  "K",       ["edit_menu.mode_menu.ruler"]),
     ("Borrar reglas",          "Shift+K", ["edit_menu.clear_all_rulers", "edit_menu.clear_rulers"]),
     ("Propiedades",            "Q",       ["edit_menu.show_properties"]),
-    ("Opciones del editor",    "E",       ["edit_menu.edit_options"]),
+    ("Opciones del editor",    "E",       ["view_menu.show_tool_options", "edit_menu.edit_options"]),
     ("Duplicar",               "Ctrl+D",  ["edit_menu.duplicate"]),
     ("Ver todo",               "F",       ["zoom_menu.zoom_fit"]),
     ("Ver seleccion",          "Shift+F", ["zoom_menu.zoom_fit_sel"]),
@@ -55,6 +57,9 @@ for desc, key, caminos in ATAJOS:
 
 try:
     kb = mw.get_key_bindings()           # KLayout 0.28+: queda visible en Customize Menu
+    # KLayout no ejecuta ninguna de dos acciones con la misma tecla: la quita de las otras.
+    usadas = set(elegidos.values())
+    kb.update({camino: "" for camino, key in kb.items() if key in usadas})
     kb.update(elegidos)
     mw.set_key_bindings(kb)
 except AttributeError:

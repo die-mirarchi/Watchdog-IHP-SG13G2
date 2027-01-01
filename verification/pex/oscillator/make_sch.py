@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Convierte el netlist LVS de xschem del oscilador en netlist de simulación para ngspice (prefijo X en MOS, R, C y
 diodos de IHP, que son subcircuitos en los modelos del PDK).
-El netlist LVS de wd_oscillater.sch trae RR4 con l = l_lvs (106,875 µm, convención del deck de LVS); aquí se vuelve
+El netlist LVS de wd_oscillater.sch trae RR4 con l = l_lvs (107,175 µm, convención del deck de LVS); aquí se vuelve
 al valor físico de la PCell y del modelo con un reemplazo explícito (por defecto RR4:l=104.70e-6).
 Uso: python3 make_sch.py <xschem_lvs.spice> <salida_sch.spice> [INST:param=valor ...]"""
 import re, sys
